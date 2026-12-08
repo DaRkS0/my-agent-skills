@@ -82,7 +82,7 @@ See `references/workflow-protocols.md#4-codify--invariant-checks--deterministic-
 
 Verify every `AC-*` and applicable invariant on a clean working tree matching PR `HEAD` (`git status --short` empty; record exact `git rev-parse --short HEAD`):
 - **Logic, API & static checks:** Run the project's own test runner, type-checker, linter, build, and request/response probes; record exact commands and observed outputs.
-- **UI & browser changes:** Capture before/after screenshots or DOM snapshots and confirm `0` console errors using the `browser-testing-with-devtools` skill, Chrome DevTools MCP, Playwright, or headless browser tooling. Stage binary screenshots in gitignored scratch space for PR attachment unless the repo versions visual snapshots.
+- **UI & browser changes:** Whenever a local dev/preview server and browser tooling (`browser-testing-with-devtools`, Chrome DevTools MCP, Playwright, or headless Chromium) are available, capture live screenshots of the changed views/states (before/after where applicable, plus light/dark and RTL/LTR when supported), exercise the primary UI interactions, and confirm `0` console/page errors. Never substitute `NOT RUN` for visual proof when targeted browser capture can run. Embed the screenshots directly in the PR body's `## Evidence` section using the repo's PR-asset convention (e.g., an orphan `pr-assets` branch with `?raw=true` Markdown image links, or PR attachment uploads) — keep binary screenshots out of the feature branch unless the repo versions visual snapshots.
 - Report unexecutable checks honestly as `NOT RUN (<concrete environment reason>)`.
 
 See `references/workflow-protocols.md#5-prove--clean-head-runtime--static-evidence`.
@@ -124,7 +124,8 @@ See `references/workflow-protocols.md#6-debate--own--human-decisions--stewardshi
 | "I can mark this `Accepted Risk` or `Deferred` item approved myself" | Agents advise; humans own risk, debt, invariant exceptions, and product/architecture trade-offs (`human-review-required`). |
 | "The owner is `@alice`, so I'll write `Decided By: @alice`" | Name a human only after that human actually approved (a review, comment, or message you can cite). Until then write `human-review-required`. |
 | "Tests passed two edits ago, so `HEAD` is verified" | Post-test edits invalidate prior runs. Capture evidence on a clean working tree at the exact PR `HEAD` SHA. |
-| "Unit tests passed, so the UI change is proven" | Unit tests miss layout breaks, CSS regressions, and runtime console errors. Capture DOM/visual proof via browser tooling. |
+| "Unit tests passed, so the UI change is proven" | Unit tests miss layout breaks, CSS regressions, and runtime console errors. Capture live screenshots and verify `0` console/page errors via browser tooling, then embed the images in the PR body. |
+| "Full-stack E2E isn't running, so I'll mark UI screenshots `NOT RUN`" | Targeted Playwright or DevTools capture against a local dev server or catalogue/preview route does not need the full backend stack. Capture and embed real screenshots whenever browser tooling is available. |
 
 ## Red Flags
 
@@ -144,5 +145,5 @@ Before requesting human review on the pull request, confirm (`audit` mode uses t
 - [ ] Non-trivial changes ran a fresh-context Challenger subagent (or an explicitly labeled `degraded single-agent self-check`) per the `doubt-driven-development` skill
 - [ ] Every `Accepted Risk`, `Deferred` item, invariant exception, and architectural/product trade-off is marked `human-review-required` or names the approving `@human-owner` in `Decided By`
 - [ ] Every `human-review-required` item in the PR body has a decision brief with options and a recommendation
-- [ ] Every acceptance criterion and applicable invariant is backed by observed output on clean `HEAD` (`<short-sha>`), including browser/DOM proof for UI changes and honest `NOT RUN` notes for blocked checks
+- [ ] Every acceptance criterion and applicable invariant is backed by observed output on clean `HEAD` (`<short-sha>`), including embedded browser screenshots + `0` console/page errors for UI changes (when browser tooling is available) and honest `NOT RUN` notes for genuinely blocked checks
 - [ ] Every link in the PR body is a standard Markdown link resolving to an actual tracked file in the repository

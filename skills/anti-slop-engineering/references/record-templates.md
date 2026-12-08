@@ -188,7 +188,7 @@ Use for `focused` mode (small bugfixes ≤ ~30 lines and isolated improvements w
 
 ## Evidence (on `<short-sha>`)
 - `<test / lint / typecheck command>` → **PASS** (`<concise observed output>`)
-- *(If UI changed)* Before/after screenshot or DOM check via Playwright / Chrome DevTools MCP (`0` console errors)
+- *(If UI changed)* Embedded screenshots (via repo `pr-assets` branch `?raw=true` links or PR uploads) + live DOM/console check (`0` console/page errors)
 - **Invariants:** <applicable rule IDs or standards> → **PASS** *(omit when no repository invariant applies)*
 
 ## Merge Danger
@@ -237,7 +237,10 @@ Use for `full` mode (new features, multi-file changes, schema/auth/security/arch
 
 ## 5. Evidence (on `<short-sha>`)
 - `<exact test / check command>` → **PASS** (`<observed result>`)
-- *(If UI changed)* Before/after screenshots attached + DOM/console check (`0` console errors)
+- *(If UI changed)* Embedded visual evidence table (light/dark, RTL/LTR, before/after or key interactive states via repo `pr-assets` branch `?raw=true` links or PR uploads) + live interaction & console check (`0` console/page errors):
+  | Light | Dark | RTL / Secondary state |
+  | --- | --- | --- |
+  | ![view-light](<asset-url>) | ![view-dark](<asset-url>) | ![view-rtl](<asset-url>) |
 
 ## 6. Merge Danger
 **Door:** <one-way or two-way> — <how to roll back, or why it cannot be rolled back>
