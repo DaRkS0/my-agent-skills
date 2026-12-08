@@ -21,7 +21,7 @@ Skills encode the workflows, quality gates, and best practices that senior engin
 
 ## Commands
 
-10 slash commands that map to the development lifecycle. Each one activates the right skills automatically.
+13 slash commands that map to the development lifecycle. Each one activates the right skills automatically.
 
 | What you're doing | Command | Key principle |
 |-------------------|---------|---------------|
@@ -35,6 +35,9 @@ Skills encode the workflows, quality gates, and best practices that senior engin
 | Audit accessibility | `/a11y` | Automation is a smoke test; manual verification completes the audit |
 | Simplify the code | `/code-simplify` | Clarity over cleverness |
 | Ship to production | `/ship-check` | Faster is safer |
+| Learn an unfamiliar repo | `/onboard` | Read before you change |
+| Fix a bug end to end | `/fix` | Root cause before code |
+| Build a feature end to end | `/feature` | Spec → plan → build → ship gate |
 
 In Claude Code these install as plugin commands. Where a built-in command has the same name, as `/review` does, use the namespaced form: `/agent-skills:review`.
 
@@ -356,9 +359,9 @@ The portable core stays in shared directories. Host-specific paths are native di
 |---|---|---|
 | Shared workflow core | `skills/` (28 skills) | Portable `SKILL.md` workflows used by every integration |
 | Shared review material | `agents/` (5 personas), `references/` (9 checklists) | Specialist reviewers and pack-level checklists carried by whole-repo installs |
-| Claude Code adapter | `.claude/commands/` (10 commands), `.claude-plugin/`, `hooks/` | Slash-command wrappers, marketplace metadata, and lifecycle hooks |
-| Gemini CLI adapter | `.gemini/commands/` (10 commands) | Gemini-native TOML command wrappers |
-| Antigravity CLI adapter | `commands/` (10 commands), `plugin.json`, `scripts/install-agy-commands.js` | Legacy TOML wrappers, the root plugin manifest, and an installer that renders the commands as global agy skills; see the [known wrapper limitation](docs/antigravity-setup.md#lifecycle-workflows-and-command-compatibility) |
+| Claude Code adapter | `.claude/commands/` (13 commands), `.claude-plugin/`, `hooks/` | Slash-command wrappers, marketplace metadata, and lifecycle hooks |
+| Gemini CLI adapter | `.gemini/commands/` (13 commands) | Gemini-native TOML command wrappers |
+| Antigravity CLI adapter | `commands/` (13 commands), `plugin.json`, `scripts/install-agy-commands.js` | Legacy TOML wrappers, the root plugin manifest, and an installer that renders the commands as global agy skills; see the [known wrapper limitation](docs/antigravity-setup.md#lifecycle-workflows-and-command-compatibility) |
 | Codex adapter | `.codex-plugin/`, `.agents/plugins/` | Codex plugin metadata and marketplace registration; Codex consumes `skills/` directly |
 | GitHub Copilot CLI adapter | `plugin.json` | Root plugin metadata; Copilot CLI discovers `skills/` by convention and does not register the lifecycle wrappers |
 | Contributor tooling | `scripts/`, `evals/` (28 case files), `.github/workflows/` | Validation, routing evals, and CI |

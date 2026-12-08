@@ -139,6 +139,9 @@ The `.claude/commands/` directory contains slash commands for Claude Code:
 | `/ship-check` | shipping-and-launch |
 | `/webperf` | web-performance-auditor (specialist agent, web apps only) |
 | `/a11y` | accessibility-engineering + accessibility-auditor (specialist audit, interfaces only) |
+| `/onboard` | context-engineering → anti-slop-engineering (onboarding mode), read-only |
+| `/fix` | debugging-and-error-recovery → test-driven-development → anti-slop-engineering |
+| `/feature` | `/spec` → `/plan` → `/build` → `/ship-check` (anti-slop-engineering PR body) |
 
 > **Note:** When installed as a Claude Code plugin you may see a warning like
 > _"Default commands/ folder is ignored because the manifest sets 'commands'"_.

@@ -107,7 +107,7 @@ This is useful when you want to ensure a specific workflow is followed without w
 
 ## Slash Commands
 
-The repo ships 10 slash commands under `.gemini/commands/`: 8 lifecycle commands plus the `/webperf` and `/a11y` specialist audits. Gemini CLI auto-discovers them when you run from the project root.
+The repo ships 13 slash commands under `.gemini/commands/`: 8 lifecycle commands, the `/webperf` and `/a11y` specialist audits, and the `/onboard`, `/fix` and `/feature` end-to-end chains. Gemini CLI auto-discovers them when you run from the project root.
 
 | Command | What it does |
 |---------|--------------|
@@ -121,6 +121,9 @@ The repo ships 10 slash commands under `.gemini/commands/`: 8 lifecycle commands
 | `/ship-check` | Pre-launch checklist via parallel persona fan-out |
 | `/webperf` | Audit browser-facing apps for Core Web Vitals and performance issues |
 | `/a11y` | Audit an interface for WCAG 2.2 AA conformance and triage the violations found |
+| `/onboard` | Read-only first session in an unfamiliar repo: baseline, module/auth map, proposed foundations |
+| `/fix` | Fix a bug end to end: root cause, regression test, minimal fix, anti-slop PR body |
+| `/feature` | Build a feature end to end: spec, plan, build, ship gate, anti-slop PR body |
 
 Each command invokes the corresponding skill automatically — no manual skill loading required.
 

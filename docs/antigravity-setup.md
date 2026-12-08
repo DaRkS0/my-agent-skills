@@ -55,7 +55,7 @@ agy loads global skills from `~/.gemini/config/skills/<name>/SKILL.md` as slash 
 node ~/.gemini/config/plugins/agent-skills/scripts/install-agy-commands.js
 ```
 
-This installs `/spec`, `/plan-tasks`, `/build`, `/test`, `/review`, `/code-simplify`, `/ship-check`, `/constraints`, `/a11y` and `/webperf`. `/plan` installs as `/plan-tasks` because agy's built-in `/plan` and `/planning` shadow a skill of either name. The skills are user-invoked only (`disable-model-invocation: true`), so intent routing still goes to the plugin's skills.
+This installs `/spec`, `/plan-tasks`, `/build`, `/test`, `/review`, `/code-simplify`, `/ship-check`, `/constraints`, `/a11y`, `/webperf`, `/onboard`, `/fix` and `/feature`. `/plan` installs as `/plan-tasks` because agy's built-in `/plan` and `/planning` shadow a skill of either name. The skills are user-invoked only (`disable-model-invocation: true`), so intent routing still goes to the plugin's skills.
 
 Rerun the script after updating the plugin; it replaces only the folders it installed (each carries a `.agent-skills-command` marker) and skips any skill of the same name that you wrote. `--remove` deletes them, `--dir <path>` installs elsewhere, and `--check` renders every command without writing anything (CI runs it).
 
@@ -75,6 +75,9 @@ Without the script, use the native plugin skills directly while that importer li
 | `/ship-check` | `/agent-skills:shipping-and-launch` | The wrapper's automatic persona fan-out is unavailable; invoke specialist agents separately |
 | `/webperf` | Select `web-performance-auditor` from `/agents` | This workflow is a persona, not a skill |
 | `/a11y` | `/agent-skills:accessibility-engineering` | Audits an interface for WCAG 2.2 AA and remediates violations (or select `accessibility-auditor` from `/agents` for a standalone audit) |
+| `/onboard` | `/agent-skills:context-engineering`, then `/agent-skills:anti-slop-engineering` | Ask for anti-slop `onboarding` mode; keep the session read-only |
+| `/fix` | `/agent-skills:debugging-and-error-recovery` | Then `/agent-skills:test-driven-development` and `/agent-skills:anti-slop-engineering`; the wrapper's stop conditions are unavailable |
+| `/feature` | `/agent-skills:spec-driven-development` | Then planning, incremental build, shipping-and-launch, and anti-slop-engineering in order; the wrapper's checkpoints are unavailable |
 
 Do not add YAML frontmatter to the TOML files as a workaround. Gemini CLI reads the parallel TOML command format with a strict parser, and `---` frontmatter makes those files invalid TOML without changing Antigravity's conversion behavior.
 
