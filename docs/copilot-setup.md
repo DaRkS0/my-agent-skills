@@ -2,7 +2,7 @@
 
 This guide covers Copilot in VS Code. For the standalone `copilot` command-line tool, see [copilot-cli-setup.md](copilot-cli-setup.md).
 
-**What an install actually gives you:** the skills under `skills/` — both the 28 workflow skills and the 10 user-invoked lifecycle command skills (`/spec`, `/planer`, `/build`, `/test`, `/review`, `/code-simplify`, `/ship-check`, `/constraints`, `/webperf`, `/a11y`). Each installed skill becomes a slash command named after its frontmatter `name`. See [Lifecycle workflows](#lifecycle-workflows).
+**What an install actually gives you:** the skills under `skills/` — both the 28 workflow skills and the 13 user-invoked lifecycle command skills (`/spec`, `/planer`, `/build`, `/test`, `/review`, `/code-simplify`, `/ship-check`, `/constraints`, `/webperf`, `/a11y`, `/onboard`, `/fix`, `/feature`). Each installed skill becomes a slash command named after its frontmatter `name`. See [Lifecycle workflows](#lifecycle-workflows).
 
 ## Setup
 

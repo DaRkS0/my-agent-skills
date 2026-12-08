@@ -107,7 +107,7 @@ This is useful when you want to ensure a specific workflow is followed without w
 
 ## Slash Commands
 
-The 10 lifecycle commands (`/spec`, `/planer`, `/build`, `/test`, `/review`, `/code-simplify`, `/ship-check`, `/constraints`, `/webperf`, `/a11y`) now ship inside `skills/` as user-invoked skills (`disable-model-invocation: true`) rather than legacy `.gemini/commands/*.toml` files. Invoke the skills directly in Gemini CLI.
+The 13 lifecycle commands (`/spec`, `/planer`, `/build`, `/test`, `/review`, `/code-simplify`, `/ship-check`, `/constraints`, `/webperf`, `/a11y`, `/onboard`, `/fix`, `/feature`) now ship inside `skills/` as user-invoked skills (`disable-model-invocation: true`) rather than legacy `.gemini/commands/*.toml` files. Invoke the skills directly in Gemini CLI.
 
 ## Usage Tips
 
