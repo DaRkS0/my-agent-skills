@@ -1,0 +1,194 @@
+# Repository Map
+
+A file-by-file guide to what lives where in `agent-skills` and what each part does. For the rules on changing skills, see [CONTRIBUTING.md](../CONTRIBUTING.md) and [skill-anatomy.md](skill-anatomy.md). For a guided tour aimed at contributors, see [developer-onboarding.md](developer-onboarding.md).
+
+## How the pieces fit
+
+```text
+You (or a command skill)          ← the WHEN: orchestration
+  │   /spec /planer /build /test /review /code-simplify /ship-check /constraints /a11y /webperf
+  ▼
+Workflow skills (skills/<name>/)  ← the HOW: steps, exit criteria, verification
+  │   loaded on demand by matching the frontmatter description
+  ▼
+Personas (agents/<role>.md)       ← the WHO: one perspective, one report format
+      personas never invoke other personas; the user or a command fans out and merges
+```
+
+Supporting layers:
+- **`references/`** holds the shared checklists that skills link to.
+- **`hooks/`** holds optional session automation.
+- **`scripts/`** and **`evals/`** keep everything valid and measured.
+
+See [agents.md](agents.md) and [references/orchestration-patterns.md](../references/orchestration-patterns.md) for the orchestration rules.
+
+## Top level
+
+| Path | What it does |
+|---|---|
+| `README.md` | Public entry point: what the pack is, install per host, skill catalog |
+| `AGENTS.md` | Instructions for agents working **on this repo** (read by Antigravity, Codex, OpenCode, …). Never copy it into an app repo |
+| `CLAUDE.md` | Same purpose for Claude Code: project structure, conventions, boundaries |
+| `CONTRIBUTING.md` | Single source of truth for contribution workflow and new-skill pre-flight checks |
+| `LICENSE` | MIT |
+| `plugin.json` | Portable plugin manifest (Agent Plugins schema): name, version, metadata |
+| `.claude-plugin/plugin.json`, `marketplace.json` | Claude Code plugin and marketplace manifests |
+| `.codex-plugin/plugin.json` | Codex plugin manifest |
+| `.agents/plugins/marketplace.json` | Marketplace manifest for hosts that read `.agents/` |
+| `.opencode/skills` | Symlink to `skills/` so OpenCode discovers the same skills |
+| `.claude/rules/skills-contributing.md` | Path-scoped Claude Code rule: anti-duplication guardrail when editing `skills/**` |
+| `.github/workflows/test-plugin-install.yml` | CI: validates skill content, reference links, artifact paths, evals, and plugin install |
+| `.github/ISSUE_TEMPLATE/skill-gap.yml` | Issue form for proposing a missing skill |
+| `.gitattributes`, `.gitignore` | Git housekeeping |
+
+## `skills/` — workflow skills (28, auto-routed)
+
+Each directory holds a `SKILL.md` with `name` and `description` frontmatter. An agent loads only the description at startup and pulls in the full skill when the task matches. Supporting files sit next to it, and only when the content is over 100 lines.
+
+| Phase | Skill | What it does |
+|---|---|---|
+| Meta | `using-agent-skills` | Router: decides which skill applies to the task at hand (only needed on hosts without native description routing) |
+| Define | `interview-me` | One-question-at-a-time interview until intent is ~95% clear |
+| | `idea-refine` | Divergent → convergent refinement of a vague idea (`examples.md`, `frameworks.md`, `refinement-criteria.md`, `scripts/idea-refine.sh`) |
+| | `spec-driven-development` | Writes a spec/PRD with objectives, structure, testing, and boundaries before code |
+| | `constraint-driven-development` | Writes `CONSTRAINTS.md` (the project's quality bar with real numbers) and guards against agents weakening it (`references/floor-guard.md`, `scripts/quality-gate.mjs`) |
+| Plan | `planning-and-task-breakdown` | Breaks a spec into ordered, verifiable tasks with acceptance criteria and dependencies |
+| Build | `incremental-implementation` | Thin, verified vertical slices, one commit per slice |
+| | `test-driven-development` | Red-green-refactor; Prove-It pattern for bugs |
+| | `context-engineering` | Sets up rules files and progressive context loading for agents |
+| | `source-driven-development` | Grounds decisions in official docs, with citations |
+| | `doubt-driven-development` | Fresh-context adversarial review of non-trivial decisions |
+| | `frontend-ui-engineering` | Svelte 5 / SvelteKit / Tailwind v4 accessible, responsive UI |
+| | `capacitor-mobile` | Capacitor iOS/Android wrappers around SvelteKit (`adapter-static`, safe areas, native guards) |
+| | `api-and-interface-design` | Stable APIs, contracts, module boundaries, error shapes |
+| Verify | `browser-testing-with-devtools` | Real-browser DOM, console, network, and screenshot evidence via Chrome DevTools MCP |
+| | `debugging-and-error-recovery` | Systematic root-cause debugging before fixing |
+| Review | `code-review-and-quality` | Five-axis review (correctness, readability, architecture, security, performance) with severity labels |
+| | `code-simplification` | Reduces complexity without changing behavior |
+| | `security-and-hardening` | Vulnerability hardening, auth, input handling, secrets (`references/hardening-patterns.md`) |
+| | `performance-optimization` | Measure-first optimization, Core Web Vitals (`references/optimization-patterns.md`) |
+| | `accessibility-engineering` | WCAG 2.2 AA audit and remediation (`scripts/audit-a11y.sh`) |
+| Ship | `git-workflow-and-versioning` | Branching, atomic commits, versioning, secret scanning |
+| | `anti-slop-engineering` | Packages a PR around intent, acceptance criteria, decisions, invariants, and evidence on clean `HEAD`. Modes: `focused`, `full`, `onboarding`, `audit` (`references/workflow-protocols.md`, `record-templates.md`, `audit-protocol.md`) |
+| | `ci-cd-and-automation` | CI/CD pipelines and quality gates |
+| | `deprecation-and-migration` | Safe removals, migrations, expand-and-contract |
+| | `documentation-and-adrs` | ADRs, docs, and doc-drift detection |
+| | `observability-and-instrumentation` | Logs, metrics, traces, alerts |
+| | `shipping-and-launch` | Pre-launch checklist, rollback, go/no-go |
+
+### `skills/` — command skills (10, user-invoked only)
+
+These set `disable-model-invocation: true`, so they run only when you type them. Each one chains workflow skills or personas. Use `/agent-skills:<name>` where the host has a built-in with the same name (for example `/review`).
+
+| Command | Runs |
+|---|---|
+| `/spec` | `spec-driven-development` → `SPEC.md` (or a delta spec) |
+| `/planer` | `planning-and-task-breakdown` → `tasks/plan.md`, `tasks/todo.md`. Named to avoid agy's built-in `/plan` |
+| `/build` | `incremental-implementation` + `test-driven-development`, one task at a time; `/build auto` runs the whole plan after one approval |
+| `/test` | TDD loop, or Prove-It for bugs |
+| `/review` | `code-review-and-quality` five-axis review |
+| `/code-simplify` | `code-simplification` |
+| `/constraints` | `constraint-driven-development`; sub-commands `check`, `guard`, `ratchet` |
+| `/ship-check` | Parallel fan-out to `code-reviewer`, `security-auditor`, `test-engineer` → go/no-go → anti-slop PR body |
+| `/a11y` | `accessibility-auditor` persona |
+| `/webperf` | `web-performance-auditor` persona |
+
+### `skills/<name>/references/shared/` — generated copies
+
+Copies of root `references/*.md` files, placed inside each skill that links them so a per-skill install still works. They are **generated** by `node scripts/sync-shared-references.js`. Never edit or delete them by hand; change the root file and re-run the sync.
+
+## `agents/` — personas (5)
+
+| Persona | Perspective |
+|---|---|
+| `code-reviewer.md` | Staff-level five-axis review |
+| `security-auditor.md` | Threat modelling, auth boundaries, OWASP |
+| `test-engineer.md` | Test strategy and coverage gaps |
+| `web-performance-auditor.md` | Core Web Vitals and runtime performance |
+| `accessibility-auditor.md` | Automated and manual WCAG audit |
+
+## `references/` — shared checklists (source of truth)
+
+| File | Used for |
+|---|---|
+| `definition-of-done.md` | The standing bar every change clears (vs. per-task acceptance criteria) |
+| `testing-patterns.md` | Test structure and patterns |
+| `security-checklist.md` | Security review checklist, staged-secret scans |
+| `performance-checklist.md` | Performance review checklist |
+| `accessibility-checklist.md` | Accessibility checklist |
+| `observability-checklist.md` | Logging, metrics, tracing checklist |
+| `sveltekit-patterns.md` | SvelteKit / Svelte 5 patterns shared by UI, mobile, and shipping skills |
+| `agent-first-clis.md` | How to recommend and call CLI tools reliably from skills |
+| `orchestration-patterns.md` | Endorsed multi-agent patterns and anti-patterns (personas never call personas) |
+
+## `hooks/` — optional session automation
+
+| File | What it does |
+|---|---|
+| `session-start.sh` | Injects `using-agent-skills` at session start (only for hosts that don't route skills natively; not wired by default) |
+| `sdd-cache-pre.sh` / `sdd-cache-post.sh` | WebFetch cache for `source-driven-development`, revalidated with HTTP ETag / Last-Modified (`SDD-CACHE.md` explains it) |
+| `simplify-ignore.sh` | Hides marked code blocks from the agent during simplification and restores them afterwards (`SIMPLIFY-IGNORE.md` explains it) |
+| `*-test.sh` | Tests for each hook |
+
+## `scripts/` — validation and evals
+
+| File | What it does |
+|---|---|
+| `validate-skills.js` | Validates every `SKILL.md` and persona against [skill-anatomy.md](skill-anatomy.md) (rules live in `lib/skill-lint.js`) |
+| `validate-reference-links.js` | Checks skill links to shared references resolve in a per-skill install |
+| `validate-artifact-paths.js` | Guards the `/spec` → `/planer` → `/build` artifact paths against drift |
+| `validate-versions.js` | Keeps version numbers consistent across plugin manifests |
+| `sync-shared-references.js` | Regenerates `skills/*/references/shared/` from root `references/` (`--check` to verify only) |
+| `run-evals.js` | Eval runner: deterministic trigger/routing evals in CI; `--behavioral <skill>` for graded runs |
+| `grade-audit.js` | Grades an audit report against an answer key without a model |
+| `lib/skill-lint.js` | Single source of truth for SKILL.md validation rules |
+| `lib/skill-resources.js` | Stages a skill and the files it ships with into an isolated directory for behavioral evals |
+| `lib/behavioral-record.js`, `lib/execution-status.js` | Behavioral-eval evidence recording and run-completion checks |
+| `*-test.js` | Tests for the scripts above, plus contract tests for documented snippets (`floor-guard-reference-test.js`, `quality-gate-test.js`, `staged-secret-scan-test.js`) |
+
+## `evals/` — does each skill actually work?
+
+| Path | What it does |
+|---|---|
+| `README.md` | Eval framework: trigger, distinctness, and behavioral tiers |
+| `cases/<skill>.json` | Should-trigger / should-not-trigger prompts per workflow skill |
+| `fixtures/<skill>/` | Sample repos and inputs for behavioral evals |
+| `plugin/` | End-to-end plugin evals: skill fires on the right request and stays quiet on the wrong one |
+| `audit-keys/` | Answer keys for graded audit evals (used by `grade-audit.js`) |
+| `skill-impact.md` | Append-only ledger of changes rejected on eval evidence |
+
+## `docs/` — guides
+
+| File | Audience / purpose |
+|---|---|
+| `getting-started.md` | Install and first use |
+| `adoption-guide.md` | Rolling the pack out on greenfield vs. legacy codebases |
+| `developer-onboarding.md` | Guided tour for contributors to this repo |
+| `skill-anatomy.md` | Required format of a skill |
+| `agents.md` | Personas and orchestration (skills = how, personas = who, commands = when) |
+| `comparison.md` | How this pack compares to alternatives |
+| `advanced-per-agent-configuration.md` | Vendor-specific runtime controls kept out of portable skills |
+| `*-setup.md` | Per-host install: Antigravity, Codex, CommandCode, Copilot, Copilot CLI, Cursor, Gemini CLI, OpenCode, Windsurf |
+| `other-hosts.md` | Hosts that install the pack but aren't maintainer-verified |
+| `repo-map.md` | This file |
+
+### `docs/learning/` — learning material
+
+| Path | What it is |
+|---|---|
+| `engineering-playbook-20-scenarios.md` / `.pdf` | Full playbook: 20 real-world scenarios applying skills, personas, and anti-slop |
+| `scenarios-field-guide.md` | Condensed copy-paste version of the 20 scenarios |
+| `playbook/` | Interactive HTML course built from the playbook (`index.html`, `lessons/`, `reference/`, `assessment.html`) |
+| `agent-factory-design.md` | Proposed design for unattended issue-to-PR agents |
+
+## Files that skills create in *your* project
+
+These are not part of this repo. Skills write them into the project you're working on.
+
+| File | Created by |
+|---|---|
+| `SPEC.md` / `SPEC-<change>.md` | `/spec`, `spec-driven-development` |
+| `tasks/plan.md`, `tasks/todo.md` | `/planer`, `planning-and-task-breakdown` |
+| `CONSTRAINTS.md` | `/constraints`, `constraint-driven-development` |
+| `docs/adr/` or `docs/decisions/` | `documentation-and-adrs` |
+| `.engineering/` (`INDEX.md`, `changes/CHG-*`, `decisions/DEC-*`, `invariants/registry.md`, `OWNERSHIP.md`) | `anti-slop-engineering`, only when the repo opts in through `onboarding` |
