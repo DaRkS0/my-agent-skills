@@ -90,12 +90,12 @@ Verify every `AC-*` and applicable invariant on a clean working tree matching PR
 | Change Surface | Required Proof on `HEAD` |
 |---|---|
 | **Logic / Data / State** | Focused and full automated test suite commands + observed pass counts |
-| **Browser / UI / CSS** | Live screenshots (before/after, light/dark, RTL/LTR, interactive states as applicable) embedded in the PR body + `0` console/page errors via `browser-testing-with-devtools`, Chrome DevTools MCP, or Playwright |
+| **Browser / UI / CSS** | Before/after screenshots or DOM snapshots (plus light/dark, RTL/LTR, and interactive states as applicable) embedded in the PR body + `0` console/page errors via `browser-testing-with-devtools`, Chrome DevTools MCP, or Playwright |
 | **API / Auth / Webhooks** | Request/response status codes, headers, and payload assertions covering happy and rejection paths |
 | **Static / Guardrails** | Type-checker, linter, build, and deterministic invariant script outputs |
 | **Performance / DB** | Measured before/after timings, query plans, or bundle deltas |
 
-- **UI screenshot publishing:** Stage raw binary screenshots in gitignored scratch space (such as `.engineering/.artifacts/` when a vault exists) and publish them to the PR body rather than committing binaries into the feature branch (unless the repository versions visual regression snapshots). Check whether the repository already uses a dedicated asset branch (e.g., `git ls-remote --heads origin pr-assets`) or PR upload convention, push screenshots there, and embed them in `## Evidence` as Markdown image links (`![label](https://github.com/<owner>/<repo>/blob/pr-assets/<issue>/<file>.png?raw=true)`). Do not mark UI visual proof `NOT RUN` when a local dev/preview server and Playwright or DevTools MCP are available.
+- **UI screenshot publishing:** Stage raw binary screenshots and a companion Markdown summary (e.g., `evidence.md` or `README.md` documenting routes, states, and before/after notes) in gitignored scratch space — specifically `.engineering/artifacts/<pr-or-issue>/` (such as `.engineering/artifacts/pr-123/` or `.engineering/artifacts/issue-45/`) when a vault exists — and publish the images to the PR body rather than committing binaries into the feature branch (unless the repository versions visual regression snapshots). Check whether the repository already uses a dedicated asset branch (e.g., `git ls-remote --heads origin pr-assets`) or PR upload convention, push screenshots there, and embed them in `## Evidence` as Markdown image links (`![label](https://github.com/<owner>/<repo>/blob/pr-assets/<pr-or-issue>/<file>.png?raw=true)`). Do not mark UI visual proof `NOT RUN` when a local dev/preview server and Playwright or DevTools MCP are available.
 - Report every check honestly as `PASS`, `FAIL`, or `NOT RUN (<concrete environment reason>)`. Iterate on any `FAIL` before requesting review.
 
 ---

@@ -17,7 +17,7 @@ Templates for proportional pull request bodies (`Template 3A` for `focused` chan
 
 ```text
 .engineering/
-├── .gitignore                           # Ignores .obsidian/workspace*, .artifacts/, and optionally changes/CHG-*.md
+├── .gitignore                           # Ignores .obsidian/workspace*, artifacts/, and optionally changes/CHG-*.md
 ├── INDEX.md                             # Navigation map: architecture, glossary, standards, ownership, invariants, decisions
 ├── ARCHITECTURE.md                      # Module boundaries and critical data flows referencing real source paths
 ├── GLOSSARY.md                          # Canonical domain terms (omit if linking root GLOSSARY.md)
@@ -39,8 +39,8 @@ Templates for proportional pull request bodies (`Template 3A` for `focused` chan
 .obsidian/cache
 .trash/
 
-# Local staging folder for binary screenshots and trace attachments
-.artifacts/
+# Local staging folder for per-PR/issue screenshots and Markdown evidence notes (e.g., artifacts/pr-123/ or artifacts/issue-45/)
+artifacts/
 
 # Optional: uncomment if the team prefers keeping per-change logs only in Git/PR history
 # changes/CHG-*.md
@@ -188,7 +188,7 @@ Use for `focused` mode (small bugfixes ≤ ~30 lines and isolated improvements w
 
 ## Evidence (on `<short-sha>`)
 - `<test / lint / typecheck command>` → **PASS** (`<concise observed output>`)
-- *(If UI changed)* Embedded screenshots (via repo `pr-assets` branch `?raw=true` links or PR uploads) + live DOM/console check (`0` console/page errors)
+- *(If UI changed)* Embedded before/after screenshots or DOM snapshots (via repo `pr-assets` branch `?raw=true` links or PR uploads) + live DOM/console check (`0` console/page errors)
 - **Invariants:** <applicable rule IDs or standards> → **PASS** *(omit when no repository invariant applies)*
 
 ## Merge Danger
@@ -237,10 +237,10 @@ Use for `full` mode (new features, multi-file changes, schema/auth/security/arch
 
 ## 5. Evidence (on `<short-sha>`)
 - `<exact test / check command>` → **PASS** (`<observed result>`)
-- *(If UI changed)* Embedded visual evidence table (light/dark, RTL/LTR, before/after or key interactive states via repo `pr-assets` branch `?raw=true` links or PR uploads) + live interaction & console check (`0` console/page errors):
-  | Light | Dark | RTL / Secondary state |
+- *(If UI changed)* Embedded before/after screenshots or DOM snapshots (plus light/dark, RTL/LTR, or key interactive states when applicable, via repo `pr-assets` branch `?raw=true` links or PR uploads) + live interaction & console check (`0` console/page errors):
+  | Before | After | Dark / RTL *(when applicable)* |
   | --- | --- | --- |
-  | ![view-light](<asset-url>) | ![view-dark](<asset-url>) | ![view-rtl](<asset-url>) |
+  | ![view-before](<asset-url>) | ![view-after](<asset-url>) | ![view-dark-or-rtl](<asset-url>) |
 
 ## 6. Merge Danger
 **Door:** <one-way or two-way> — <how to roll back, or why it cannot be rolled back>
