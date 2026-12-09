@@ -7,12 +7,29 @@ A file-by-file guide to what lives where in `agent-skills` and what each part do
 ```text
 You (or a command skill)          ← the WHEN: orchestration
   │   /spec /planer /build /test /review /code-simplify /ship-check /constraints /a11y /webperf
+  │   /onboard /fix /feature  (end-to-end chains of the commands and skills above)
   ▼
 Workflow skills (skills/<name>/)  ← the HOW: steps, exit criteria, verification
   │   loaded on demand by matching the frontmatter description
   ▼
 Personas (agents/<role>.md)       ← the WHO: one perspective, one report format
       personas never invoke other personas; the user or a command fans out and merges
+```
+
+How the three end-to-end commands chain the others (boxes with ✋ wait for your approval):
+
+```mermaid
+flowchart LR
+  subgraph onboard["/onboard (read-only)"]
+    o1[inventory] --> o2[trace one request] --> o3[baseline commands] --> o4["anti-slop onboarding proposals ✋"]
+  end
+  subgraph fix["/fix"]
+    f1[reproduce + root cause] --> f2[failing regression test] --> f3[minimal fix] --> f4[Merge Danger] --> f5[anti-slop PR body]
+  end
+  subgraph feature["/feature"]
+    s["/spec ✋"] --> c[CONSTRAINTS.md] --> p["/planer ✋"] --> b["/build"] --> sc["/ship-check"] --> a[anti-slop PR body]
+  end
+  f4 -. needs a redesign .-> s
 ```
 
 Supporting layers:
@@ -69,16 +86,16 @@ Each directory holds a `SKILL.md` with `name` and `description` frontmatter. An 
 | | `performance-optimization` | Measure-first optimization, Core Web Vitals (`references/optimization-patterns.md`) |
 | | `accessibility-engineering` | WCAG 2.2 AA audit and remediation (`scripts/audit-a11y.sh`) |
 | Ship | `git-workflow-and-versioning` | Branching, atomic commits, versioning, secret scanning |
-| | `anti-slop-engineering` | Packages a PR around intent, acceptance criteria, decisions, invariants, and evidence on clean `HEAD`. Modes: `focused`, `full`, `onboarding`, `audit` (`references/workflow-protocols.md`, `record-templates.md`, `audit-protocol.md`) |
+| | `anti-slop-engineering` | Packages a PR around intent, acceptance criteria, decisions, invariants, and evidence on clean `HEAD`. Modes: `focused`, `full`, `onboarding`, `audit` (`references/workflow-protocols.md`, `record-templates.md`, `audit-protocol.md`, `visual-evidence.md`) |
 | | `ci-cd-and-automation` | CI/CD pipelines and quality gates |
 | | `deprecation-and-migration` | Safe removals, migrations, expand-and-contract |
 | | `documentation-and-adrs` | ADRs, docs, and doc-drift detection |
 | | `observability-and-instrumentation` | Logs, metrics, traces, alerts |
 | | `shipping-and-launch` | Pre-launch checklist, rollback, go/no-go |
 
-### `skills/` — command skills (10, user-invoked only)
+### `skills/` — command skills (13, user-invoked only)
 
-These set `disable-model-invocation: true`, so they run only when you type them. Each one chains workflow skills or personas. Use `/agent-skills:<name>` where the host has a built-in with the same name (for example `/review`).
+These set `disable-model-invocation: true`, so they run only when you type them. Each one chains workflow skills or personas; the last three chain whole commands into one end-to-end flow. Use `/agent-skills:<name>` where the host has a built-in with the same name (for example `/review`).
 
 | Command | Runs |
 |---|---|
@@ -92,6 +109,9 @@ These set `disable-model-invocation: true`, so they run only when you type them.
 | `/ship-check` | Parallel fan-out to `code-reviewer`, `security-auditor`, `test-engineer` → go/no-go → anti-slop PR body |
 | `/a11y` | `accessibility-auditor` persona |
 | `/webperf` | `web-performance-auditor` persona |
+| `/onboard` | Read-only first session in an unfamiliar repo: `context-engineering` inventory → trace one request end to end → baseline the test/type-check/lint/build commands (`PASS` / `FAIL` / `NOT RUN`) → `anti-slop-engineering` `onboarding` proposals; writes nothing without approval |
+| `/fix` | `debugging-and-error-recovery` root cause → failing regression test (`test-driven-development`) → minimal fix → Merge Danger → `anti-slop-engineering` PR body. Stops and points to `/feature` when the fix needs a redesign |
+| `/feature` | `/spec` (with `interview-me` / `idea-refine` when vague) → **approve** → `CONSTRAINTS.md` → `/planer` → **approve** → `/build` → `/ship-check` → `anti-slop-engineering` PR body (`full` by default) |
 
 ### `skills/<name>/references/shared/` — generated copies
 
@@ -187,8 +207,10 @@ These are not part of this repo. Skills write them into the project you're worki
 
 | File | Created by |
 |---|---|
-| `SPEC.md` / `SPEC-<change>.md` | `/spec`, `spec-driven-development` |
-| `tasks/plan.md`, `tasks/todo.md` | `/planer`, `planning-and-task-breakdown` |
+| `SPEC.md` / `SPEC-<change>.md` | `/spec`, `/feature`, `spec-driven-development` |
+| `tasks/plan.md`, `tasks/todo.md` | `/planer`, `/feature`, `planning-and-task-breakdown` |
 | `CONSTRAINTS.md` | `/constraints`, `constraint-driven-development` |
 | `docs/adr/` or `docs/decisions/` | `documentation-and-adrs` |
-| `.engineering/` (`INDEX.md`, `changes/CHG-*`, `decisions/DEC-*`, `invariants/registry.md`, `OWNERSHIP.md`) | `anti-slop-engineering`, only when the repo opts in through `onboarding` |
+| `.engineering/` (`INDEX.md`, `changes/CHG-*`, `decisions/DEC-*`, `invariants/registry.md`, `OWNERSHIP.md`) | `anti-slop-engineering` (or `/onboard`), only when the repo opts in through `onboarding` |
+| `.engineering/artifacts/<pr-or-issue>/` (gitignored) | `anti-slop-engineering`: staged screenshots and evidence notes for a PR |
+| PR body (not a file) | `anti-slop-engineering`, `/ship-check`, `/fix`, `/feature`: intent, evidence on clean `HEAD`, Merge Danger, and diagrams or tables from `visual-evidence.md` for schema, flow, contract, and behaviour changes |
