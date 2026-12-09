@@ -189,6 +189,7 @@ Use for `focused` mode (small bugfixes ≤ ~30 lines and isolated improvements w
 ## Evidence (on `<short-sha>`)
 - `<test / lint / typecheck command>` → **PASS** (`<concise observed output>`)
 - *(If UI changed)* Embedded before/after screenshots or DOM snapshots (via repo `pr-assets` branch `?raw=true` links or PR uploads) + live DOM/console check (`0` console/page errors)
+- *(If it is the clearest proof)* One item from `references/visual-evidence.md`, usually the before/after behaviour table for a bug fix
 - **Invariants:** <applicable rule IDs or standards> → **PASS** *(omit when no repository invariant applies)*
 
 ## Merge Danger
@@ -207,8 +208,12 @@ Use for `focused` mode (small bugfixes ≤ ~30 lines and isolated improvements w
 Use for `full` mode (new features, multi-file changes, schema/auth/security/architecture work). Link `.engineering/` files only when tracked in the repository; otherwise link existing `CONSTRAINTS.md` / `docs/decisions/` files or inline the summary so zero broken links appear.
 
 ```markdown
+*(Large or mixed PRs: open with the review guide from `references/visual-evidence.md#9-review-guide`.)*
+
 ## 1. Intent
 > <1–2 sentence user or engineering goal using canonical repository terminology.>
+
+*(Schema, flow, state, or structural change: add the matching diagram from `references/visual-evidence.md`, labelled `Intent (drawn from the diff)`, folded in `<details>` when long.)*
 
 ## 2. Acceptance Criteria
 - [x] **AC-1:** <verifiable behavioral criterion> — **PASS**
@@ -241,11 +246,13 @@ Use for `full` mode (new features, multi-file changes, schema/auth/security/arch
   | Before | After | Dark / RTL *(when applicable)* |
   | --- | --- | --- |
   | ![view-before](<asset-url>) | ![view-after](<asset-url>) | ![view-dark-or-rtl](<asset-url>) |
+- *(Schema, contract, or behaviour change)* Generated items from `references/visual-evidence.md`, labelled `Evidence (on <short-sha>)` with the command that produced them: schema dump, captured request/response, before/after behaviour table
 
 ## 6. Merge Danger
 **Door:** <one-way or two-way> — <how to roll back, or why it cannot be rolled back>
 **Blast Radius:** <one word, e.g. `isolated`, `module`, `cross-service`, `all-users`, `consumers`>
 <Optional: what could break if this is wrong: data loss, consumer breakage, layout shift, mobile regressions, cost spikes.>
+*(Migration or multi-deploy change: add the migration safety card and rollout timeline from `references/visual-evidence.md`.)*
 
 ## 7. Audit Trail
 - **Verified Commit:** `<short-sha>` (`<branch>` → `<base>`)

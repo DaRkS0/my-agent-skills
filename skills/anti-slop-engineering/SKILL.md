@@ -83,6 +83,7 @@ See `references/workflow-protocols.md#4-codify--invariant-checks--deterministic-
 Verify every `AC-*` and applicable invariant on a clean working tree matching PR `HEAD` (`git status --short` empty; record exact `git rev-parse --short HEAD`):
 - **Logic, API & static checks:** Run the project's own test runner, type-checker, linter, build, and request/response probes; record exact commands and observed outputs.
 - **UI & browser changes:** Whenever a local dev/preview server and browser tooling (`browser-testing-with-devtools`, Chrome DevTools MCP, Playwright, or headless Chromium) are available, capture before/after screenshots or DOM snapshots of the changed views/states (plus light/dark and RTL/LTR when supported), exercise the primary UI interactions, and confirm `0` console/page errors. Never substitute `NOT RUN` for visual proof when targeted browser capture can run. Stage screenshots and a companion Markdown summary in gitignored `.engineering/artifacts/<pr-or-issue>/` when a vault exists, and embed the screenshots directly in the PR body's `## Evidence` section using the repo's PR-asset convention (e.g., an orphan `pr-assets` branch with `?raw=true` Markdown image links, or PR attachment uploads) — keep binary screenshots out of the feature branch unless the repo versions visual snapshots.
+- **Schema, flow, contract & structural changes:** Add the visual or table that matches the change (data model diagram and migration safety card, sequence or state diagram, API contract diff, before/after behaviour table, rollout timeline, review guide), labelling each as `Intent (drawn from the diff)` or `Evidence (on <short-sha>)` generated from real state. See `references/visual-evidence.md`.
 - Report unexecutable checks honestly as `NOT RUN (<concrete environment reason>)`.
 
 See `references/workflow-protocols.md#5-prove--clean-head-runtime--static-evidence`.
@@ -105,6 +106,7 @@ See `references/workflow-protocols.md#6-debate--own--human-decisions--stewardshi
 
 - `references/workflow-protocols.md` — Step-by-step protocols for repository reconciliation, `Capture`, `Argue`, `Codify`, `Prove`, `Debate & Own`, and opt-in `onboarding`
 - `references/audit-protocol.md` — Read-only audit protocol: evidence labels, known-gaps sweep, cross-layer decisions, impact preconditions, money and quota checks, report shape
+- `references/visual-evidence.md` — Which diagram or table fits which change (schema, flow, state, structure, rollout, contract, behaviour, review guide), with Mermaid templates and the intent-vs-evidence rule
 - `references/record-templates.md` — `Template 3A` (focused PR), `Template 3B` (full PR), opt-in `.engineering/` layout, and YAML frontmatter templates
 - `references/shared/definition-of-done.md` — Standing completion bar across all changes
 - Use the `doubt-driven-development` skill for `ARTIFACT + CONTRACT` adversarial review mechanics
@@ -125,6 +127,7 @@ See `references/workflow-protocols.md#6-debate--own--human-decisions--stewardshi
 | "The owner is `@alice`, so I'll write `Decided By: @alice`" | Name a human only after that human actually approved (a review, comment, or message you can cite). Until then write `human-review-required`. |
 | "Tests passed two edits ago, so `HEAD` is verified" | Post-test edits invalidate prior runs. Capture evidence on a clean working tree at the exact PR `HEAD` SHA. |
 | "Unit tests passed, so the UI change is proven" | Unit tests miss layout breaks, CSS regressions, and runtime console errors. Capture live screenshots and verify `0` console/page errors via browser tooling, then embed the images in the PR body. |
+| "I drew the new schema in Mermaid, so the migration is proven" | A diagram the agent draws explains intent; it proves nothing. Label it `Intent (drawn from the diff)`, and back the claim with a schema dump, migration run, or test output captured on clean `HEAD`. |
 | "Full-stack E2E isn't running, so I'll mark UI screenshots `NOT RUN`" | Targeted Playwright or DevTools capture against a local dev server or catalogue/preview route does not need the full backend stack. Capture and embed real screenshots whenever browser tooling is available. |
 
 ## Red Flags
@@ -134,6 +137,7 @@ See `references/workflow-protocols.md#6-debate--own--human-decisions--stewardshi
 - Roleplaying fake multi-agent transcripts when running in a single-agent runtime, or filling `Decided By` with an agent on `Accepted Risk`, `Deferred`, or architectural decisions
 - Creating a parallel `.engineering/` glossary, standards doc, or decision folder that duplicates existing root `GLOSSARY.md`, `CONSTRAINTS.md`, or `docs/decisions/` ADRs
 - Leaving raw `[[wikilinks]]` in PR bodies or files outside `.engineering/`, committing `.obsidian/workspace*` state, or unapproved binary screenshot dumps in Git history
+- Presenting an agent-drawn diagram as evidence, drawing the whole system instead of the touched part, or shipping a diagram that no longer matches the diff at `HEAD`
 - Reporting evidence from a dirty working tree or claiming unexecuted checks passed instead of marking `NOT RUN`
 
 ## Verification
@@ -146,4 +150,5 @@ Before requesting human review on the pull request, confirm (`audit` mode uses t
 - [ ] Every `Accepted Risk`, `Deferred` item, invariant exception, and architectural/product trade-off is marked `human-review-required` or names the approving `@human-owner` in `Decided By`
 - [ ] Every `human-review-required` item in the PR body has a decision brief with options and a recommendation
 - [ ] Every acceptance criterion and applicable invariant is backed by observed output on clean `HEAD` (`<short-sha>`), including embedded browser screenshots + `0` console/page errors for UI changes (when browser tooling is available) and honest `NOT RUN` notes for genuinely blocked checks
+- [ ] Schema, flow, contract, and structural changes carry the matching visual or table from `references/visual-evidence.md`, each labelled intent or evidence and consistent with the diff at `HEAD`
 - [ ] Every link in the PR body is a standard Markdown link resolving to an actual tracked file in the repository
