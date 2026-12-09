@@ -124,7 +124,7 @@ Load an agent definition when you need specialized review. For example, ask your
 
 ## Using Commands
 
-The 10 lifecycle commands ship under `skills/` as user-invoked skills (`disable-model-invocation: true`), so Claude Code, Antigravity CLI, and other skill-capable hosts discover them natively:
+The 13 lifecycle commands ship under `skills/` as user-invoked skills (`disable-model-invocation: true`), so Claude Code, Antigravity CLI, and other skill-capable hosts discover them natively:
 
 | Command | Skill Invoked |
 |---------|---------------|
