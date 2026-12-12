@@ -124,7 +124,7 @@ Load an agent definition when you need specialized review. For example, ask your
 
 ## Using Commands
 
-The 13 lifecycle commands ship under `skills/` as user-invoked skills (`disable-model-invocation: true`), so Claude Code, Antigravity CLI, and other skill-capable hosts discover them natively:
+The 14 lifecycle commands ship under `skills/` as user-invoked skills (`disable-model-invocation: true`), so Claude Code, Antigravity CLI, and other skill-capable hosts discover them natively:
 
 | Command | Skill Invoked |
 |---------|---------------|
@@ -139,6 +139,7 @@ The 13 lifecycle commands ship under `skills/` as user-invoked skills (`disable-
 | `/ship-check` | shipping-and-launch |
 | `/webperf` | web-performance-auditor (specialist agent, web apps only) |
 | `/a11y` | accessibility-engineering + accessibility-auditor (specialist audit, interfaces only) |
+| `/mutate` | mutation-testing (kill-rate gate with HTML + JSON reports; `full`, `setup`) |
 
 ## Using References
 

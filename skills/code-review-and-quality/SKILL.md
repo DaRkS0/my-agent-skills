@@ -161,7 +161,7 @@ Tests reveal intent and coverage:
 - Would the tests catch a regression if the code changed?
 ```
 
-Answer the last question by experiment, not by reading. Invert one condition the change adds (drop a negation, swap `&&` for `||`), run the suite, then restore the file from a copy. A mutation that stays green is a finding: name the test case that is missing. For a project-wide mutation score, see `constraint-driven-development`.
+Answer the last question by experiment, not by reading. Invert one condition the change adds (drop a negation, swap `&&` for `||`), run the suite, then restore the file from a copy. A mutation that stays green is a finding: name the test case that is missing. For a mutation score on the whole change, see `mutation-testing`; for the project-wide floor, `constraint-driven-development`.
 
 ### Step 3: Review the Implementation
 
@@ -207,6 +207,8 @@ Check the author's verification story:
 ```
 
 Before you run tests or probes yourself, confirm the checkout is clean and on the reviewed ref (`git status --short` is empty and `git rev-parse HEAD` matches the PR head), and name that ref in the review. A working copy can hold uncommitted edits from another session, so evidence from it may describe code that is not in the change.
+
+When the PR body follows `anti-slop-engineering`, check three things against the diff: its Evidence names the PR head commit (evidence from an earlier commit does not cover later pushes), every acceptance criterion has a result, and the Merge Danger rating matches what the change can break. A change that cannot be undone but is marked as easy to revert is a Required finding.
 
 ## Multi-Model Review Pattern
 

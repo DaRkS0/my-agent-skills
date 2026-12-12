@@ -39,7 +39,7 @@ In an interactive session, `/skills list` shows the same catalog.
 
 The root `plugin.json` is the manifest Copilot CLI reads. It takes precedence over `.claude-plugin/plugin.json`, which belongs to Claude Code. Its `$schema` line declares an [Agent Plugins 1.0.0](https://agent-plugins.org) manifest, which switches the CLI into Agent Plugins mode. The manifest sets no component paths, so they fall back to their defaults:
 
-- **Skills & lifecycle command skills: available.** With no explicit path, the CLI uses the conventional `skills/` directory, where both the 28 workflow skills and the 13 user-invoked lifecycle command skills (`/spec`, `/planer`, `/build`, `/test`, `/review`, `/code-simplify`, `/ship-check`, `/constraints`, `/webperf`, `/a11y`, `/onboard`, `/fix`, `/feature`) live.
+- **Skills & lifecycle command skills: available.** With no explicit path, the CLI uses the conventional `skills/` directory, where both the 29 workflow skills and the 14 user-invoked lifecycle command skills (`/spec`, `/planer`, `/build`, `/test`, `/review`, `/code-simplify`, `/ship-check`, `/constraints`, `/webperf`, `/a11y`, `/mutate`, `/onboard`, `/fix`, `/feature`) live.
 
 For manifest precedence and the per-component path defaults, see the [CLI plugin reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference) and [Creating plugins](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/plugins-creating).
 

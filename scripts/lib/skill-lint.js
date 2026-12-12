@@ -95,6 +95,7 @@ const USER_INVOKED_COMMAND_SKILLS = new Set([
   'constraints',
   'feature',
   'fix',
+  'mutate',
   'onboard',
   'planer',
   'review',

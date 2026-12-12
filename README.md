@@ -33,6 +33,7 @@ Skills encode the workflows, quality gates, and best practices that senior engin
 | Review before merge | `/review` | Improve code health |
 | Audit web performance | `/webperf` | Measure before you optimize |
 | Audit accessibility | `/a11y` | Automation is a smoke test; manual verification completes the audit |
+| Check the tests catch bugs | `/mutate` | A test that never fails proves nothing |
 | Simplify the code | `/code-simplify` | Clarity over cleverness |
 | Ship to production | `/ship-check` | Faster is safer |
 | Learn an unfamiliar repo | `/onboard` | Read before you change |
@@ -52,7 +53,7 @@ Skills also activate automatically based on what you're doing — designing an A
 **Fastest path — any agent, one command.** The open [skills CLI](https://github.com/vercel-labs/skills) installs into 70+ agents (Claude Code, Cursor, Codex, Copilot, Cline, and more):
 
 ```bash
-npx skills add DaRkS0/agent-skills            # install all 28 skills
+npx skills add DaRkS0/agent-skills            # install all 29 skills
 npx skills add DaRkS0/agent-skills --list     # browse before installing
 ```
 
@@ -107,7 +108,7 @@ Put workflow skills under `.cursor/skills/` (sync from `agent-skills/skills/`) a
 <details>
 <summary><b>Antigravity CLI</b></summary>
 
-Install as a native plugin for skills, user-invoked slash-command skills (`/spec`, `/planer`, `/build`, `/test`, `/review`, `/code-simplify`, `/ship-check`, `/constraints`, `/a11y`, `/webperf`), and subagents. See [docs/antigravity-setup.md](docs/antigravity-setup.md).
+Install as a native plugin for skills, user-invoked slash-command skills (`/spec`, `/planer`, `/build`, `/test`, `/review`, `/code-simplify`, `/ship-check`, `/constraints`, `/a11y`, `/webperf`, `/mutate`), and subagents. See [docs/antigravity-setup.md](docs/antigravity-setup.md).
 
 **Install from the repo:**
 
@@ -221,7 +222,7 @@ Already installed? How you roll the pack out depends on your codebase. The **[Ad
 
 ## All 27 Skills
 
-The commands above are entry points. The pack includes 28 skills total — 27 lifecycle skills plus the `using-agent-skills` meta-skill. Each skill is a structured workflow with steps, verification gates, and anti-rationalization tables. You can also reference any skill directly.
+The commands above are entry points. The pack includes 29 skills total — 28 lifecycle skills plus the `using-agent-skills` meta-skill. Each skill is a structured workflow with steps, verification gates, and anti-rationalization tables. You can also reference any skill directly.
 
 ### Meta - Discover which skill applies
 
@@ -263,6 +264,7 @@ The commands above are entry points. The pack includes 28 skills total — 27 li
 |-------|-------------|----------|
 | [browser-testing-with-devtools](skills/browser-testing-with-devtools/SKILL.md) | Chrome DevTools MCP for live runtime data - DOM inspection, console logs, network traces, performance profiling | Building or debugging anything that runs in a browser |
 | [debugging-and-error-recovery](skills/debugging-and-error-recovery/SKILL.md) | Five-step triage: reproduce, localize, reduce, fix, guard. Stop-the-line rule, safe fallbacks | Tests fail, builds break, or behavior is unexpected |
+| [mutation-testing](skills/mutation-testing/SKILL.md) | StrykerJS on the changed files with HTML + JSON reports and a kill-rate gate (fail below 85%, target 90%) that lists killed and surviving mutants | A task's tests are green and need proof they catch bugs, or wiring a mutation score into `npm run check` / CI |
 
 ### Review - Quality gates before merge
 
@@ -357,7 +359,7 @@ The portable core stays in shared directories. Host-specific paths are native di
 
 | Layer / consumer | Repository paths | Purpose |
 |---|---|---|
-| Shared workflow core | `skills/` (28 auto-routed skills + 13 user-invoked command skills) | Portable `SKILL.md` workflows and `/<command>` entry points (`disable-model-invocation: true`) used by every integration |
+| Shared workflow core | `skills/` (29 auto-routed skills + 14 user-invoked command skills) | Portable `SKILL.md` workflows and `/<command>` entry points (`disable-model-invocation: true`) used by every integration |
 | Shared review material | `agents/` (5 personas), `references/` (9 checklists) | Specialist reviewers and pack-level checklists carried by whole-repo installs |
 | Claude Code adapter | `.claude-plugin/`, `hooks/` | Marketplace metadata and lifecycle hooks; Claude Code discovers both workflow skills and command skills from `skills/` |
 | Antigravity CLI adapter | `plugin.json` | Root plugin manifest; Antigravity discovers all workflow skills, user-invoked command skills, and personas from `skills/` and `agents/` |
