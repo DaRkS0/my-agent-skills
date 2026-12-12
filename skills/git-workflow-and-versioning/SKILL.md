@@ -211,6 +211,8 @@ POTENTIAL CONCERNS:
 
 This pattern catches wrong assumptions early and gives reviewers a clear map of the change. The "DIDN'T TOUCH" section is especially important — it shows you exercised scope discipline and didn't go on an unsolicited renovation.
 
+When the change goes up as a pull request, write the PR body with `anti-slop-engineering`. It takes this summary as input and picks a compact or full body from the merge risk.
+
 ## Pre-Commit Hygiene
 
 For machine-consumed status, diff, and history output, use the stable Git formats and safety boundary in `references/shared/agent-first-clis.md`.

@@ -208,6 +208,8 @@ Check the author's verification story:
 
 Before you run tests or probes yourself, confirm the checkout is clean and on the reviewed ref (`git status --short` is empty and `git rev-parse HEAD` matches the PR head), and name that ref in the review. A working copy can hold uncommitted edits from another session, so evidence from it may describe code that is not in the change.
 
+When the PR body follows `anti-slop-engineering`, check three things against the diff: its Evidence names the PR head commit (evidence from an earlier commit does not cover later pushes), every acceptance criterion has a result, and the Merge Danger rating matches what the change can break. A change that cannot be undone but is marked as easy to revert is a Required finding.
+
 ## Multi-Model Review Pattern
 
 Use different models for different review perspectives:
