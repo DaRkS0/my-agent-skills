@@ -80,6 +80,7 @@ Each directory holds a `SKILL.md` with `name` and `description` frontmatter. An 
 | | `api-and-interface-design` | Stable APIs, contracts, module boundaries, error shapes |
 | Verify | `browser-testing-with-devtools` | Real-browser DOM, console, network, and screenshot evidence via Chrome DevTools MCP |
 | | `debugging-and-error-recovery` | Systematic root-cause debugging before fixing |
+| | `mutation-testing` | StrykerJS kill-rate gate on changed files, HTML + JSON reports (`scripts/mutation-gate.mjs`) |
 | Review | `code-review-and-quality` | Five-axis review (correctness, readability, architecture, security, performance) with severity labels |
 | | `code-simplification` | Reduces complexity without changing behavior |
 | | `security-and-hardening` | Vulnerability hardening, auth, input handling, secrets (`references/hardening-patterns.md`) |

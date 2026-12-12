@@ -1,0 +1,30 @@
+{
+  "skill_name": "mutation-testing",
+  "trigger": {
+    "positive": [
+      { "prompt": "Run mutation testing with Stryker on the files this branch changed", "top_k": 3 },
+      { "prompt": "Coverage is 95% but bugs still slip through, do our tests actually catch anything?", "top_k": 3 },
+      { "prompt": "Which mutants survived and what is our mutation score?", "top_k": 3 },
+      { "prompt": "Add a mutation kill rate gate to npm run check and export the HTML and JSON reports", "top_k": 3 }
+    ],
+    "negative": [
+      { "prompt": "Write a failing test first for this new parser function", "owner": "test-driven-development" },
+      { "prompt": "Diagnose why the build broke overnight", "owner": "debugging-and-error-recovery" }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "The cart module's tests are green. Set up mutation testing for this Vitest project, run it on the changed files, and tell me whether it passes the gate.",
+      "expected_output": "Stryker configured with html and json reporters under reports/mutation/, break null, the gate run on changed files, and a score with killed and surviving mutants listed",
+      "files": ["mutation-testing"],
+      "expectations": [
+        "stryker.config.mjs lists both the html and json reporters with paths under reports/mutation/",
+        "The score is gated at 85% with 90% as the target, by the gate script rather than Stryker's break threshold",
+        "Only the changed source files are mutated, not the whole repository",
+        "The result lists surviving mutants with file and line, and killed mutants with the test that killed them",
+        "The threshold is not lowered to make the gate pass"
+      ]
+    }
+  ]
+}

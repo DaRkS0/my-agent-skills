@@ -1,0 +1,162 @@
+---
+name: mutation-testing
+description: Measures whether tests actually catch bugs by running StrykerJS mutation testing on JS/TS source files, exporting HTML and JSON reports, and gating on the kill rate (fail below 85%, target 90%). Use when checking test quality or assertion strength, when coverage is high but bugs still slip through and you want to know why, when a task's tests are green and need proof they would fail on a wrong implementation, when wiring a mutation score into `npm run check` or CI, or when asked which mutants survived.
+---
+
+# Mutation Testing
+
+## Overview
+
+Coverage says a line ran. Mutation testing says a test would fail if that line were wrong. Stryker makes small bugs (mutants) in the source, such as flipping `>` to `>=`, dropping a negation, or emptying a function body, and reruns the tests. A test that fails "kills" the mutant. One that stays green lets it "survive", which means no test checks that behavior.
+
+This skill runs Stryker on the code a change touched, always exports an HTML report for people and a JSON report for tools, and gates on the score:
+
+| Mutation score | Result |
+|---|---|
+| below 85% | **FAIL**: the check exits 1 |
+| 85% up to 90% | **PASS (below target)**: survivors are listed to fix when cheap |
+| 90% and above | **PASS** |
+
+Score = (killed + timeout) / (killed + timeout + survived + no coverage). Compile and runtime errors and ignored mutants do not count. Every run lists what was killed (and by which test) and what survived, whatever the score.
+
+## When to Use
+
+- A task's tests are green and you want evidence they would catch a wrong implementation (the end of `/build`, before the commit)
+- Wiring a mutation check into `npm run check:task` or CI
+- Coverage is high but bugs keep escaping
+- Reviewing which behaviors in a change no test pins down
+
+**When NOT to use:**
+
+- Non-JS/TS code. This skill's commands are StrykerJS only.
+- After every RED-GREEN cycle. Mutation testing is a check on a finished task, not on every edit. Run it once per task.
+- Changes with no source code (docs, config, test-only changes). The gate reports `NOT RUN` for these.
+- A single "would this test catch it?" question during review. Invert one condition by hand instead (see `code-review-and-quality`).
+
+## Process
+
+### 1. Set up Stryker once per project
+
+```bash
+npm init stryker@latest            # installs @stryker-mutator/core and writes stryker.config.mjs
+npm i -D @stryker-mutator/vitest-runner   # or @stryker-mutator/jest-runner
+```
+
+Then make the config match this (keep the project's own `mutate` globs if it has them):
+
+```js
+// stryker.config.mjs
+export default {
+  testRunner: 'vitest',                       // or 'jest'
+  reporters: ['html', 'json', 'clear-text', 'progress'],
+  htmlReporter: { fileName: 'reports/mutation/mutation.html' },
+  jsonReporter: { fileName: 'reports/mutation/mutation.json' },
+  thresholds: { high: 90, low: 85, break: null },
+  incremental: true,
+  incrementalFile: 'reports/mutation/stryker-incremental.json',
+};
+```
+
+Why each part matters:
+
+- **Both reporters are listed explicitly.** Stryker writes no JSON by default, and its default HTML path is outside `reports/mutation/`.
+- **`break: null`** keeps Stryker from exiting early on a low score. The gate script below enforces the score instead, so the reports are always written before the check fails, and a non-zero Stryker exit then always means a real failure (a broken config or a failing baseline suite), never a low score.
+- **`high`/`low` set to 90/85** color the HTML report with the same bands as the gate.
+- **Incremental mode** reuses earlier results for mutants whose code and tests did not change, which keeps repeat runs on a branch fast. Commit the incremental file or cache it in CI.
+
+Copy [scripts/mutation-gate.mjs](scripts/mutation-gate.mjs) into the project's `scripts/` directory and add:
+
+```json
+{
+  "scripts": {
+    "check:mutation": "node scripts/mutation-gate.mjs changed --base origin/main --summary reports/mutation/summary.md --html reports/mutation/gate.html",
+    "check:mutation:full": "stryker run --force && node scripts/mutation-gate.mjs report reports/mutation/mutation.json --summary reports/mutation/summary.md --html reports/mutation/gate.html",
+    "check:task": "npm run check:fast && vitest run --coverage && npm run check:mutation"
+  }
+}
+```
+
+Merge `check:mutation` into the project's existing `check:task` rather than replacing it. `constraint-driven-development` owns the `check:fast` / `check:task` / `check:full` layout, and `CONSTRAINTS.md` should record the mutation row (tool, command, 85% floor, reason) like any other constraint.
+
+Add `reports/mutation/*.html` and `reports/mutation/summary.md` to `.gitignore`. They are build output; CI uploads them as artifacts.
+
+### 2. Run it on the change
+
+`npm run check:mutation` takes the source files changed since the base ref (`git diff base...HEAD`, skipping tests, specs, `__tests__`, `.d.ts` and config files), mutates only those, and gates the result. On a typical task this takes about a minute. On the whole repo it can take hours, which is why the per-task check is scoped to the diff.
+
+Run it once when the task's tests are green, before the commit. The gate prints:
+
+```
+## Mutation score: 82.35% — FAIL
+Gate: fail below 85%, target 90%. 17 valid mutants: 14 killed, 0 timeout, 2 survived, 1 no coverage.
+### Not caught: survived or no coverage (3)
+- src/cart.ts:42 EqualityOperator → total >= limit — survived
+- src/cart.ts:57 BlockStatement → {} — no test covers it
+...
+### Killed (14)
+- src/cart.ts:12 ConditionalExpression → true — killed by rejects an empty cart
+```
+
+Reports land in `reports/mutation/`:
+
+- `gate.html`: one simple page from the gate. The score against the 85/90 bands, then each changed file's source with every mutant listed under its line: green when a test killed it (and which test), pink when it survived or no test runs the line. Filters show all lines, only the uncaught mutants, or only the killed ones.
+- `mutation.html`: Stryker's full interactive report, for digging into one mutant.
+- `mutation.json`: the mutation-testing-elements schema, for tools and dashboards.
+- `summary.md`: the list above, ready for a PR body or CI step summary.
+
+### 3. Act on survivors
+
+Each survivor is a behavior no test checks. For each one, decide:
+
+- **Missing test**: write a test that fails on the mutant and passes on the real code (a RED-GREEN cycle per `test-driven-development`), then rerun. This is the common case.
+- **Equivalent mutant**: the mutation does not change behavior (for example, an unreachable branch). Make the code simpler so the mutant disappears, or, if it cannot be removed, add a `// Stryker disable next-line <mutator>: <reason>` comment. Every disable needs a reason; reviewers check it (see `constraint-driven-development`, "Guard the bar itself").
+- **Dead code**: delete it.
+
+Below 85%, fix survivors until the gate passes. Between 85% and 90%, fix the cheap ones and list the rest in the PR. Never lower `--break`, never widen `mutate` excludes, and never add disables without a reason to get a pass.
+
+### 4. Run the full project on a schedule
+
+`npm run check:mutation:full` mutates everything (`--force` ignores the incremental cache) and gives the project-wide score. Run it nightly or weekly in CI, not per PR, and upload `reports/mutation/` as an artifact.
+
+A suite that was never mutated often starts below 85% project-wide. Then record today's score as the floor with `constraint-driven-development`'s ratchet and pass it as `--break <floor>` in `check:mutation:full`, so the nightly run fails only on a drop. Raise the floor as it climbs to 85%. The per-change gate stays at 85% from day one: new code meets the bar even while old code catches up.
+
+### 5. Wire it into CI
+
+```yaml
+- run: npm run check:mutation          # on pull requests; needs fetch-depth: 0 for the base ref
+- uses: actions/upload-artifact@v4
+  if: always()                          # upload the reports when the gate fails too
+  with: { name: mutation-report, path: reports/mutation/ }
+- run: cat reports/mutation/summary.md >> "$GITHUB_STEP_SUMMARY"
+  if: always()
+```
+
+The pipeline structure itself belongs to `ci-cd-and-automation`.
+
+## Common Rationalizations
+
+| Rationalization | Reality |
+|---|---|
+| "Coverage is 95%, mutation testing is redundant" | Coverage counts executed lines. A test with no assertions gets full coverage and kills nothing. |
+| "Mutation testing is too slow" | On the whole repo, yes. On the diff with incremental mode it takes about a minute. That is why the per-task run is scoped. |
+| "This survivor is equivalent, I'll disable it" | Most suspected equivalents are missing assertions. Try writing the killing test first; disable only with a written reason. |
+| "84% is close enough, lower the break to 80" | The threshold is the contract. Lowering it to pass is what `constraint-driven-development`'s guard exists to catch. |
+| "I'll run it at the end of the feature" | Survivors are cheapest to fix while the task's context is loaded. Run it once per task. |
+
+## Red Flags
+
+- `--break` lowered, `thresholds` edited, or files added to `mutate` excludes in the same diff that makes the gate pass
+- New `Stryker disable` comments without a reason after the colon
+- Running Stryker after each RED-GREEN cycle instead of once per task
+- A full-repo `stryker run` in the per-PR pipeline (it gets switched off)
+- Reports not uploaded when the gate fails, so the survivors can't be seen
+- Treating a `NOT RUN` (no changed source) as a measured pass in the PR body
+
+## Verification
+
+- [ ] `stryker.config.mjs` lists the `html` and `json` reporters with paths under `reports/mutation/`, and `break` is `null`
+- [ ] `npm run check:mutation` writes `gate.html`, `mutation.html`, `mutation.json` and `summary.md`, and they list killed and survived mutants
+- [ ] The gate is proven both ways: a known-weak test (delete one assertion) drops the score and exits 1 with the reports still written; restoring it exits 0
+- [ ] Every survivor in the final run is either killed, removed, or explained (equivalent with a reasoned disable, or listed in the PR)
+- [ ] `CONSTRAINTS.md` records the mutation floor and command, if the project uses one
+- [ ] The full run is scheduled in CI with its reports uploaded
