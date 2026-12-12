@@ -37,6 +37,8 @@ Score = (killed + timeout) / (killed + timeout + survived + no coverage). Compil
 
 ### 1. Set up Stryker once per project
 
+`/mutate setup` runs this step.
+
 ```bash
 npm init stryker@latest            # installs @stryker-mutator/core and writes stryker.config.mjs
 npm i -D @stryker-mutator/vitest-runner   # or @stryker-mutator/jest-runner
