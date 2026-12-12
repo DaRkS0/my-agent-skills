@@ -1,6 +1,6 @@
-# 20 Scenarios: Field Guide
+# 32 Scenarios: Field Guide
 
-> **Scope:** A condensed, copy-paste companion to [The Complete Engineering Playbook: 20 Practical Scenarios](engineering-playbook-20-scenarios.md). Each scenario is mapped to the **28 workflow skills**, the **10 command skills**, the **5 personas**, and the `anti-slop-engineering` modes (`full` / `focused` / `onboarding` / `audit`).
+> **Scope:** A condensed, copy-paste companion to [The Complete Engineering Playbook: 20 Practical Scenarios](engineering-playbook-20-scenarios.md), plus 12 everyday operations (scenarios 21–32, Part G) that the full playbook doesn't cover. Each scenario is mapped to the **29 workflow skills**, the **14 command skills**, the **5 personas**, and the `anti-slop-engineering` modes (`full` / `focused` / `onboarding` / `audit`). Where this guide and a skill disagree, the skill wins.
 > **Designed for:** Quick lookup: pick your scenario, copy the prompt, follow the chain. For the reasoning behind each step, read the full playbook.
 > **Example stack:** SvelteKit 5 · TypeScript · Tailwind v4 · Node.js · Supabase Postgres · external AI · Capacitor (an LMS with scanned PDF textbooks, an AI student assistant, and subscriptions).
 
@@ -40,8 +40,22 @@ What are you facing?
 │   ├── "Task conflicts with an ADR"           → S18 Arch conflict       (full)
 │   └── "Brand-new repo, set it up right"      → S19 Greenfield system   (onboarding)
 │
-└── SHIP
-    └── "Launch in 2 weeks"                    → S20 Release prep        (full P0 / focused P1)
+├── SHIP
+│   └── "Launch in 2 weeks"                    → S20 Release prep        (full P0 / focused P1)
+│
+└── EVERYDAY (Part G)
+    ├── "Branch is done, open a PR"            → S21 Opening a PR        (focused / full)
+    ├── "Reviewer left comments"               → S22 Review comments     (same as the PR)
+    ├── "Map issue with many sub-issues"       → S23 Issue map           (per sub-issue)
+    ├── "AGENTS.md / CLAUDE.md is bloated"     → S24 Prune rules file    (focused)
+    ├── "Move ADRs / glossary to .engineering" → S25 Link, don't move    (focused / full)
+    ├── "Do my tests catch bugs? (no setup)"   → S26 Add mutation tests  (focused)
+    ├── "Mutation gate says FAIL"              → S27 Kill survivors      (focused)
+    ├── "Someone lowered the bar"              → S28 Constraints guard   (focused)
+    ├── "Docs no longer match the code"        → S29 Doc drift           (focused)
+    ├── "Works but hard to read"               → S30 Simplify            (focused)
+    ├── "Remove an old feature / API"          → S31 Deprecation         (focused → full)
+    └── "30 mixed changes, uncommitted"        → S32 Split commits       (per concern)
 ```
 
 ---
@@ -61,7 +75,7 @@ What are you facing?
 | **`audit`** / Assessment | Audits, reviews, evaluations | Read-only. Pinned SHA. **Zero code edits.** `anti-slop-engineering` `audit` mode separates confirmed defects from inferred risks. Fixes come later in `full` or `focused` mode. |
 
 **Command shortcuts** (user-invoked command skills; use `/agent-skills:<name>` where a host has a built-in with the same name, e.g. `/review`):
-`/spec` → `spec-driven-development` · `/planer` → `planning-and-task-breakdown` · `/build` → `incremental-implementation` + `test-driven-development` · `/test` → TDD / Prove-It · `/review` → `code-review-and-quality` · `/code-simplify` → `code-simplification` · `/constraints` → `constraint-driven-development` · `/ship-check` → persona fan-out + go/no-go + anti-slop PR body · `/a11y` → `accessibility-auditor` · `/webperf` → `web-performance-auditor`
+`/spec` → `spec-driven-development` · `/planer` → `planning-and-task-breakdown` · `/build` → `incremental-implementation` + `test-driven-development` · `/test` → TDD / Prove-It · `/review` → `code-review-and-quality` · `/code-simplify` → `code-simplification` · `/constraints` → `constraint-driven-development` · `/ship-check` → persona fan-out + go/no-go + anti-slop PR body · `/a11y` → `accessibility-auditor` · `/webperf` → `web-performance-auditor` · `/mutate` → `mutation-testing` (`setup` / changed files / `full`) · `/onboard` → read-only first session · `/fix` → bug end to end · `/feature` → spec to PR body
 
 **The 7 steps (`full`):**
 ```text
@@ -799,6 +813,379 @@ and assign disjoint file ownership per track.
 
 ---
 
+# PART G — EVERYDAY OPERATIONS
+
+Scenarios 21–32 are the routine moves between the big scenarios above. They aren't in the full playbook; each one points to the skill that owns the rule.
+
+## Scenario 21: Opening a Pull Request
+
+**Situation:** The tasks for a sub-issue are built and committed, and you want a PR a reviewer can merge without re-deriving your work.
+
+**Skill Chain:**
+```text
+/ship-check (persona fan-out → go/no-go) ──► anti-slop-engineering (focused or full) ──► git-workflow-and-versioning (push, open PR)
+```
+
+**Steps:**
+1. **Finish the change first.** Anti-slop writes **one** PR body for the finished branch, not one per task. Bodies written mid-branch go stale at the next commit.
+2. **Run `/ship-check`** on the branch. It fans out `code-reviewer`, plus `security-auditor` and `test-engineer` when the change touches their area, then gives GO or NO-GO.
+3. **On GO**, anti-slop picks the mode from **Merge Danger**: `focused` (3 parts) for an isolated, easy-to-revert change; `full` (7 sections, human merge decision) for a one-way door or a wide blast radius.
+4. **Evidence names the PR head commit.** Tests, build and `/mutate` results are from the commit being merged, on clean `HEAD`.
+5. **Push and open the PR** with that body. Agents never merge.
+
+**Copy-Paste Prompt:**
+```text
+Run /ship-check on this branch against origin/main. If GO, write the PR body with
+anti-slop-engineering, choosing focused or full from Merge Danger, with evidence run
+on the current HEAD commit (tests, build, check:mutation if configured). Then push and
+open the PR. Do not merge.
+```
+
+**Personas:** whatever `/ship-check` picks for what the change touches.
+
+**Done Looks Like:**
+- A PR body whose Evidence line names the head commit
+- Merge Danger stated (door + blast radius), and the mode follows from it
+- NO-GO means no PR body: blockers listed instead
+
+---
+
+## Scenario 22: Answering Review Comments After the PR Is Open
+
+**Situation:** A reviewer left comments, you push fixes, and the PR body's evidence now describes an older commit.
+
+**Skill Chain:**
+```text
+code-review-and-quality (triage) ──► test-driven-development (fix) ──► anti-slop-engineering (refresh evidence)
+```
+
+**Steps:**
+1. **Triage each comment:** must-fix, question, or preference. Answer questions in the thread; don't change code to end a debate.
+2. **Fix in new commits** on the same branch, each with a test when behavior changes.
+3. **Re-run the checks on the new head** and update the PR body's Evidence line to the new commit. Evidence from an earlier commit doesn't cover later pushes.
+4. **If the same comment keeps coming back** across PRs, turn it into a rule (Scenario 16).
+
+**Copy-Paste Prompt:**
+```text
+Read the review comments on this PR. Sort them into must-fix, question, and preference,
+fix the must-fix ones in new commits with tests, re-run the checks on the new HEAD,
+and update the Evidence section of the PR body to that commit. Draft replies for the
+questions; don't change code for preferences without asking me.
+```
+
+**Personas:** none (optional `code-reviewer` if the fixes are large).
+
+**Done Looks Like:**
+- Every must-fix comment has a commit and a reply
+- The Evidence line names the newest head commit
+
+---
+
+## Scenario 23: Working a GitHub Issue Map (Milestone of Sub-Issues)
+
+**Situation:** A map issue lists parts (A, B, C…) and each part has sub-issues. You build them one by one.
+
+**Skill Chain:**
+```text
+per sub-issue: /build (or /feature #N) ──► /ship-check ──► anti-slop PR body
+per part:      /mutate full + anti-slop-engineering audit (optional checkpoint)
+```
+
+**Steps:**
+1. **One sub-issue → one branch → one PR.** If a sub-issue is too big for one reviewable PR, split the sub-issue first (`planning-and-task-breakdown`).
+2. **Inside the sub-issue**, `/build` makes one commit per task: test first, code, full suite, build, mutation gate when configured.
+3. **When the sub-issue is done**, open the PR (Scenario 21). The mode differs per sub-issue: deleting data or changing access → `full`; docs or an isolated fix → `focused`.
+4. **When a whole part is merged** (optional): run `/mutate full`, run anti-slop in `audit` mode on that part, and write the outcome into the map's decisions list. This is a checkpoint, not another PR body.
+
+**Copy-Paste Prompt:**
+```text
+Take sub-issue #<N> from map #<map>. Plan its tasks, then /build them one commit each.
+When all tasks pass, run /ship-check and write the anti-slop PR body that closes #<N>.
+Don't start the next sub-issue in this branch.
+```
+
+**Personas:** per `/ship-check`.
+
+**Done Looks Like:**
+- Each sub-issue has exactly one PR that closes it
+- No anti-slop body written per task or per part
+
+---
+
+## Scenario 24: Pruning `AGENTS.md` / `CLAUDE.md`
+
+**Situation:** The rules file has grown to hundreds of lines. Agents load it every session, half of it is stale, and some of it repeats `CONTRIBUTING.md`.
+
+**Skill Chain:**
+```text
+context-engineering (what belongs in a rules file) ──► documentation-and-adrs (drift check) ──► anti-slop-engineering (focused PR)
+```
+
+**Steps:**
+1. **Inventory every rules file** the agents load: `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/`, `.github/copilot-instructions.md`, nested ones in subfolders.
+2. **Sort every section into keep / link / delete:**
+   - **Keep:** stack, the commands that build and test, conventions an agent would get wrong, and boundaries ("ask before changing the schema").
+   - **Link:** long reference material (architecture, API details, style guide) moves to its own doc and the rules file keeps a one-line pointer, loaded only when the task needs it.
+   - **Delete:** text that repeats another file (keep one source and link it), rules the code no longer follows (drift check), and generic advice the agent already follows without being told.
+3. **Check every command it lists still runs.** A wrong command in a rules file costs every session.
+4. **Give the reason instead of shouting.** "Ask before migrations: they can't be rolled back on prod" works better than "NEVER EVER". *(From the agent-harness guidance this repo follows, not from a skill.)*
+5. **Prove it in a fresh session:** ask it how to run the tests, where auth lives, and what it must never do. All three answers should come from the pruned file.
+
+**Copy-Paste Prompt:**
+```text
+Use context-engineering to prune AGENTS.md and CLAUDE.md. List every section as keep,
+link, or delete with a reason. Check each listed command actually runs, and use the
+documentation-and-adrs drift check on any rule that names code. Move long reference
+material into docs/ with one-line pointers. Show me the plan before editing, then open
+a focused PR.
+```
+
+**Personas:** none. **Mode:** `focused` (docs only, easy to revert).
+
+**Done Looks Like:**
+- A shorter rules file where every line is true today and appears in one place
+- A fresh session answers the three test questions correctly
+
+---
+
+## Scenario 25: Moving Old ADRs or `GLOSSARY.md` into `.engineering/`
+
+**Situation:** You onboarded `.engineering/` and want everything in one folder: `docs/adr/*.md` and a root `GLOSSARY.md` already exist.
+
+**What the skills say:**
+- **Default: link, don't move.** Onboarding makes `.engineering/INDEX.md` *link* existing ADRs and the root glossary, and creates `.engineering/GLOSSARY.md` only when no root glossary exists (`anti-slop-engineering`).
+- **Never two copies.** A second glossary or a parallel decision folder is a red flag in anti-slop.
+- **Old ADRs are never deleted or rewritten.** A changed decision gets a new record that supersedes the old one (`documentation-and-adrs`), and superseded records stay at their original path.
+- **One numbering scheme.** Continue the existing sequence; don't start a second one.
+
+**Skill Chain:**
+```text
+anti-slop-engineering (onboarding: link from INDEX.md) ──► [only if a human decides to move] documentation-and-adrs + git-workflow-and-versioning
+```
+
+**Steps (if you still decide to move):**
+1. **Make it a recorded human decision**, since it changes where every agent and person looks for decisions.
+2. **Move with history:** `git mv`, in a PR with no other changes, so `git log --follow` keeps each file's history.
+3. **Keep file names and numbers.** Old ADRs stay `ADR-00N` and are not converted into `DEC-*`; new records follow whichever scheme the decision picked.
+4. **Fix every link** (`AGENTS.md`, `CLAUDE.md`, README, other ADRs, code comments) or leave a short pointer file at the old path.
+5. **Update `INDEX.md`** to point at the new location.
+
+**Copy-Paste Prompt:**
+```text
+Use anti-slop-engineering. We have docs/adr/ and a root GLOSSARY.md, and .engineering/
+is onboarded. Make .engineering/INDEX.md link to them instead of copying them. List
+every file that references docs/adr/ or GLOSSARY.md, and tell me what a move would
+break so I can decide. Don't move or rewrite any ADR without my approval.
+```
+
+**Personas:** none. **Mode:** `focused` for the links; a move that breaks outside links is `full`.
+
+**Done Looks Like:**
+- One glossary and one decision log, each linked from `INDEX.md`
+- No ADR rewritten; every old link still resolves
+
+---
+
+## Scenario 26: Adding Mutation Testing to a Project That Has None
+
+**Situation:** Coverage is 85% but bugs still get through, and you want proof the tests would catch a wrong implementation.
+
+**Skill Chain:**
+```text
+/mutate setup (mutation-testing) ──► /mutate on the change ──► [legacy code] constraint-driven-development ratchet
+```
+
+**Steps:**
+1. **`/mutate setup`** (JS/TS projects): installs Stryker and the Vitest or Jest runner, writes `stryker.config.mjs` (HTML + JSON reports, 85/90 thresholds, incremental mode), copies `scripts/mutation-gate.mjs`, and adds `check:mutation`, `check:mutation:full` and the `check:task` hookup.
+2. **Run `/mutate`** on the files changed since `origin/main`. Bands: below 85% **FAIL**, 85–90% **PASS (below target)**, 90% and above **PASS**.
+3. **Read the reports:** `reports/mutation/gate.html` (each line with its mutants, killed or survived), `mutation.json`, `summary.md`.
+4. **Legacy code below 85%:** keep the 85% gate on changed files, and record today's project-wide score as a floor with `/constraints ratchet` so it can only rise.
+5. **Add the nightly `check:mutation:full`** and the CI steps from the skill.
+
+**Copy-Paste Prompt:**
+```text
+/mutate setup
+```
+
+**Personas:** none (`test-engineer` if you want help writing the missing tests).
+
+**Done Looks Like:**
+- `npm run check:task` includes the mutation gate
+- The first report exists and lists killed and surviving mutants
+
+---
+
+## Scenario 27: The Mutation Gate Fails (Acting on Survivors)
+
+**Situation:** `/mutate` says 78% FAIL and lists six surviving mutants.
+
+**Skill Chain:**
+```text
+mutation-testing (classify each survivor) ──► test-driven-development (kill it) ──► /mutate again
+```
+
+**Steps:**
+1. **Classify each survivor:**
+   - **Missing test:** write the test that fails on the mutant, the TDD way.
+   - **Equivalent mutant** (same behavior either way): simplify the code, or add `// Stryker disable next-line <mutator>: <reason>`.
+   - **Dead code:** delete it.
+2. **Never lower the 85% threshold** to make it pass. `/constraints guard` flags a lowered threshold and new `Stryker disable` comments.
+3. **Re-run `/mutate`** and put the new score in the PR evidence.
+
+**Copy-Paste Prompt:**
+```text
+Read reports/mutation/summary.md. For each surviving mutant, say whether it's a missing
+test, an equivalent mutant, or dead code. Write the missing tests (they must fail on the
+mutant), then re-run /mutate. Don't add Stryker disable comments without asking me.
+```
+
+**Personas:** optional `test-engineer`.
+
+**Done Looks Like:**
+- Score at or above 85% on the changed files
+- Every disable comment has a reason a reviewer agreed with
+
+---
+
+## Scenario 28: The Quality Bar Was Quietly Lowered
+
+**Situation:** An agent's diff skipped a flaky test, added an `eslint-disable`, and lowered a coverage threshold "temporarily".
+
+**Skill Chain:**
+```text
+/constraints guard ──► fix the cause ──► /constraints ratchet (raise the floor)
+```
+
+**Steps:**
+1. **`/constraints guard`** on the diff: it lists lowered thresholds, skipped or deleted tests, removed assertions, new suppressions, stubs, and new exceptions.
+2. **Fix the cause** (flaky test → `debugging-and-error-recovery`; real lint error → fix the code), not the bar.
+3. **A justified exception** goes into the Exceptions table of `CONSTRAINTS.md` with an owner and an expiry date (default 90 days), not into a silent comment.
+4. **When a metric improves**, `/constraints ratchet` records the new floor.
+
+**Copy-Paste Prompt:**
+```text
+/constraints guard
+```
+
+**Personas:** none. **Mode:** `focused`.
+
+**Done Looks Like:**
+- Guard reports nothing new, or each item has a recorded, approved exception
+
+---
+
+## Scenario 29: Docs Drifted from the Code
+
+**Situation:** The README and module docs describe behavior that changed months ago, and agents keep following them.
+
+**Skill Chain:**
+```text
+documentation-and-adrs (drift check from git history) ──► fix or retire the doc ──► focused PR
+```
+
+**Steps:**
+1. **Check from version control**, not from how sure the doc sounds: compare the last commit touching the code with the last commit touching its doc. The skill has the exact script; "can't tell" is a valid answer, never "current".
+2. **Fix stale docs** against the code. Docs with a change log get a new dated entry; never rewrite old entries.
+3. **ADRs aren't "fixed":** a decision that changed gets a new superseding ADR.
+4. **Stop it recurring:** add a CI or review check for the doc–code pairs that drift most.
+
+**Copy-Paste Prompt:**
+```text
+Use documentation-and-adrs to check docs/ and README.md for drift against the code they
+describe. For each doc report current, stale, or can't tell, with the commits. Fix the
+stale ones, supersede any outdated ADR instead of editing it, and open a focused PR.
+```
+
+**Personas:** none. **Mode:** `focused`.
+
+**Done Looks Like:**
+- Every checked doc is labeled current, stale (fixed), or can't tell (with a reason)
+
+---
+
+## Scenario 30: A Cleanup / Simplification PR
+
+**Situation:** A module works but is hard to read: deep nesting, duplicated branches, dead helpers.
+
+**Skill Chain:**
+```text
+/code-simplify (code-simplification) ──► tests green before every commit ──► focused PR
+```
+
+**Steps:**
+1. **No behavior change.** If you find a bug, write it down and fix it in a separate PR.
+2. **Simplify in small steps**, running the covering tests after risky changes and the full suite before each commit.
+3. **Run `/mutate`** on the touched files if configured: a simplification shouldn't lower the score.
+
+**Copy-Paste Prompt:**
+```text
+/code-simplify src/lib/server/billing.ts
+```
+
+**Personas:** optional `code-reviewer`. **Mode:** `focused`.
+
+**Done Looks Like:**
+- Same tests, same results, less code; no behavior change in the diff
+
+---
+
+## Scenario 31: Removing an Old Feature or API
+
+**Situation:** A v1 endpoint and its UI are being replaced, and some clients still call it.
+
+**Skill Chain:**
+```text
+deprecation-and-migration (expand → migrate → contract) ──► api-and-interface-design ──► anti-slop-engineering (full)
+```
+
+**Steps:**
+1. **Find every caller** (code, mobile apps, external clients, logs) before deciding.
+2. **Announce and add the replacement first**, then migrate callers, then remove. Each phase is its own PR.
+3. **The removal PR is a one-way door** for anyone still calling it: `full` mode with a human merge decision and evidence that usage is zero.
+
+**Copy-Paste Prompt:**
+```text
+Use deprecation-and-migration to retire the v1 /api/enroll endpoint. Find every caller,
+propose the expand/migrate/contract phases as separate PRs, and add usage logging so we
+can prove zero calls before removal. The removal PR uses anti-slop full mode.
+```
+
+**Personas:** optional `security-auditor` if access rules change. **Mode:** `focused` for expand/migrate, `full` for contract.
+
+**Done Looks Like:**
+- Zero recorded calls before the removal merges
+- A rollback path stated in the removal PR
+
+---
+
+## Scenario 32: Splitting a Messy Working Tree into Clean Commits
+
+**Situation:** A long session left 30 changed files mixing a bug fix, a refactor, and half a feature.
+
+**Skill Chain:**
+```text
+git-workflow-and-versioning (split into atomic commits) ──► one PR per concern
+```
+
+**Steps:**
+1. **Group the changes by intent:** fix, refactor, feature. Each group must build and pass tests on its own.
+2. **Commit each group separately** (the feature may go to its own branch). Never mix refactors and behavior changes.
+3. **Open one PR per concern** (Scenario 21), the smallest first.
+
+**Copy-Paste Prompt:**
+```text
+Use git-workflow-and-versioning to split my uncommitted changes into atomic commits by
+intent (fix / refactor / feature). Show me the grouping first; each commit must pass the
+tests on its own. Put the unfinished feature on its own branch.
+```
+
+**Personas:** none.
+
+**Done Looks Like:**
+- Each commit passes tests alone and does one thing
+
+---
+
 ## Quick Index: Scenario → Skills → Command → Personas → Mode
 
 | # | Scenario | Key Skills | Command | Personas | Mode |
@@ -823,6 +1210,18 @@ and assign disjoint file ownership per track.
 | 18 | ADR conflict | `doubt-driven-development`, `documentation-and-adrs` | — | opt. security | `full` |
 | 19 | New repo system | `anti-slop-engineering`, `ci-cd-and-automation`, `git-workflow-and-versioning` | `/constraints` | — | `onboarding` |
 | 20 | Release prep | `planning-and-task-breakdown`, `shipping-and-launch`, `observability-and-instrumentation` | `/ship-check` | `/ship-check` fan-out | `full` P0 / `focused` P1 |
+| 21 | Open a PR | `anti-slop-engineering`, `git-workflow-and-versioning` | `/ship-check` | `/ship-check` fan-out | by Merge Danger |
+| 22 | Review comments | `code-review-and-quality`, `test-driven-development` | `/review` | opt. reviewer | same as the PR |
+| 23 | Issue map | `planning-and-task-breakdown`, `incremental-implementation`, `anti-slop-engineering` | `/build` or `/feature` → `/ship-check` | `/ship-check` fan-out | per sub-issue |
+| 24 | Prune `AGENTS.md` | `context-engineering`, `documentation-and-adrs` | — | — | `focused` |
+| 25 | ADRs / glossary → `.engineering/` | `anti-slop-engineering`, `documentation-and-adrs` | — | — | `focused` (link) / `full` (move) |
+| 26 | Add mutation testing | `mutation-testing`, `constraint-driven-development` | `/mutate setup` | opt. test | `focused` |
+| 27 | Mutation gate fails | `mutation-testing`, `test-driven-development` | `/mutate` | opt. test | `focused` |
+| 28 | Bar was lowered | `constraint-driven-development` | `/constraints guard` | — | `focused` |
+| 29 | Doc drift | `documentation-and-adrs` | — | — | `focused` |
+| 30 | Simplify | `code-simplification` | `/code-simplify` | opt. reviewer | `focused` |
+| 31 | Remove a feature / API | `deprecation-and-migration`, `api-and-interface-design` | — | opt. security | `focused` → `full` |
+| 32 | Split messy changes | `git-workflow-and-versioning` | — | — | per concern |
 
 ### Golden Rules
 - **Assessment never edits code.** Fixes come later, each in its own mode.
@@ -832,3 +1231,6 @@ and assign disjoint file ownership per track.
 - **Keep refactors and behavior changes in separate PRs.**
 - **Personas never call personas.** Fan out in parallel and merge in the main agent.
 - **Go parallel only on disjoint files after interfaces are frozen.**
+- **One PR body per PR, written when the branch is done.** Evidence names the head commit; re-run it after every push.
+- **Link existing docs, don't copy them.** One glossary, one decision log, one source per rule.
+- **Never lower a threshold to pass.** Fix the cause or record an exception with an owner and an expiry.
