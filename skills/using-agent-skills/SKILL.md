@@ -82,7 +82,7 @@ The project-wide bar for every change is the Definition of Done: tests pass, no 
 
 2. **Skills give the goal, the reasons, and the completion criteria.** Follow a skill's step order where the order matters (red before green, expand before contract); elsewhere, use judgment. Don't skip a skill's Verification section.
 
-3. **Use only the skills the task needs.** A bug fix might only need `debugging-and-error-recovery` → `test-driven-development` → `code-review-and-quality`. A full feature typically runs interview-me → spec-driven-development → planning-and-task-breakdown → incremental-implementation with test-driven-development → code-review-and-quality → git-workflow-and-versioning → shipping-and-launch, pulling in the others when the work calls for them.
+3. **Use only the skills the task needs.** A bug fix might only need `debugging-and-error-recovery` → `test-driven-development` → `code-review-and-quality`. A full feature typically runs interview-me → spec-driven-development → planning-and-task-breakdown → incremental-implementation with test-driven-development (plus `mutation-testing` once per task when the project has `check:mutation`) → code-review-and-quality → git-workflow-and-versioning → `anti-slop-engineering` for the PR body when the PR is opened, not per task → shipping-and-launch, pulling in the others when the work calls for them.
 
 4. **Delegate when it pays.** Spawn a subagent when a part of the work needs its own context (a wide search, an independent review of finished work, parallel independent tasks), not as a fixed step. `doubt-driven-development` is opt-in for high-stakes decisions.
 

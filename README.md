@@ -348,7 +348,7 @@ Every skill follows a consistent anatomy:
 
 - **Process, not prose.** Skills are workflows agents follow, not reference docs they read. Each has steps, checkpoints, and exit criteria.
 - **Anti-rationalization.** Every skill includes a table of common excuses agents use to skip steps (e.g., "I'll add tests later") with documented counter-arguments.
-- **Verification is non-negotiable.** Every skill ends with evidence requirements - tests passing, build output, runtime data. "Seems right" is never sufficient.
+- **Verification is evidence on finished work.** Every skill ends with evidence requirements - tests passing, build output, runtime data - checked once on the finished change rather than after every step. "Seems right" is never sufficient.
 - **Progressive disclosure.** The `SKILL.md` is the entry point. Supporting references load only when needed, keeping token usage minimal.
 
 ---

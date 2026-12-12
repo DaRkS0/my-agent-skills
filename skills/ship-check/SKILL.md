@@ -16,7 +16,7 @@ In Claude Code and Antigravity, each call targets the persona matching its `name
 
 1. **`code-reviewer`** — Always, unless rule 5 skips the fan-out. Run a five-axis review (correctness, readability, architecture, security, performance) on the staged changes or recent commits. Output the standard review template.
 2. **`security-auditor`** — When the change touches untrusted input, auth/authz, sessions, secrets, data access, dependencies, or config/env. Run a vulnerability and threat-model pass. Check OWASP Top 10, secrets handling, auth/authz, dependency CVEs. Output the standard audit report.
-3. **`test-engineer`** — When the change adds or alters behavior. Analyze test coverage for the change. Identify gaps in happy path, edge cases, error paths, and concurrency scenarios. Output the standard coverage analysis.
+3. **`test-engineer`** — When the change adds or alters behavior, unless the project has `check:mutation` (see the mutation-testing skill) and it passes on the commit being shipped: then cite its score and survivors in Phase B instead. Analyze test coverage for the change. Identify gaps in happy path, edge cases, error paths, and concurrency scenarios. Output the standard coverage analysis.
 
 In other harnesses without a subagent tool, invoke each persona's system prompt sequentially and treat their outputs as if returned in parallel — the merge phase still works.
 
@@ -31,7 +31,7 @@ Constraints (from the subagent model):
 
 Once the reports are back, the main agent (not a sub-persona) synthesizes them:
 
-1. **Code Quality** — Aggregate Critical/Required findings from `code-reviewer` and any failing tests, lint, or build output. Resolve duplicates between reviewers.
+1. **Code Quality** — Aggregate Critical/Required findings from `code-reviewer` and any failing tests, lint, or build output. Resolve duplicates between reviewers. When the project has `check:mutation`, include its band and surviving mutants from `reports/mutation/summary.md`, run on the commit being shipped; a FAIL is a blocker.
 2. **Security** — Promote any Critical/High `security-auditor` findings to launch blockers. Cross-reference with `code-reviewer`'s security axis.
 3. **Performance** — Pull from `code-reviewer`'s performance axis; cross-check Core Web Vitals if applicable.
 4. **Accessibility** — Verify keyboard nav, screen reader support, contrast (not covered by these personas — handle directly here, or invoke the accessibility checklist).

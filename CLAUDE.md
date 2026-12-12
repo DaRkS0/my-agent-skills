@@ -20,7 +20,7 @@ docs/         → Setup guides for different tools
 
 **Define:** interview-me, idea-refine, spec-driven-development
 **Plan:** planning-and-task-breakdown
-**Build:** incremental-implementation, test-driven-development, context-engineering, source-driven-development, doubt-driven-development, frontend-ui-engineering, capacitor-mobile, api-and-interface-design
+**Build:** incremental-implementation, test-driven-development, context-engineering, source-driven-development, doubt-driven-development (opt-in, high-stakes), frontend-ui-engineering, capacitor-mobile, api-and-interface-design
 **Verify:** browser-testing-with-devtools, debugging-and-error-recovery, mutation-testing
 **Review:** code-review-and-quality, code-simplification, security-and-hardening, performance-optimization, accessibility-engineering
 **Ship:** git-workflow-and-versioning, anti-slop-engineering, ci-cd-and-automation, deprecation-and-migration, documentation-and-adrs, observability-and-instrumentation, shipping-and-launch
