@@ -32,6 +32,22 @@ flowchart LR
   f4 -. needs a redesign .-> s
 ```
 
+## When each part runs
+
+The same skills run at different moments of a change. Knowing the moment tells you which one to reach for:
+
+| Moment | What runs | Typical skills and commands |
+|---|---|---|
+| Before any code | Make the ask clear and write it down | `interview-me`, `idea-refine`, `/spec`, `/planer`, `/constraints` |
+| Every edit (seconds) | Fast checks: types, lint, secrets | `npm run check:fast` from `CONSTRAINTS.md` |
+| Every task (one commit) | Failing test first, code, full suite, build, mutation gate when configured | `/build`, `test-driven-development`, `incremental-implementation`, `check:task` (incl. `/mutate`) |
+| Every PR (one sub-issue) | One review of the finished change, then the PR body | `/review`, `/ship-check`, `anti-slop-engineering` (`focused` or `full` by Merge Danger), `git-workflow-and-versioning` |
+| End of a part / milestone | Look across what shipped | `/mutate full`, `anti-slop-engineering` `audit` mode, `documentation-and-adrs` drift check |
+| Release | Go/no-go, rollback, monitoring | `shipping-and-launch`, `observability-and-instrumentation`, `/ship-check` |
+| On a schedule (nightly) | Slow, project-wide checks | `check:mutation:full`, `check:full` (Semgrep, osv-scanner) in CI |
+
+High-stakes decisions (auth, irreversible migrations, unfamiliar code) can add `doubt-driven-development` at any moment. For worked examples of each moment, see the [field guide](learning/scenarios-field-guide.md).
+
 Supporting layers:
 - **`references/`** holds the shared checklists that skills link to.
 - **`hooks/`** holds optional session automation.
@@ -58,7 +74,7 @@ See [agents.md](agents.md) and [references/orchestration-patterns.md](../referen
 | `.github/ISSUE_TEMPLATE/skill-gap.yml` | Issue form for proposing a missing skill |
 | `.gitattributes`, `.gitignore` | Git housekeeping |
 
-## `skills/` — workflow skills (28, auto-routed)
+## `skills/` — workflow skills (29, auto-routed)
 
 Each directory holds a `SKILL.md` with `name` and `description` frontmatter. An agent loads only the description at startup and pulls in the full skill when the task matches. Supporting files sit next to it, and only when the content is over 100 lines.
 
@@ -94,7 +110,7 @@ Each directory holds a `SKILL.md` with `name` and `description` frontmatter. An 
 | | `observability-and-instrumentation` | Logs, metrics, traces, alerts |
 | | `shipping-and-launch` | Pre-launch checklist, rollback, go/no-go |
 
-### `skills/` — command skills (13, user-invoked only)
+### `skills/` — command skills (14, user-invoked only)
 
 These set `disable-model-invocation: true`, so they run only when you type them. Each one chains workflow skills or personas; the last three chain whole commands into one end-to-end flow. Use `/agent-skills:<name>` where the host has a built-in with the same name (for example `/review`).
 
@@ -166,7 +182,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | `lib/skill-lint.js` | Single source of truth for SKILL.md validation rules |
 | `lib/skill-resources.js` | Stages a skill and the files it ships with into an isolated directory for behavioral evals |
 | `lib/behavioral-record.js`, `lib/execution-status.js` | Behavioral-eval evidence recording and run-completion checks |
-| `*-test.js` | Tests for the scripts above, plus contract tests for documented snippets (`floor-guard-reference-test.js`, `quality-gate-test.js`, `staged-secret-scan-test.js`) |
+| `*-test.js` | Tests for the scripts above, plus contract tests for documented snippets (`floor-guard-reference-test.js`, `quality-gate-test.js`, `mutation-gate-test.js`, `staged-secret-scan-test.js`) |
 
 ## `evals/` — does each skill actually work?
 
@@ -199,7 +215,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | Path | What it is |
 |---|---|
 | `engineering-playbook-20-scenarios.md` / `.pdf` | Full playbook: 20 real-world scenarios applying skills, personas, and anti-slop |
-| `scenarios-field-guide.md` | Condensed copy-paste version of the 20 scenarios |
+| `scenarios-field-guide.md` | Copy-paste field guide: the 20 playbook scenarios condensed, plus 12 everyday operations (opening a PR, review comments, issue maps, pruning `AGENTS.md`, moving ADRs into `.engineering/`, mutation testing, …) |
 | `playbook/` | Interactive HTML course built from the playbook (`index.html`, `lessons/`, `reference/`, `assessment.html`) |
 | `agent-factory-design.md` | Proposed design for unattended issue-to-PR agents |
 
@@ -213,6 +229,8 @@ These are not part of this repo. Skills write them into the project you're worki
 | `tasks/plan.md`, `tasks/todo.md` | `/planer`, `/feature`, `planning-and-task-breakdown` |
 | `CONSTRAINTS.md` | `/constraints`, `constraint-driven-development` |
 | `docs/adr/` or `docs/decisions/` | `documentation-and-adrs` |
+| `stryker.config.mjs`, `scripts/mutation-gate.mjs`, `check:mutation` / `check:mutation:full` npm scripts | `/mutate setup`, `mutation-testing` |
+| `reports/mutation/` (`gate.html`, `mutation.html`, `mutation.json`, `summary.md`; gitignored) | `/mutate`, `check:mutation`: the kill-rate gate's reports, written even when the gate fails |
 | `.engineering/` (`INDEX.md`, `changes/CHG-*`, `decisions/DEC-*`, `invariants/registry.md`, `OWNERSHIP.md`) | `anti-slop-engineering` (or `/onboard`), only when the repo opts in through `onboarding` |
 | `.engineering/artifacts/<pr-or-issue>/` (gitignored) | `anti-slop-engineering`: staged screenshots and evidence notes for a PR |
 | PR body (not a file) | `anti-slop-engineering`, `/ship-check`, `/fix`, `/feature`: intent, evidence on clean `HEAD`, Merge Danger, and diagrams or tables from `visual-evidence.md` for schema, flow, contract, and behaviour changes |
