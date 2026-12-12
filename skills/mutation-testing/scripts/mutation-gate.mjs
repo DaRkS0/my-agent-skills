@@ -84,7 +84,8 @@ const LABEL = { Killed: 'Killed', Timeout: 'Timeout', Survived: 'Survived', NoCo
 function renderHtml(report, { counts, score, valid }, band, opts) {
   const tests = new Map();
   for (const f of Object.values(report.testFiles ?? {})) for (const t of f?.tests ?? []) tests.set(t.id, t.name);
-  const pass = score >= opts.break;
+  // Green at or above target, orange between floor and target, red below the floor.
+  const tone = score >= opts.high ? 'g' : score >= opts.break ? 'o' : 'r';
   const files = Object.entries(report.files).map(([path, file]) => {
     const byLine = new Map();
     for (const m of file.mutants) {
@@ -114,17 +115,17 @@ function renderHtml(report, { counts, score, valid }, band, opts) {
 <title>Mutation report</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0f0d,#e8f3ee);--mute:light-dark(#4d5a54,#9db5aa);--green:#00a86b;--pink:#ffd6e0;--okbg:light-dark(#e3f6ee,#0b3324);--badbg:light-dark(#fff0f3,#3a1520);--line:light-dark(#e4e8e6,#1d3329)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0f0d,#e8f3ee);--mute:light-dark(#4d5a54,#9db5aa);--green:#00a86b;--g:#00a86b;--o:#ff9f1a;--r:#d92d42;--pink:#ffd6e0;--okbg:light-dark(#e3f6ee,#0b3324);--badbg:light-dark(#fff0f3,#3a1520);--line:light-dark(#e4e8e6,#1d3329)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
 header{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
-.score{background:${pass ? 'var(--green)' : 'var(--pink)'};color:#0b0f0d;padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.score{background:var(--${tone});color:${tone === 'r' ? '#fff' : '#0b0f0d'};padding:clamp(24px,4vw,48px) max(5vw,16px)}
 .score h1{font-size:clamp(56px,10vw,104px);line-height:1;margin:0;font-weight:800}
 .score p{margin:8px 0 0;font-size:20px;font-weight:600}
 .facts{padding:clamp(24px,4vw,48px) max(5vw,16px);display:grid;gap:18px;align-content:center}
 .gate{position:relative;height:14px;border-radius:7px;background:var(--line)}
-.gate b{position:absolute;inset:0 auto 0 0;border-radius:7px;background:${pass ? 'var(--green)' : '#e0416a'}}
+.gate b{position:absolute;inset:0 auto 0 0;border-radius:7px;background:var(--${tone})}
 .gate i{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--ink)}
 .marks{position:relative;height:18px;font-size:13px;color:var(--mute)}.marks span{position:absolute;padding:0 6px}.marks span:first-child{transform:translateX(-100%)}
 .counts{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px}.counts strong{font-size:28px;font-weight:800;display:block;line-height:1.1}

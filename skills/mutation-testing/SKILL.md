@@ -99,7 +99,7 @@ Gate: fail below 85%, target 90%. 17 valid mutants: 14 killed, 0 timeout, 2 surv
 
 Reports land in `reports/mutation/`:
 
-- `gate.html`: one simple page from the gate. The score against the 85/90 bands, then each changed file's source with every mutant listed under its line: green when a test killed it (and which test), pink when it survived or no test runs the line. Filters show all lines, only the uncaught mutants, or only the killed ones.
+- `gate.html`: one simple page from the gate. The score in a coloured block (green at 90% and above, orange from 85% up to 90%, red below 85%) and a bar against both lines, then each changed file's source with every mutant listed under its line: green when a test killed it (and which test), pink when it survived or no test runs the line. Filters show all lines, only the uncaught mutants, or only the killed ones.
 - `mutation.html`: Stryker's full interactive report, for digging into one mutant.
 - `mutation.json`: the mutation-testing-elements schema, for tools and dashboards.
 - `summary.md`: the list above, ready for a PR body or CI step summary.

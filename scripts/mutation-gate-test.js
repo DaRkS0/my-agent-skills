@@ -97,6 +97,17 @@ test('html report shows each mutant under its line, escaped', () => {
   assert.doesNotMatch(page, /<script>x<\/script>/);
 });
 
+test('html score is red below break, orange up to high, green at high', () => {
+  const html = path.join(scratch, 'tone.html');
+  const tone = (...statuses) => {
+    run(report(...statuses), '--html', html);
+    return fs.readFileSync(html, 'utf8').match(/\.score\{background:var\(--(.)\)/)[1];
+  };
+  assert.equal(tone(...times(8, 'Killed'), ...times(2, 'Survived')), 'r');
+  assert.equal(tone(...times(17, 'Killed'), ...times(3, 'Survived')), 'o');
+  assert.equal(tone(...times(9, 'Killed'), 'Survived'), 'g');
+});
+
 test('unusable reports exit 2', () => {
   assert.equal(run('not json').status, 2);
   assert.equal(run({ files: null }).status, 2);
