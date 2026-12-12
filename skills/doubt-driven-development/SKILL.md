@@ -1,32 +1,33 @@
 ---
 name: doubt-driven-development
-description: Subjects every non-trivial decision to a fresh-context adversarial review before it stands. Use when you want every assumption cross-examined before proceeding, when stress-testing a plan for hidden failure modes, when correctness matters more than speed, when working in unfamiliar code, when stakes are high (production auth, security-sensitive logic, a high-stakes migration, irreversible operations), or any time a confident output would be cheaper to verify now than to debug later.
+description: Runs a fresh-context adversarial review on high-stakes decisions before they stand. Use when the user asks to cross-examine assumptions or stress-test a plan for hidden failure modes, when stakes are high (production auth, security-sensitive logic, a high-stakes migration, irreversible operations), or when working in unfamiliar code where a wrong assumption is expensive to undo. Not a default step for routine changes.
 ---
 
 # Doubt-Driven Development
 
 ## Overview
 
-A confident answer is not a correct one. Long sessions accumulate context that quietly turns assumptions into "facts" without anyone noticing. Doubt-driven development is the discipline of materializing a fresh-context reviewer — biased to **disprove**, not approve — before any non-trivial output stands.
+A confident answer is not a correct one. Long sessions accumulate context that quietly turns assumptions into "facts" without anyone noticing. Doubt-driven development is the discipline of materializing a fresh-context reviewer — biased to **disprove**, not approve — before a high-stakes output stands.
 
-This is not `/review`. `/review` is a verdict on a finished artifact. This is an in-flight posture: non-trivial decisions get cross-examined while course-correction is still cheap.
+This is not `/review`. `/review` is a verdict on a finished artifact. This is an in-flight check: a decision that would be expensive to get wrong gets cross-examined while course-correction is still cheap.
+
+It is opt-in, not a default build step. A capable agent already checks its own work; a fresh-context reviewer costs a full extra pass and pays off only when independent context is worth that cost. For routine work, a check on the finished change against its acceptance criteria (`code-review-and-quality`, the task's tests) is enough.
 
 ## When to Use
 
-A decision is **non-trivial** when at least one of these is true:
+A decision is **in scope** when getting it wrong is expensive and at least one of these is true:
 
-- It introduces or modifies branching logic
-- It crosses a module or service boundary
+- It crosses a module or service boundary in a way that is hard to change later
 - It asserts a property the type system or compiler cannot verify (thread safety, idempotence, ordering, invariants)
 - Its correctness depends on context the future reader cannot see
 - Its blast radius is irreversible (production deploy, data migration, public API change)
 
 Apply the skill when:
 
+- The user asks for decisions to be cross-examined
 - About to make an architectural decision under uncertainty
-- About to commit non-trivial code
 - About to claim a non-obvious fact ("this is safe", "this scales", "this matches the spec")
-- Working in code you don't fully understand
+- Working in code you don't fully understand, where a wrong assumption is costly
 
 **When NOT to use:**
 
@@ -36,8 +37,9 @@ Apply the skill when:
 - One-line changes with obvious correctness
 - Pure tooling operations (running tests, listing files)
 - The user has explicitly asked for speed over verification
+- Routine feature work and bug fixes whose tests and final review already cover the risk
 
-If you doubt every keystroke, you ship nothing. The skill applies only to non-trivial decisions as defined above.
+If you doubt every keystroke, you ship nothing. The skill applies only to in-scope decisions as defined above.
 
 ## Loading Constraints
 
@@ -113,7 +115,7 @@ In Claude Code, the role-based reviewers in `agents/` start with isolated contex
 
 #### Cross-model escalation
 
-A single-model reviewer shares blind spots with the original author — a colder, different-architecture model catches them. Doubt-driven is already opt-in for non-trivial decisions, so within that scope offering cross-model is part of the skill's value, not optional friction.
+A single-model reviewer shares blind spots with the original author — a colder, different-architecture model catches them. Doubt-driven is already opt-in for high-stakes decisions, so within that scope offering cross-model is part of the skill's value, not optional friction.
 
 **Interactive sessions: always offer. Never silently skip.**
 
@@ -200,7 +202,7 @@ If 3 cycles is "obviously insufficient" because the artifact is large: the artif
 | "Spawning a reviewer is expensive" | Debugging a wrong commit in production is more expensive. The check is bounded; the bug isn't. |
 | "The reviewer will just nitpick" | Only if unscoped. Constrain the prompt to "issues that would make this fail under the contract." |
 | "I'll do doubt at the end with `/review`" | `/review` is a final gate. Doubt-driven catches wrong directions early when course-correction is cheap. By PR time it's too late. |
-| "If I doubt every step I'll never ship" | The skill applies to non-trivial decisions, not every keystroke. Re-read "When NOT to Use." |
+| "If I doubt every step I'll never ship" | Correct, which is why the skill applies only to high-stakes decisions. Re-read "When NOT to Use." |
 | "Two opinions are always better than one" | Not when the second has less context and produces noise. Reconcile, don't defer. |
 | "The reviewer disagreed so I was wrong" | The reviewer lacks your context — disagreement is information, not verdict. Re-read the artifact, classify, then decide. |
 | "Cross-model is always better" | Cross-model catches blind spots a single model shares with itself, but it adds cost and tool fragility. Offer it every interactive doubt cycle — the user decides whether the artifact warrants it. The agent's job is to surface the choice, not to gate it. |
@@ -208,7 +210,7 @@ If 3 cycles is "obviously insufficient" because the artifact is large: the artif
 
 ## Red Flags
 
-- Spawning a fresh-context reviewer for a one-line rename or formatting change
+- Spawning a fresh-context reviewer for a one-line rename or formatting change, or for routine changes the final review already covers
 - Treating reviewer output as authoritative without re-reading the artifact text
 - Looping >3 cycles without escalating to the user
 - Prompting the reviewer with "is this good?" instead of "find issues"
@@ -234,8 +236,8 @@ If 3 cycles is "obviously insufficient" because the artifact is large: the artif
 
 After applying doubt-driven development:
 
-- [ ] Every non-trivial decision (per the definition above) was named explicitly as a CLAIM before standing
-- [ ] At least one fresh-context review per non-trivial artifact (a failing test produced by TDD's RED step satisfies this for behavioral claims, per Interaction with Other Skills)
+- [ ] Every in-scope decision (per the definition above) was named explicitly as a CLAIM before standing
+- [ ] At least one fresh-context review per in-scope artifact (a failing test produced by TDD's RED step satisfies this for behavioral claims, per Interaction with Other Skills)
 - [ ] The reviewer received ARTIFACT + CONTRACT — NOT the CLAIM, NOT your reasoning
 - [ ] The reviewer's prompt was adversarial ("find issues"), not validating ("is it good")
 - [ ] Findings were classified against the artifact text (not rubber-stamped) using the precedence: contract misread / actionable / trade-off / noise

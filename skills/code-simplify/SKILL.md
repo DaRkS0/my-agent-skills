@@ -18,7 +18,7 @@ Simplify recently changed code (or the specified scope) while preserving exact b
    - Generic names → descriptive names
    - Duplicated logic → shared functions
    - Dead code → remove after confirming
-5. Apply each simplification incrementally — run tests after each change
+5. Apply each simplification incrementally — run the covering tests after each risky change, and the full suite before each commit
 6. Verify all tests pass, the build succeeds, and the diff is clean
 
 If tests fail after a simplification, revert that change and reconsider. Use `code-review-and-quality` to review the result.

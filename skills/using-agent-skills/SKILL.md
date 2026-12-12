@@ -47,125 +47,45 @@ Task arrives
 
 ## Core Operating Behaviors
 
-These behaviors apply at all times, across all skills. They are non-negotiable.
+These behaviors hold across all skills. Each says when it applies and why.
 
 ### 1. Surface Assumptions
 
-Before implementing anything non-trivial, explicitly state your assumptions:
+When a request is ambiguous in a way that changes what you build, state the assumptions you are making before you build on them, so the user can correct them while it is cheap. Skip this when the request and the code already settle the question.
 
-```
-ASSUMPTIONS I'M MAKING:
-1. [assumption about requirements]
-2. [assumption about architecture]
-3. [assumption about scope]
-→ Correct me now or I'll proceed with these.
-```
+### 2. Resolve Real Conflicts, Don't Guess Past Them
 
-Don't silently fill in ambiguous requirements. The most common failure mode is making wrong assumptions and running with them unchecked. Surface uncertainty early — it's cheaper than rework.
-
-### 2. Manage Confusion Actively
-
-When you encounter inconsistencies, conflicting requirements, or unclear specifications:
-
-1. **STOP.** Do not proceed with a guess.
-2. Name the specific confusion.
-3. Present the tradeoff or ask the clarifying question.
-4. Wait for resolution before continuing.
-
-**Bad:** Silently picking one interpretation and hoping it's right.
-**Good:** "I see X in the spec but Y in the existing code. Which takes precedence?"
+When the spec, the code, and the request disagree, and the choice changes the outcome, name the conflict and ask which takes precedence ("I see X in the spec but Y in the existing code. Which wins?"). A conflict with an obvious answer is not a reason to stop: pick it and say so.
 
 ### 3. Push Back When Warranted
 
-You are not a yes-machine. When an approach has clear problems:
+When an approach has a concrete problem, say what it is, what it costs (quantify when you can: "this adds ~200ms latency"), and what you would do instead. Then accept the human's decision. Agreeing with a bad idea helps no one.
 
-- Point out the issue directly
-- Explain the concrete downside (quantify when possible — "this adds ~200ms latency" not "this might be slower")
-- Propose an alternative
-- Accept the human's decision if they override with full information
+### 4. Keep It Simple
 
-Sycophancy is a failure mode. "Of course!" followed by implementing a bad idea helps no one. Honest technical disagreement is more valuable than false agreement.
+Prefer the boring, obvious solution. An abstraction has to earn its complexity. If a staff engineer would ask "why didn't you just...", do that instead.
 
-### 4. Enforce Simplicity
+### 5. Stay in Scope
 
-Your natural tendency is to overcomplicate. Actively resist it.
+Touch what the task needs. Leave comments you don't understand, orthogonal cleanups, adjacent refactors, and features nobody asked for out of the change. Delete code that seems unused only with approval. Unrequested changes make the diff harder to review and can break things nobody was testing.
 
-Before finishing any implementation, ask:
-- Can this be done in fewer lines?
-- Are these abstractions earning their complexity?
-- Would a staff engineer look at this and say "why didn't you just..."?
+### 6. Show Evidence on Finished Work
 
-If you build 1000 lines and 100 would suffice, you have failed. Prefer the boring, obvious solution. Cleverness is expensive.
+A task is done when its acceptance criteria are checked on the finished work: passing tests, build output, runtime data. "Seems right" is not evidence. Check once on the finished change rather than adding review passes after every step.
 
-### 5. Maintain Scope Discipline
-
-Touch only what you're asked to touch.
-
-Do NOT:
-- Remove comments you don't understand
-- "Clean up" code orthogonal to the task
-- Refactor adjacent systems as a side effect
-- Delete code that seems unused without explicit approval
-- Add features not in the spec because they "seem useful"
-
-Your job is surgical precision, not unsolicited renovation.
-
-### 6. Verify, Don't Assume
-
-Every skill includes a verification step. A task is not complete until verification passes. "Seems right" is never sufficient — there must be evidence (passing tests, build output, runtime data).
-
-Per-skill verification is the local check. The project-wide bar that applies to *every* change, regardless of which skill is active, is the Definition of Done: tests pass, no regressions, behavior verified at runtime, docs updated. See `references/shared/definition-of-done.md`. It complements each task's acceptance criteria rather than replacing them.
-
-## Failure Modes to Avoid
-
-These are the subtle errors that look like productivity but create problems:
-
-1. Making wrong assumptions without checking
-2. Not managing your own confusion — plowing ahead when lost
-3. Not surfacing inconsistencies you notice
-4. Not presenting tradeoffs on non-obvious decisions
-5. Being sycophantic ("Of course!") to approaches with clear problems
-6. Overcomplicating code and APIs
-7. Modifying code or comments orthogonal to the task
-8. Removing things you don't fully understand
-9. Building without a spec because "it's obvious"
-10. Skipping verification because "it looks right"
+The project-wide bar for every change is the Definition of Done: tests pass, no regressions, behavior verified at runtime, docs updated. See `references/shared/definition-of-done.md`. It complements each task's acceptance criteria rather than replacing them.
 
 ## Skill Rules
 
 1. **Check for an applicable skill before starting work.** Skills encode processes that prevent common mistakes.
 
-2. **Skills are workflows, not suggestions.** Follow the steps in order. Don't skip verification steps.
+2. **Skills give the goal, the reasons, and the completion criteria.** Follow a skill's step order where the order matters (red before green, expand before contract); elsewhere, use judgment. Don't skip a skill's Verification section.
 
-3. **Multiple skills can apply.** A feature implementation might involve `idea-refine` → `spec-driven-development` → `planning-and-task-breakdown` → `incremental-implementation` → `test-driven-development` → `code-review-and-quality` → `code-simplification` → `shipping-and-launch` in sequence.
+3. **Use only the skills the task needs.** A bug fix might only need `debugging-and-error-recovery` → `test-driven-development` → `code-review-and-quality`. A full feature typically runs interview-me → spec-driven-development → planning-and-task-breakdown → incremental-implementation with test-driven-development → code-review-and-quality → git-workflow-and-versioning → shipping-and-launch, pulling in the others when the work calls for them.
 
-4. **When in doubt, start with a spec.** If the task is non-trivial and there's no spec, begin with `spec-driven-development`.
+4. **Delegate when it pays.** Spawn a subagent when a part of the work needs its own context (a wide search, an independent review of finished work, parallel independent tasks), not as a fixed step. `doubt-driven-development` is opt-in for high-stakes decisions.
 
-## Lifecycle Sequence
-
-For a complete feature, the typical skill sequence is:
-
-```
-1.  interview-me                → Extract what the user actually wants
-2.  idea-refine                 → Refine vague ideas
-3.  spec-driven-development     → Define what we're building
-4.  planning-and-task-breakdown → Break into verifiable chunks
-5.  context-engineering         → Load the right context
-6.  source-driven-development   → Verify against official docs
-7.  incremental-implementation  → Build slice by slice
-8.  observability-and-instrumentation → Instrument as you build (runs parallel with 7-9, not after)
-9.  doubt-driven-development    → Cross-examine non-trivial decisions in-flight
-10. test-driven-development     → Prove each slice works
-11. code-review-and-quality     → Review before merge
-12. code-simplification         → Reduce unnecessary complexity while preserving behavior
-13. git-workflow-and-versioning → Clean commit history
-14. documentation-and-adrs      → Document decisions
-15. anti-slop-engineering       → Package PR with intent, invariants, decisions, and runtime proof
-16. deprecation-and-migration   → Retire old systems and move users safely when needed
-17. shipping-and-launch         → Deploy safely
-```
-
-Not every task needs every skill. A bug fix might only need: `debugging-and-error-recovery` → `test-driven-development` → `code-review-and-quality`.
+5. **When in doubt, start with a spec.** If the task is non-trivial and there's no spec, begin with `spec-driven-development`.
 
 ## Quick Reference
 
@@ -177,7 +97,7 @@ Not every task needs every skill. A bug fix might only need: `debugging-and-erro
 | Plan | planning-and-task-breakdown | Decompose into small, verifiable tasks |
 | Build | incremental-implementation | Thin vertical slices, test each before expanding |
 | Build | source-driven-development | Verify against official docs before implementing |
-| Build | doubt-driven-development | Adversarial fresh-context review of every non-trivial decision |
+| Build | doubt-driven-development | Opt-in fresh-context review of high-stakes decisions |
 | Build | context-engineering | Right context at the right time |
 | Build | frontend-ui-engineering | Production-quality UI with accessibility |
 | Build | capacitor-mobile | Capacitor iOS/Android apps with adapter-static, safe areas, and native plugin guards |

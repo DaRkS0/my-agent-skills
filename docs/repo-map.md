@@ -74,7 +74,7 @@ Each directory holds a `SKILL.md` with `name` and `description` frontmatter. An 
 | | `test-driven-development` | Red-green-refactor; Prove-It pattern for bugs |
 | | `context-engineering` | Sets up rules files and progressive context loading for agents |
 | | `source-driven-development` | Grounds decisions in official docs, with citations |
-| | `doubt-driven-development` | Fresh-context adversarial review of non-trivial decisions |
+| | `doubt-driven-development` | Opt-in fresh-context adversarial review of high-stakes decisions |
 | | `frontend-ui-engineering` | Svelte 5 / SvelteKit / Tailwind v4 accessible, responsive UI |
 | | `capacitor-mobile` | Capacitor iOS/Android wrappers around SvelteKit (`adapter-static`, safe areas, native guards) |
 | | `api-and-interface-design` | Stable APIs, contracts, module boundaries, error shapes |

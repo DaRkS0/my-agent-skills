@@ -1,22 +1,22 @@
 ---
 name: ship-check
-description: Run the pre-launch checklist via parallel fan-out to specialist personas, then synthesize a go/no-go decision and an evidence-backed PR body
+description: Run the pre-launch checklist via parallel fan-out to the specialist personas the change needs, then synthesize a go/no-go decision and an evidence-backed PR body
 disable-model-invocation: true
 ---
 
 Invoke the agent-skills:shipping-and-launch skill.
 
-`/ship-check` is a **fan-out orchestrator**. It runs three specialist personas in parallel against the current change, then merges their reports into a single go/no-go decision with a rollback plan. The personas operate independently — no shared state, no ordering — which is what makes parallel execution safe and useful here.
+`/ship-check` is a **fan-out orchestrator**. It runs the specialist personas the change needs, in parallel, against the current change, then merges their reports into a single go/no-go decision with a rollback plan. The personas operate independently — no shared state, no ordering — which is what makes parallel execution safe and useful here.
 
 ## Phase A — Parallel fan-out
 
-Spawn three subagents concurrently using the subagent/Agent tool. **Issue all three subagent tool calls in a single assistant turn so they execute in parallel** — sequential calls defeat the purpose of this command.
+Pick the personas whose context the change needs, then spawn them concurrently using the subagent/Agent tool. **Issue the chosen subagent tool calls in a single assistant turn so they execute in parallel.** A persona with nothing to look at (a security pass on a copy change, a coverage pass on a docs-only diff) costs a full review and finds nothing; leave it out and say why in Phase B.
 
 In Claude Code and Antigravity, each call targets the persona matching its `name` field (`subagent_type` in Claude Code, `TypeName` in Antigravity):
 
-1. **`code-reviewer`** — Run a five-axis review (correctness, readability, architecture, security, performance) on the staged changes or recent commits. Output the standard review template.
-2. **`security-auditor`** — Run a vulnerability and threat-model pass. Check OWASP Top 10, secrets handling, auth/authz, dependency CVEs. Output the standard audit report.
-3. **`test-engineer`** — Analyze test coverage for the change. Identify gaps in happy path, edge cases, error paths, and concurrency scenarios. Output the standard coverage analysis.
+1. **`code-reviewer`** — Always, unless rule 5 skips the fan-out. Run a five-axis review (correctness, readability, architecture, security, performance) on the staged changes or recent commits. Output the standard review template.
+2. **`security-auditor`** — When the change touches untrusted input, auth/authz, sessions, secrets, data access, dependencies, or config/env. Run a vulnerability and threat-model pass. Check OWASP Top 10, secrets handling, auth/authz, dependency CVEs. Output the standard audit report.
+3. **`test-engineer`** — When the change adds or alters behavior. Analyze test coverage for the change. Identify gaps in happy path, edge cases, error paths, and concurrency scenarios. Output the standard coverage analysis.
 
 In other harnesses without a subagent tool, invoke each persona's system prompt sequentially and treat their outputs as if returned in parallel — the merge phase still works.
 
@@ -29,12 +29,12 @@ Constraints (from the subagent model):
 
 ## Phase B — Merge in main context
 
-Once all three reports are back, the main agent (not a sub-persona) synthesizes them:
+Once the reports are back, the main agent (not a sub-persona) synthesizes them:
 
 1. **Code Quality** — Aggregate Critical/Required findings from `code-reviewer` and any failing tests, lint, or build output. Resolve duplicates between reviewers.
 2. **Security** — Promote any Critical/High `security-auditor` findings to launch blockers. Cross-reference with `code-reviewer`'s security axis.
 3. **Performance** — Pull from `code-reviewer`'s performance axis; cross-check Core Web Vitals if applicable.
-4. **Accessibility** — Verify keyboard nav, screen reader support, contrast (not covered by the three personas — handle directly here, or invoke the accessibility checklist).
+4. **Accessibility** — Verify keyboard nav, screen reader support, contrast (not covered by these personas — handle directly here, or invoke the accessibility checklist).
 5. **Infrastructure** — Env vars, migrations, monitoring, feature flags. Verify directly.
 6. **Documentation** — README, ADRs, changelog. Verify directly.
 
@@ -60,9 +60,7 @@ Produce a single output:
 - Recovery time objective: [target]
 
 ### Specialist reports (full)
-- [code-reviewer report]
-- [security-auditor report]
-- [test-engineer report]
+- [one entry per persona that ran; name any persona left out and why]
 ```
 
 ## Phase D — Package the pull request
@@ -81,7 +79,7 @@ Summarise the specialist reports in the PR body; don't paste them in. Append the
 
 ## Rules
 
-1. The three Phase A personas run in parallel — never sequentially.
+1. The Phase A personas you choose run in parallel — never sequentially. Choose by what the change touches, not by habit.
 2. Personas do not call each other. The main agent merges in Phase B.
 3. The rollback plan is mandatory before any GO decision.
 4. If any persona returns a Critical finding, the default verdict is NO-GO unless the user explicitly accepts the risk.
