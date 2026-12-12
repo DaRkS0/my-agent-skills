@@ -55,6 +55,9 @@ jobs:
       - name: Test quality-gate report handling
         run: node --test scripts/quality-gate-test.js
 
+      - name: Test mutation-gate report handling
+        run: node --test scripts/mutation-gate-test.js
+
       - name: Test staged-secret scan reference
         run: node --test scripts/staged-secret-scan-test.js
 
@@ -107,6 +110,7 @@ jobs:
           scripts/validate-artifact-paths-test.js
           scripts/floor-guard-reference-test.js
           scripts/quality-gate-test.js
+          scripts/mutation-gate-test.js
           scripts/staged-secret-scan-test.js
 
       - name: Validate all skills

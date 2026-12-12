@@ -23,6 +23,7 @@ body:
         - code-simplification
         - context-engineering
         - debugging-and-error-recovery
+        - mutation-testing
         - deprecation-and-migration
         - documentation-and-adrs
         - doubt-driven-development
