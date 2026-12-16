@@ -1,6 +1,6 @@
 # Spec: Option A knowledge map and host cleanup — V1
 
-Status: approved (2026-12-16)
+Status: implemented (2026-12-16)
 Branch: `chore/option-a-knowledge-map` (cut from `origin/main`)
 Intent: confirmed in session on 2026-12-16 (interview-me)
 

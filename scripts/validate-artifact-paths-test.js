@@ -134,6 +134,54 @@ test('fails when skills/build/SKILL.md stops reading the plan path', () => {
   assert.match(result.stdout, /\.engineering\/plans\/ — canonical path missing/);
 });
 
+for (const rel of ['agents/code-reviewer.md', 'hooks/session-start.sh', 'references/testing-patterns.md', 'docs/repo-map.md', 'skills/idea-refine/scripts/idea-refine.sh']) {
+  test(`scans ${rel} repo-wide for legacy write targets`, () => {
+    const root = makeSandbox();
+    writeCanonicalPipeline(root);
+    writeFile(root, rel, 'Save decisions to docs/adr/ and screenshots to pr-assets.\n');
+
+    const result = run(root);
+
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.ok(result.stdout.includes(rel), result.stdout);
+    assert.match(result.stdout, /2 error\(s\) — FAILED/);
+  });
+}
+
+for (const rel of ['references/knowledge-map.md', 'skills/spec/references/shared/knowledge-map.md', 'docs/learning/playbook/index.md', 'docs/specs/migration.md']) {
+  test(`exempts ${rel}, which may name legacy paths`, () => {
+    const root = makeSandbox();
+    writeCanonicalPipeline(root);
+    writeFile(root, rel, '| `docs/adr/*.md` | `.engineering/decisions/` |\n| `tasks/plan.md` | `.engineering/plans/<feature>.md` |\n');
+
+    const result = run(root);
+
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  });
+}
+
+test('does not flag prose like spec/task or spec/planer/build', () => {
+  const root = makeSandbox();
+  writeCanonicalPipeline(root);
+  writeFile(root, 'agents/code-reviewer.md', 'Does the code do what the spec/task says? Touching the spec/planer/build pipeline? A spec/PRD first.\n');
+
+  const result = run(root);
+
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /6 files checked — 0 error\(s\) — PASSED/);
+});
+
+test('flags a bare legacy directory such as tasks/ or spec/', () => {
+  const root = makeSandbox();
+  writeCanonicalPipeline(root);
+  writeFile(root, 'docs/getting-started.md', 'Create `tasks/` and keep module specs in spec/.\n');
+
+  const result = run(root);
+
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout, /2 error\(s\) — FAILED/);
+});
+
 test('spec-driven-development saves the capability map and module specs under docs/specs/<initiative>/', () => {
   const skill = fs.readFileSync(path.join(__dirname, '..', 'skills', 'spec-driven-development', 'SKILL.md'), 'utf8');
 

@@ -80,16 +80,16 @@ Two phases on one branch. **Phase 1** removes the other-host material (spec Part
   - Files: the 5 docs above
   - Size: M
 
-- [ ] **Task 10: Make the validator reject legacy write targets repo-wide**
+- [x] **Task 10: Make the validator reject legacy write targets repo-wide**
   - Acceptance: `validate-artifact-paths.js` flags legacy write targets (`docs/adr/`, `docs/decisions/`, `docs/intent/`, `pr-assets`, `SPEC.md`, `tasks/*.md`) in `skills/`, `agents/`, `hooks/`, and the docs from Task 9. The exempt files are `references/knowledge-map.md` (and its synced copies) and `docs/learning/`. Tests cover each newly forbidden pattern and the exemption.
   - Verify: `node --test scripts/validate-artifact-paths-test.js && node scripts/validate-artifact-paths.js`
   - Files: `scripts/validate-artifact-paths{,-test}.js`
   - Size: S
 
 ### Checkpoint: Complete
-- [ ] Every command under the spec's Commands section exits 0, including `claude plugin validate .`
-- [ ] AC-1 through AC-8 checked one by one
-- [ ] Spec `Status:` set to `implemented`
+- [x] Every command under the spec's Commands section exits 0, including `claude plugin validate .`
+- [x] AC-1 through AC-8 checked one by one
+- [x] Spec `Status:` set to `implemented`
 - [ ] Human review, then PR 2 to `DaRkS0/my-agent-skills`
 
 ## Parallelization

@@ -17,6 +17,12 @@
  *     *todo.md path, or
  *   - stops naming the canonical path it produces or consumes.
  *
+ * The pipeline files above must name their canonical paths. Every other text
+ * file under skills/, agents/, hooks/, references/, and docs/ is scanned for
+ * legacy write targets too. Exempt: the map itself, the generated
+ * references/shared/ copies, docs/learning/ (published course material), and
+ * docs/specs/ (project specs, which may record the migration).
+ *
  * Exit codes: 0 = all clear, 1 = one or more drifted paths.
  */
 
@@ -42,11 +48,27 @@ const PIPELINE = {
   'skills/planning-and-task-breakdown/SKILL.md': ['.engineering/plans/'],
 };
 
-// Files that must not name a legacy write target but have no required paths.
-const LEGACY_ONLY = [
-  'docs/getting-started.md',
-  'docs/adoption-guide.md',
+// Directories scanned repo-wide for legacy write targets (no required paths).
+const SCAN_ROOTS = ['skills', 'agents', 'hooks', 'references', 'docs'];
+const SCAN_EXT = new Set(['.md', '.sh', '.js', '.mjs', '.json', '.yml', '.yaml']);
+const EXEMPT = [
+  (rel) => rel === MAP_DOC,
+  (rel) => /(^|\/)references\/shared\//.test(rel),
+  (rel) => rel.startsWith('docs/learning/'),
+  (rel) => rel.startsWith('docs/specs/'),
 ];
+
+function walk(relDir, out) {
+  const abs = path.join(ROOT, relDir);
+  if (!fs.existsSync(abs)) return out;
+  for (const entry of fs.readdirSync(abs, { withFileTypes: true })) {
+    const rel = path.posix.join(relDir, entry.name);
+    if (EXEMPT.some((isExempt) => isExempt(rel + (entry.isDirectory() ? '/' : '')))) continue;
+    if (entry.isDirectory()) walk(rel, out);
+    else if (entry.isFile() && SCAN_EXT.has(path.extname(entry.name))) out.push(rel);
+  }
+  return out;
+}
 
 // Any path-like token ending in spec.md / plan.md / todo.md is drift: Option A
 // names specs and plans by feature slug (docs/specs/<feature>.md,
@@ -55,7 +77,7 @@ const LEGACY_ONLY = [
 const ARTIFACT_RE = /(?<![A-Za-z0-9._[\]-])(?:[A-Za-z0-9._[\]-]+\/)*(?:spec|plan|todo)\.md/gi;
 
 // Legacy write targets replaced by the knowledge map.
-const LEGACY_RE = /(?<![A-Za-z0-9._/-])(?:docs\/adrs?\/|docs\/decisions\/|docs\/intent\/|(?:tasks|spec)\/[A-Za-z0-9._<>[\]*/-]*|SPEC(?:-[A-Za-z0-9<>[\]_-]+)?\.md|pr-assets)/g;
+const LEGACY_RE = /(?<![A-Za-z0-9._/-])(?:docs\/adrs?\/|docs\/decisions\/|docs\/intent\/|(?:tasks|spec)\/(?:[A-Za-z0-9._<>[\]-]*\.md|\*|(?=[\s\x60'")|,.]|$))|SPEC(?:-[A-Za-z0-9<>[\]_-]+)?\.md|pr-assets)/g;
 
 function findViolations(relPath, required) {
   const abs = path.join(ROOT, relPath);
@@ -89,10 +111,14 @@ function main() {
 
   let checked = 0;
   let errors = 0;
+  const scanned = SCAN_ROOTS.flatMap((dir) => walk(dir, []))
+    .filter((rel) => !(rel in PIPELINE))
+    .sort();
   const targets = [
     ...Object.entries(PIPELINE),
-    ...LEGACY_ONLY.map((f) => [f, []]),
+    ...scanned.map((f) => [f, []]),
   ];
+  let clean = 0;
 
   for (const [relPath, required] of targets) {
     const violations = findViolations(relPath, required);
@@ -100,7 +126,8 @@ function main() {
     checked++;
 
     if (violations.length === 0) {
-      console.log(`  ✓  ${relPath}`);
+      if (relPath in PIPELINE) console.log(`  ✓  ${relPath}`);
+      else clean++;
     } else {
       console.log(`  ✗  ${relPath}`);
       for (const { line, match, reason } of violations) {
@@ -110,6 +137,7 @@ function main() {
     }
   }
 
+  if (clean > 0) console.log(`  ✓  ${clean} other file(s) clean`);
   const status = errors > 0 ? 'FAILED' : 'PASSED';
   console.log(`\n${checked} files checked — ${errors} error(s) — ${status}`);
 
