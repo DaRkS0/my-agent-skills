@@ -44,7 +44,7 @@ Two phases on one branch. **Phase 1** removes the other-host material (spec Part
 
 ### Phase 2: Knowledge map alignment (Part A)
 
-- [ ] **Task 4: Add the canonical knowledge map**
+- [x] **Task 4: Add the canonical knowledge map** (done 2026-12-16)
   - Acceptance: `references/knowledge-map.md` holds the Option A tree, the old→new table, the strict-write + offer-to-move rule, the external-OSS exception, the opt-in split (Resolved Decision 3), and the `engineering-artifacts` asset-branch convention (Resolved Decision 1).
   - Verify: `node scripts/validate-reference-links.js`; read it against the spec's map section
   - Files: `references/knowledge-map.md`
