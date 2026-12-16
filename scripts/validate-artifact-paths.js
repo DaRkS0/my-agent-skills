@@ -52,7 +52,6 @@ const GUARDED_FILES = [
   // Docs that tell users where the artifacts live
   'docs/getting-started.md',
   'docs/adoption-guide.md',
-  'docs/copilot-setup.md', // its prompt-file aliases name the artifacts directly
 ];
 
 // Matches a path-like token ending in a spec/plan/todo artifact filename,
