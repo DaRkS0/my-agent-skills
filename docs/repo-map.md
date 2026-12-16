@@ -60,7 +60,7 @@ See [agents.md](agents.md) and [references/orchestration-patterns.md](../referen
 | Path | What it does |
 |---|---|
 | `README.md` | Public entry point: what the pack is, install per host, skill catalog |
-| `AGENTS.md` | Instructions for agents working **on this repo** (read by Antigravity, Codex, OpenCode, …). Never copy it into an app repo |
+| `AGENTS.md` | Instructions for agents working **on this repo** (read by Antigravity and Codex). Never copy it into an app repo |
 | `CLAUDE.md` | Same purpose for Claude Code: project structure, conventions, boundaries |
 | `CONTRIBUTING.md` | Single source of truth for contribution workflow and new-skill pre-flight checks |
 | `LICENSE` | MIT |
@@ -68,7 +68,6 @@ See [agents.md](agents.md) and [references/orchestration-patterns.md](../referen
 | `.claude-plugin/plugin.json`, `marketplace.json` | Claude Code plugin and marketplace manifests |
 | `.codex-plugin/plugin.json` | Codex plugin manifest |
 | `.agents/plugins/marketplace.json` | Marketplace manifest for hosts that read `.agents/` |
-| `.opencode/skills` | Symlink to `skills/` so OpenCode discovers the same skills |
 | `.claude/rules/skills-contributing.md` | Path-scoped Claude Code rule: anti-duplication guardrail when editing `skills/**` |
 | `.github/workflows/test-plugin-install.yml` | CI: validates skill content, reference links, artifact paths, evals, and plugin install |
 | `.github/ISSUE_TEMPLATE/skill-gap.yml` | Issue form for proposing a missing skill |
@@ -204,10 +203,8 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | `developer-onboarding.md` | Guided tour for contributors to this repo |
 | `skill-anatomy.md` | Required format of a skill |
 | `agents.md` | Personas and orchestration (skills = how, personas = who, commands = when) |
-| `comparison.md` | How this pack compares to alternatives |
 | `advanced-per-agent-configuration.md` | Vendor-specific runtime controls kept out of portable skills |
-| `*-setup.md` | Per-host install: Antigravity, Codex, CommandCode, Copilot, Copilot CLI, Cursor, Gemini CLI, OpenCode, Windsurf |
-| `other-hosts.md` | Hosts that install the pack but aren't maintainer-verified |
+| `antigravity-setup.md`, `codex-setup.md` | Per-host install for the two non-Claude hosts (Claude Code install is in the README) |
 | `repo-map.md` | This file |
 
 ### `docs/learning/` — learning material

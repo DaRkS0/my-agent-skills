@@ -1,6 +1,6 @@
 # Advanced per-agent configuration
 
-Skills in this repository are intentionally portable. Every `SKILL.md` keeps its frontmatter limited to the fields the [Agent Skills specification](https://agentskills.io) defines, so the same file works across Claude Code, Cursor, Gemini CLI, Antigravity, and any other spec-conformant client.
+Skills in this repository are intentionally portable. Every `SKILL.md` keeps its frontmatter limited to the fields the [Agent Skills specification](https://agentskills.io) defines, so the same file works across Claude Code, Antigravity, Codex, and any other spec-conformant client.
 
 Several agents also support extra runtime controls: model routing, tool restrictions, turn limits, execution isolation. These controls are valuable, but they are vendor-specific and do not belong in the shared, portable frontmatter. This document explains which controls each agent supports, where they belong, and how to apply them as an opt-in without breaking portability.
 
@@ -31,30 +31,18 @@ Claude Code reads `name` and `description` for discovery. Custom commands and sk
 
 These are Claude Code conventions. Keep the shared, published `SKILL.md` limited to spec fields; apply these runtime controls in your own local command or skill copies instead.
 
-## Gemini CLI and Antigravity
+## Antigravity
 
-Gemini CLI and Antigravity discover skills the same way: they match `name` and `description`, then load the full skill on demand. Runtime orchestration lives in a separate resource, not in the skill frontmatter.
+Antigravity discovers skills the same way: it matches `name` and `description`, then loads the full skill on demand. Runtime orchestration lives in a separate resource, not in the skill frontmatter.
 
-- **Subagent definitions** live in `.gemini/agents/*.md`, which are distinct from skills. Their schema requires `name` and `description`, and accepts `kind` (`local` or `remote`), `model`, `temperature`, `max_turns`, and `tools`. Note that this is a subagent schema, not a skill schema: the two should not be merged into one `SKILL.md`.
+- **Subagent definitions** come from the plugin's `agents/*.md` personas (see [antigravity-setup.md](antigravity-setup.md)), which are distinct from skills. Keep subagent runtime fields (model, tools, turn limits) in persona or adapter files, never merged into a `SKILL.md`.
 - **Model routing** can send lighter tasks (formatting, documentation, git operations) to a faster model and reserve a stronger model for cognitively demanding work (debugging, security auditing, interface design).
 - **Tool restrictions** enforce least-privilege per subagent, which also trims unused tool schemas from the prompt.
 - **Turn limits** (`max_turns`) cap execution to avoid runaway correction loops.
 
 ### Model guidance
 
-Google recommends omitting `temperature` for Gemini 3.x models and using `thinking_level` instead. Do not hardcode `temperature` on skills or subagents routed to 3.x models, and revisit this guidance as the models evolve. `thinking_level` is a model setting, not a subagent field: set it in Gemini CLI's model configuration, not in the agent file.
-
-```yaml
-# .gemini/agents/security-auditor.md
----
-name: security-auditor
-description: Finds security vulnerabilities in code.
-kind: local
-model: gemini-3-pro   # no temperature for 3.x models
-tools: [read_file, grep_search]
-max_turns: 10
----
-```
+Google recommends omitting `temperature` for Gemini 3.x models and using `thinking_level` instead. Do not hardcode `temperature` on skills or subagents routed to 3.x models, and revisit this guidance as the models evolve. `thinking_level` is a model setting, not a subagent field: set it in agy's model configuration, not in the agent file.
 
 ## Automating with scripts
 
@@ -62,7 +50,7 @@ Maintaining per-agent metadata by hand across every skill is repetitive, drifts 
 
 - A generator reads a per-skill configuration map (which model, tool allowlist, turn limit, and isolation each skill should use for a given agent).
 - For metadata-style fields, it injects them under the `metadata` key of each `SKILL.md`, keeping the file spec-conformant.
-- For orchestration-style fields, it emits the separate adapter files an agent expects, for example `.gemini/agents/*.md` subagent definitions, leaving `SKILL.md` untouched.
+- For orchestration-style fields, it emits the separate adapter files an agent expects, for example per-agent persona or subagent files, leaving `SKILL.md` untouched.
 
 Generation also lets the tooling validate **semantics, not just shape**: confirm that a model name is a known model, that a tool name is a real tool, that `max_turns` is a positive integer, and that `temperature` (where still applicable) is a valid number in range. Shape-only checks let invalid values such as `parseInt("1.5")` or `parseFloat("0.2oops")` slip through.
 

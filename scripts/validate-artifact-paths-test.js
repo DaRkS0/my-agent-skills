@@ -141,17 +141,6 @@ test('fails when skills/build/SKILL.md drifts away from the producers', () => {
   assert.match(result.stdout, /planning\/plan\.md/);
 });
 
-test('guards the Copilot setup doc, whose prompt-file aliases name the artifacts', () => {
-  const root = makeSandbox();
-  writeFile(root, 'docs/copilot-setup.md', 'Read `tasks/plan.md`, then write the spec to `specs/[name]/spec.md`.\n');
-
-  const result = run(root);
-
-  assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.match(result.stdout, /docs\/copilot-setup\.md/);
-  assert.match(result.stdout, /specs\/\[name\]\/spec\.md/);
-});
-
 test('spec-driven-development saves the capability map and module specs under spec/, not the project root', () => {
   const skill = fs.readFileSync(path.join(__dirname, '..', 'skills', 'spec-driven-development', 'SKILL.md'), 'utf8');
 

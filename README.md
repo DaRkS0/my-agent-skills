@@ -50,7 +50,7 @@ Skills also activate automatically based on what you're doing — designing an A
 
 ## Quick Start
 
-**Fastest path — any agent, one command.** The open [skills CLI](https://github.com/vercel-labs/skills) installs into 70+ agents (Claude Code, Cursor, Codex, Copilot, Cline, and more):
+**Fastest path — any agent, one command.** The open [skills CLI](https://github.com/vercel-labs/skills) installs into Claude Code, Codex, and other agents:
 
 ```bash
 npx skills add DaRkS0/agent-skills            # install all 29 skills
@@ -66,7 +66,7 @@ npx skills add DaRkS0/agent-skills --skill test-driven-development         # red
 npx skills add DaRkS0/agent-skills --skill anti-slop-engineering           # evidence-backed PRs with a Merge Danger rating
 ```
 
-Prefer a native integration? Pick your tool below.
+Prefer a native integration? This pack supports Claude Code, Antigravity, and Codex:
 
 <details>
 <summary><b>Claude Code (recommended)</b></summary>
@@ -99,13 +99,6 @@ claude --plugin-dir /path/to/agent-skills
 </details>
 
 <details>
-<summary><b>Cursor</b></summary>
-
-Put workflow skills under `.cursor/skills/` (sync from `agent-skills/skills/`) and short policies in `.cursor/rules/*.mdc` — do not paste full skills into rules. Both directories live in your project; this repo does not ship a `.cursor/` folder. See [docs/cursor-setup.md](docs/cursor-setup.md).
-
-</details>
-
-<details>
 <summary><b>Antigravity CLI</b></summary>
 
 Install as a native plugin for skills, user-invoked slash-command skills (`/spec`, `/planer`, `/build`, `/test`, `/review`, `/code-simplify`, `/ship-check`, `/constraints`, `/a11y`, `/webperf`, `/mutate`), and subagents. See [docs/antigravity-setup.md](docs/antigravity-setup.md).
@@ -126,55 +119,6 @@ agy plugin install ./agent-skills
 </details>
 
 <details>
-<summary><b>Gemini CLI</b></summary>
-
-Install as native skills for auto-discovery, or add to `GEMINI.md` for persistent context. See [docs/gemini-cli-setup.md](docs/gemini-cli-setup.md).
-
-**Install from the repo:**
-
-```bash
-gemini skills install https://github.com/addyosmani/agent-skills.git --path skills
-```
-
-**Install from a local clone:**
-
-```bash
-gemini skills install ./agent-skills/skills/
-```
-
-</details>
-
-<details>
-<summary><b>Windsurf</b></summary>
-
-Add skill contents to your Windsurf rules configuration. See [docs/windsurf-setup.md](docs/windsurf-setup.md).
-
-</details>
-
-<details>
-<summary><b>OpenCode</b></summary>
-
-Copy skills to `.opencode/skills/` (or `~/.config/opencode/skills/`), add a project-local `AGENTS.md`, and use the built-in `skill` tool for agent-driven execution. Optional slash commands can be added under `.opencode/commands/`.
-
-See [docs/opencode-setup.md](docs/opencode-setup.md).
-
-</details>
-
-<details>
-<summary><b>GitHub Copilot</b></summary>
-
-Use agent definitions from `agents/` as Copilot personas and skill content in `.github/copilot-instructions.md`. The lifecycle commands (`/spec`, `/planer`, `/build`, `/test`, `/review`, `/ship-check`) ship in `skills/` as user-invoked skills (`disable-model-invocation: true`). See [docs/copilot-setup.md](docs/copilot-setup.md).
-
-Using the standalone `copilot` CLI? Install it as a plugin — see [docs/copilot-cli-setup.md](docs/copilot-cli-setup.md).
-
-</details>
-
-<details>
-  <summary><b>Kiro IDE & CLI </b></summary>
-  Skills for Kiro reside under ".kiro/skills/" and can be stored under Project or Global level. Kiro also supports Agents.md. See Kiro docs at https://kiro.dev/docs/skills/
-</details>
-
-<details>
 <summary><b>Codex</b></summary>
 
 Install as a native Codex plugin (Codex CLI v0.122+):
@@ -187,30 +131,6 @@ codex plugin add agent-skills@agent-skills
 The first command registers the marketplace; the second installs the plugin. Codex reads the root `skills/` directory directly through `.codex-plugin/plugin.json`. Once installed, invoke skills in chat using `@` (e.g., `@spec-driven-development`). See [docs/codex-setup.md](docs/codex-setup.md) for local installation and troubleshooting.
 
 </details>
-
-<details>
-<summary><b>Command Code</b></summary>
-
-Install natively with the built-in `cmd skills` command. Command Code clones the repo, discovers every `SKILL.md`, and installs into `.commandcode/skills/`:
-
-```bash
-cmd skills add addyosmani/agent-skills            # pick skills to install (project)
-cmd skills add addyosmani/agent-skills --global   # install for all projects (~/.commandcode/skills/)
-cmd skills add addyosmani/agent-skills -s spec-driven-development  # install a specific skill
-```
-
-Installed skills show up in the TUI slash menu, e.g. `/spec-driven-development`. See [docs/commandcode-setup.md](docs/commandcode-setup.md).
-
-</details>
-
-<details>
-<summary><b>Other Agents</b></summary>
-
-Skills are plain Markdown - they work with any agent that accepts system prompts or instruction files. See [docs/getting-started.md](docs/getting-started.md). Hosts that install the pack but aren't listed above are in [docs/other-hosts.md](docs/other-hosts.md).
-
-</details>
-
-
 
 ---
 
@@ -364,11 +284,10 @@ The portable core stays in shared directories. Host-specific paths are native di
 | Claude Code adapter | `.claude-plugin/`, `hooks/` | Marketplace metadata and lifecycle hooks; Claude Code discovers both workflow skills and command skills from `skills/` |
 | Antigravity CLI adapter | `plugin.json` | Root plugin manifest; Antigravity discovers all workflow skills, user-invoked command skills, and personas from `skills/` and `agents/` |
 | Codex adapter | `.codex-plugin/`, `.agents/plugins/` | Codex plugin metadata and marketplace registration; Codex consumes `skills/` directly |
-| GitHub Copilot CLI adapter | `plugin.json` | Root plugin metadata; Copilot CLI discovers `skills/` by convention and does not register the lifecycle wrappers |
 | Contributor tooling | `scripts/`, `evals/` (28 case files), `.github/workflows/` | Validation, routing evals, and CI |
-| Documentation | `docs/` | Universal guidance and per-tool setup guides |
+| Documentation | `docs/` | Universal guidance and setup guides for Claude Code, Antigravity, and Codex |
 
-Tools without a checked-in adapter directory install or copy the shared `skills/` core into their own native location. The [Quick Start](#quick-start) links the setup guide for each supported host.
+This pack supports three hosts: Claude Code, Antigravity, and Codex. The [Quick Start](#quick-start) links the setup guide for each.
 
 ---
 
@@ -379,12 +298,6 @@ AI coding agents default to the shortest path - which often means skipping specs
 Each skill encodes hard-won engineering judgment: *when* to write a spec, *what* to test, *how* to review, and *when* to ship. These aren't generic prompts - they're the kind of opinionated, process-driven workflows that separate production-quality work from prototype-quality work.
 
 Skills bake in best practices from Google's engineering culture — including concepts from [Software Engineering at Google](https://abseil.io/resources/swe-book) and Google's [engineering practices guide](https://google.github.io/eng-practices/). You'll find Hyrum's Law in API design, the Beyonce Rule and test pyramid in testing, change sizing and review speed norms in code review, Chesterton's Fence in simplification, trunk-based development in git workflow, Shift Left and feature flags in CI/CD, and a dedicated deprecation skill treating code as a liability. These aren't abstract principles — they're embedded directly into the step-by-step workflows agents follow.
-
----
-
-## How it compares
-
-Wondering how this stacks up against [Superpowers](https://github.com/obra/superpowers) or [Matt Pocock's skills](https://github.com/mattpocock/skills)? See **[docs/comparison.md](docs/comparison.md)** for an honest, side-by-side look at how the three are shaped differently and when to reach for each — including a link to a controlled [head-to-head experiment](https://www.linkedin.com/pulse/superpowers-vs-agent-skills-faster-shipping-safer-reasoning-om-mishra-dzakf/).
 
 ---
 

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This file provides guidance to AI coding agents (Claude Code, Cursor, Copilot, Antigravity, etc.) when working with code in this repository.
+This file provides guidance to AI coding agents (Claude Code, Antigravity, and Codex) when working with code in this repository.
 
 > **Scope:** This file configures agents working on the [`addyosmani/agent-skills`](https://github.com/addyosmani/agent-skills) repository itself. It is not meant to be copied into other projects or into a global agent configuration; the reusable assets are the skills in `skills/`, not this file.
 
@@ -8,9 +8,9 @@ This file provides guidance to AI coding agents (Claude Code, Cursor, Copilot, A
 
 A collection of skills for Claude.ai and Claude Code for senior software engineers. Skills are packaged instructions and scripts that extend Claude and your coding agents capabilities.
 
-## OpenCode Integration
+## Skill Execution
 
-OpenCode uses a **skill-driven execution model** powered by the `skill` tool and this repository's `/skills` directory.
+Every supported host (Claude Code, Antigravity, Codex) runs a **skill-driven execution model** over this repository's `/skills` directory.
 
 ### Core Rules
 
@@ -37,9 +37,7 @@ The agent should automatically map user intent to skills:
 
 ### Lifecycle Mapping (Implicit Commands)
 
-OpenCode does not support slash commands like `/spec` or `/plan`.
-
-Instead, the agent must internally follow this lifecycle:
+When the user has not invoked a slash command (`/spec`, `/planer`, …; Codex uses `@<skill>`, Antigravity `/agent-skills:<skill>`), the agent must internally follow this lifecycle:
 
 - DEFINE → `spec-driven-development`
 - PLAN → `planning-and-task-breakdown`
@@ -53,7 +51,7 @@ Instead, the agent must internally follow this lifecycle:
 For every request:
 
 1. Determine if any skill applies (even 1% chance)
-2. Invoke the appropriate skill using the `skill` tool
+2. Invoke the appropriate skill with the host's skill mechanism
 3. Follow the skill workflow strictly
 4. Only proceed to implementation after required steps (spec, plan, etc.) are complete
 
@@ -68,8 +66,6 @@ The following thoughts are incorrect and must be ignored:
 Correct behavior:
 
 - Always check for and use skills first
-
-This ensures OpenCode behaves similarly to Claude Code with full workflow enforcement.
 
 ## Orchestration: Personas, Skills, and Commands
 

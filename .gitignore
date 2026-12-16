@@ -8,3 +8,7 @@ node_modules/
 evals/results/
 evals/plugin/results/
 __pycache__/
+
+# Local tool state (never committed)
+/.impeccable/
+.obsidian/
