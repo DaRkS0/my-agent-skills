@@ -103,8 +103,8 @@ function commitFile(root, name, text) {
   git(root, 'commit', '-qm', `add ${name}`);
 }
 
-function runGuard(root, cwd = root) {
-  return spawnSync(process.execPath, [guard, '--base', 'HEAD'], { cwd, encoding: 'utf8' });
+function runGuard(root, cwd = root, env = {}) {
+  return spawnSync(process.execPath, [guard, '--base', 'HEAD'], { cwd, encoding: 'utf8', env: { ...process.env, ...env } });
 }
 
 const cases = [
@@ -281,6 +281,20 @@ test('floor guard: run from a subfolder, an untracked file inside it is named fr
   const result = runGuard(root, path.join(root, 'sub'));
   assert.equal(result.status, 1, result.stderr);
   assert.match(result.stderr, /\[silenced-checker\] sub\/new\.js:/);
+});
+
+// Git 2.56 labels the sides of `git diff --no-index` 1/ and 2/, and diff.noprefix or
+// diff.mnemonicPrefix change the a/ b/ labels of a tracked diff. A file must keep its own name.
+test('floor guard: names files the same whatever git uses as diff prefixes', () => {
+  const root = makeRepo();
+  fs.writeFileSync(path.join(root, 'app.js'), '// @ts-ignore\nmodule.exports = 1;\n');
+  fs.writeFileSync(path.join(root, 'new.js'), '// @ts-ignore\nmodule.exports = 1;\n');
+  for (const [key, value] of [['diff.noprefix', 'true'], ['diff.mnemonicPrefix', 'true']]) {
+    const result = runGuard(root, root, { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: key, GIT_CONFIG_VALUE_0: value });
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /\[silenced-checker\] app\.js:/, key);
+    assert.match(result.stderr, /\[silenced-checker\] new\.js:/, key);
+  }
 });
 
 test('floor guard: outside a git work tree exits 2, never 0', () => {

@@ -44,13 +44,16 @@ process.chdir(top);
 const mergeBase = git(['merge-base', base, 'HEAD'])?.trim();
 if (!mergeBase) bail('no merge base against ' + base);
 
-// Unified diff plus untracked files (git diff alone cannot see new files).
-const tracked = git(['diff', '--unified=0', mergeBase, '--']);
+// Unified diff plus untracked files (git diff alone cannot see new files). The prefixes are set
+// explicitly: newer git labels `--no-index` sides 1/ and 2/, and diff.noprefix or diff.mnemonicPrefix
+// change them for tracked files too, while pathOf below strips only a/ and b/.
+const PREFIX = ['--src-prefix=a/', '--dst-prefix=b/'];
+const tracked = git(['diff', ...PREFIX, '--unified=0', mergeBase, '--']);
 if (tracked === null) bail('could not diff against ' + mergeBase);
 const untrackedFiles = git(['ls-files', '--others', '--exclude-standard']);
 if (untrackedFiles === null) bail('could not list untracked files');
 const untracked = untrackedFiles.split('\n').filter(Boolean).map((f) => {
-  const d = git(['diff', '--no-index', '--unified=0', '/dev/null', f], { diffExit: true });
+  const d = git(['diff', '--no-index', ...PREFIX, '--unified=0', '/dev/null', f], { diffExit: true });
   if (d === null) bail('could not diff untracked file ' + f);
   return d;
 }).join('\n');
