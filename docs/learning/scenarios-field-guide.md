@@ -948,41 +948,41 @@ a focused PR.
 
 ---
 
-## Scenario 25: Moving Old ADRs or `GLOSSARY.md` into `.engineering/`
+## Scenario 25: Moving Old ADRs into `.engineering/decisions/`
 
-**Situation:** You onboarded `.engineering/` and want everything in one folder: `docs/adr/*.md` and a root `GLOSSARY.md` already exist.
+**Situation:** You onboarded `.engineering/` and the repo still has `docs/adr/*.md` (or `docs/decisions/`, or root `ADR-NNN-*.md` files), plus a root `GLOSSARY.md`.
 
-**What the skills say:**
-- **Default: link, don't move.** Onboarding makes `.engineering/INDEX.md` *link* existing ADRs and the root glossary, and creates `.engineering/GLOSSARY.md` only when no root glossary exists (`anti-slop-engineering`).
-- **Never two copies.** A second glossary or a parallel decision folder is a red flag in anti-slop.
-- **Old ADRs are never deleted or rewritten.** A changed decision gets a new record that supersedes the old one (`documentation-and-adrs`), and superseded records stay at their original path.
-- **One numbering scheme.** Continue the existing sequence; don't start a second one.
+**What the skills say** (the [knowledge map](../../references/knowledge-map.md) is the source of truth):
+- **Glossary stays at the root.** `GLOSSARY.md` and `CODING_STANDARDS.md` live only at the repo root; nothing creates `.engineering/` copies. A legacy `.engineering/GLOSSARY.md` gets a move offer to the root.
+- **Legacy reads, move offer.** Skills read old ADRs where they are, then offer a move-only reorganization to `.engineering/decisions/DEC-NNN-<slug>.md`: `git mv`, contents unchanged. Nothing moves without your yes.
+- **Never two copies.** A parallel decision folder is a red flag in anti-slop.
+- **Old ADRs are never deleted or rewritten.** A changed decision gets a new record that supersedes the old one (`documentation-and-adrs`).
+- **One numbering scheme.** The move keeps each record's number (`ADR-0003` becomes `DEC-003`); new records continue the sequence.
 
 **Skill Chain:**
 ```text
-anti-slop-engineering (onboarding: link from INDEX.md) ──► [only if a human decides to move] documentation-and-adrs + git-workflow-and-versioning
+anti-slop-engineering or documentation-and-adrs (read, offer the move) ──► [on your yes] git-workflow-and-versioning
 ```
 
-**Steps (if you still decide to move):**
-1. **Make it a recorded human decision**, since it changes where every agent and person looks for decisions.
-2. **Move with history:** `git mv`, in a PR with no other changes, so `git log --follow` keeps each file's history.
-3. **Keep file names and numbers.** Old ADRs stay `ADR-00N` and are not converted into `DEC-*`; new records follow whichever scheme the decision picked.
-4. **Fix every link** (`AGENTS.md`, `CLAUDE.md`, README, other ADRs, code comments) or leave a short pointer file at the old path.
-5. **Update `INDEX.md`** to point at the new location.
+**Steps (once you accept the move):**
+1. **Move with history:** `git mv` each file, in a PR with no other changes, so `git log --follow` keeps each file's history.
+2. **Don't edit contents.** Only the path and filename change.
+3. **Fix every link** (`AGENTS.md`, `CLAUDE.md`, README, other ADRs, code comments).
+4. **Update `INDEX.md`** to point at `.engineering/decisions/`.
 
 **Copy-Paste Prompt:**
 ```text
-Use anti-slop-engineering. We have docs/adr/ and a root GLOSSARY.md, and .engineering/
-is onboarded. Make .engineering/INDEX.md link to them instead of copying them. List
-every file that references docs/adr/ or GLOSSARY.md, and tell me what a move would
-break so I can decide. Don't move or rewrite any ADR without my approval.
+Use documentation-and-adrs. We have docs/adr/ and .engineering/ is onboarded. Read
+the knowledge map, list every file that references docs/adr/, and propose the
+move-only reorganization to .engineering/decisions/. Don't move or edit anything
+until I say yes.
 ```
 
-**Personas:** none. **Mode:** `focused` for the links; a move that breaks outside links is `full`.
+**Personas:** none. **Mode:** `focused` for the move; a move that breaks outside links is `full`.
 
 **Done Looks Like:**
-- One glossary and one decision log, each linked from `INDEX.md`
-- No ADR rewritten; every old link still resolves
+- One decision log at `.engineering/decisions/`, linked from `INDEX.md`; one glossary at the root
+- No ADR content changed; every old link updated
 
 ---
 

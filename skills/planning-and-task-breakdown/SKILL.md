@@ -144,7 +144,7 @@ If a task is L or larger, it should be broken into smaller tasks. An agent perfo
 
 One file per feature: `.engineering/plans/<feature>.md`, using the spec's feature slug (see the [knowledge map](references/shared/knowledge-map.md)). It holds the plan (design decisions, risks, open questions) and, under `## Task List`, the task checklist. Never split them into two files.
 
-If a plan exists at a legacy location listed in the knowledge map, read it and offer the move-only reorganization before writing a new one.
+If a plan exists at a legacy location listed in the knowledge map, read it and offer the reorganization the map gives for it (a legacy plan with a separate todo file gets the map's join, not a plain move) before writing a new one.
 
 **Never overwrite an incomplete plan.** Before writing `.engineering/plans/<feature>.md`, check whether it already exists and still contains unchecked tasks:
 
