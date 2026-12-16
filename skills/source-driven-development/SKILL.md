@@ -70,7 +70,7 @@ Fetch the specific documentation page for the feature you're implementing. Not t
 |----------|--------|---------|
 | 1 | Official documentation (or framework MCP server, e.g., Svelte MCP `list-sections` / `get-documentation`) | svelte.dev/docs, docs.djangoproject.com, symfony.com/doc |
 | 2 | Official blog / changelog | svelte.dev/blog, github.com/sveltejs/kit/releases |
-| 3 | Web standards references | MDN, web.dev, html.spec.whatwg.org |
+| 3 | Web standards references | Modern Web Guidance (`modern-web-guidance` skill or CLI, see `frontend-ui-engineering`), MDN, web.dev, html.spec.whatwg.org |
 | 4 | Browser/runtime compatibility | caniuse.com, node.green |
 
 **Not authoritative — never cite as primary sources:**

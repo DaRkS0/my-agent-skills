@@ -79,7 +79,7 @@ Automated checks are a smoke test, not proof of conformance. Complete the audit 
 
 For each finding, apply the remediation in order:
 
-1. **Fix the root cause** — Replace a `<div>` with `<button>`, add `<label>`, set `alt` text
+1. **Fix the root cause** — Replace a `<div>` with `<button>`, add `<label>`, set `alt` text. For a widget pattern (dialog, popover, custom select, error announcement, focus handling), check Modern Web Guidance first, as `frontend-ui-engineering` describes, so the fix uses the current native element rather than a hand-built ARIA one
 2. **Add ARIA as bridge** — If native HTML can't express the pattern, add ARIA attributes
 3. **Test the fix** — Re-run the automated check and manual verification
 
