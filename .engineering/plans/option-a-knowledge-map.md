@@ -74,7 +74,7 @@ Two phases on one branch. **Phase 1** removes the other-host material (spec Part
   - Files: `skills/interview-me/SKILL.md`, `skills/code-review-and-quality/SKILL.md`, `agents/code-reviewer.md`, 2 eval cases, 1 fixture
   - Size: M
 
-- [ ] **Task 9: Move user-facing docs to Option A**
+- [x] **Task 9: Move user-facing docs to Option A**
   - Acceptance: `docs/{getting-started,adoption-guide,antigravity-setup,developer-onboarding,repo-map}.md` name only Option A paths. `repo-map.md` adds the new `references/knowledge-map.md`.
   - Verify: the AC-2 `rg` command from the spec finds nothing; `node scripts/validate-reference-links.js`
   - Files: the 5 docs above

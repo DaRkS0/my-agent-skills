@@ -115,8 +115,8 @@ These set `disable-model-invocation: true`, so they run only when you type them.
 
 | Command | Runs |
 |---|---|
-| `/spec` | `spec-driven-development` → `SPEC.md` (or a delta spec) |
-| `/planer` | `planning-and-task-breakdown` → `tasks/plan.md`, `tasks/todo.md`. Named to avoid agy's built-in `/plan` |
+| `/spec` | `spec-driven-development` → `docs/specs/<feature>.md` (or a delta spec `docs/specs/<feature>-<change>.md`) |
+| `/planer` | `planning-and-task-breakdown` → `.engineering/plans/<feature>.md` (plan plus task checklist). Named to avoid agy's built-in `/plan` |
 | `/build` | `incremental-implementation` + `test-driven-development`, one task at a time; `/build auto` runs the whole plan after one approval |
 | `/test` | TDD loop, or Prove-It for bugs |
 | `/review` | `code-review-and-quality` five-axis review |
@@ -157,6 +157,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | `sveltekit-patterns.md` | SvelteKit / Svelte 5 patterns shared by UI, mobile, and shipping skills |
 | `agent-first-clis.md` | How to recommend and call CLI tools reliably from skills |
 | `orchestration-patterns.md` | Endorsed multi-agent patterns and anti-patterns (personas never call personas) |
+| `knowledge-map.md` | The one layout every skill reads and writes (Option A), legacy paths, and the move-only reorganization rule |
 
 ## `hooks/` — optional session automation
 
@@ -218,16 +219,17 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 
 ## Files that skills create in *your* project
 
-These are not part of this repo. Skills write them into the project you're working on.
+These are not part of this repo. Skills write them into the project you're working on, at the paths in [`references/knowledge-map.md`](../references/knowledge-map.md).
 
 | File | Created by |
 |---|---|
-| `SPEC.md` / `SPEC-<change>.md` | `/spec`, `/feature`, `spec-driven-development` |
-| `tasks/plan.md`, `tasks/todo.md` | `/planer`, `/feature`, `planning-and-task-breakdown` |
+| `docs/specs/<feature>.md` / `docs/specs/<feature>-<change>.md` / `docs/specs/<initiative>/` | `/spec`, `/feature`, `spec-driven-development` |
+| `.engineering/plans/<feature>.md` | `/planer`, `/feature`, `planning-and-task-breakdown` |
+| `.engineering/intent/<topic>.md` | `interview-me` (only when you confirm) |
 | `CONSTRAINTS.md` | `/constraints`, `constraint-driven-development` |
-| `docs/adr/` or `docs/decisions/` | `documentation-and-adrs` |
+| `.engineering/decisions/DEC-NNN-<slug>.md` | `documentation-and-adrs`, `anti-slop-engineering` |
 | `stryker.config.mjs`, `scripts/mutation-gate.mjs`, `check:mutation` / `check:mutation:full` npm scripts | `/mutate setup`, `mutation-testing` |
 | `reports/mutation/` (`gate.html`, `mutation.html`, `mutation.json`, `summary.md`; gitignored) | `/mutate`, `check:mutation`: the kill-rate gate's reports, written even when the gate fails |
-| `.engineering/` (`INDEX.md`, `changes/CHG-*`, `decisions/DEC-*`, `invariants/registry.md`, `OWNERSHIP.md`) | `anti-slop-engineering` (or `/onboard`), only when the repo opts in through `onboarding` |
-| `.engineering/artifacts/<pr-or-issue>/` (gitignored) | `anti-slop-engineering`: staged screenshots and evidence notes for a PR |
+| `.engineering/` vault foundations (`INDEX.md`, `ARCHITECTURE.md`, `OWNERSHIP.md`, `invariants/registry.md`, `changes/CHG-*`) | `anti-slop-engineering` (or `/onboard`), only when the repo opts in through `onboarding` |
+| `.engineering/artifacts/<pr-or-issue>/` (gitignored; published on the `engineering-artifacts` branch) | `anti-slop-engineering`: staged screenshots and evidence notes for a PR |
 | PR body (not a file) | `anti-slop-engineering`, `/ship-check`, `/fix`, `/feature`: intent, evidence on clean `HEAD`, Merge Danger, and diagrams or tables from `visual-evidence.md` for schema, flow, contract, and behaviour changes |

@@ -144,7 +144,7 @@ Every skill keeps the skill-anatomy sections (Overview, When to Use, Process, Co
 ## Success Criteria
 
 - **AC-1:** `references/knowledge-map.md` exists with the Option A tree, the old→new table, and the move-only rule, and sync has copied it into each skill that links it.
-- **AC-2:** Outside the canonical map, the validator, and its tests, `rg -n "docs/adrs?/|docs/decisions|docs/intent|tasks/(plan|todo)\.md|\bSPEC(-[A-Za-z<>-]+)?\.md|docs/SPEC\.md|pr-assets" skills agents hooks references docs evals .github --glob '!docs/learning/**' --glob '!**/references/shared/**'` returns nothing.
+- **AC-2:** Outside the canonical map, this spec, the validator, and its tests, `rg -n "docs/adrs?/|docs/decisions|docs/intent|tasks/(plan|todo)\.md|\bSPEC(-[A-Za-z<>-]+)?\.md|docs/SPEC\.md|pr-assets" skills agents hooks references docs evals .github --glob '!docs/learning/**' --glob '!**/references/shared/**' --glob '!evals/fixtures/**'` returns nothing. (Eval fixtures stand for third-party repositories and keep their own layouts.)
 - **AC-3:** The read-then-offer-to-move rule appears in the skills that write each record type (decisions, specs, plans, intent, evidence), linked to the map rather than restated.
 - **AC-4:** `.engineering/GLOSSARY.md` and `.engineering/CODING_STANDARDS.md` are no longer offered as creation targets anywhere; `INDEX.md` templates link the root files.
 - **AC-5:** `knowledge-architecture.html` shows the Option A tree and table, including `intent/`, `plans/`, and `artifacts/`. Its "Task state lives only in GitHub Issues" row becomes "plan file checklist; tracker opt-in".
