@@ -50,6 +50,13 @@ The number forces honesty. If you wrote down a high number but can't actually pr
 
 When confidence is below ~70%, append a brief reason on the same line — what's still unresolved or missing. This tells the user exactly what the interview needs to surface, and prevents the number from being a vague signal.
 
+**Read the glossary first.** If the repository has a root `GLOSSARY.md`, read it before forming the hypothesis and think in its terms ([glossary rules](references/shared/knowledge-map.md#glossary)). When the user's word clashes with a glossary term, that clash is one of your questions, with your guess attached:
+
+```
+Q:     You said "client". GLOSSARY.md defines **Customer** as a billing account. Same thing, or do you mean whoever calls the API?
+GUESS: Customer, since this is about invoices.
+```
+
 ### Step 2: Ask one question at a time, each with a guess attached
 
 Format:
@@ -93,7 +100,7 @@ That single question often does more work than the previous five.
 
 ### Step 4: Restate intent in the user's own words
 
-When your confidence is high, write back what you now think the user wants. Keep it tight (5–8 lines), use their language where possible, and structure it so the user can confirm or correct line by line:
+When your confidence is high, write back what you now think the user wants. Keep it tight (5–8 lines), use their language where possible (the glossary's term where it defines one), and structure it so the user can confirm or correct line by line:
 
 ```
 Here's what I now think you want:
@@ -126,7 +133,7 @@ If they correct you, fold the correction in and restate. Loop until you get an e
 When the user confirms the statement of intent with an explicit "yes":
 
 1. **Deliver the confirmed Statement of Intent.**
-2. **Offer downstream paths** (offer to save it to `.engineering/intent/<topic>.md`, draft a spec with `spec-driven-development`, or move to task planning after the spec).
+2. **Offer downstream paths** (offer to save it to `.engineering/intent/<topic>.md`, offer to add any new terms to `GLOSSARY.md` by showing the exact entries, draft a spec with `spec-driven-development`, or move to task planning after the spec).
 3. **STOP YOUR TURN IMMEDIATELY.** Do NOT invoke tools or start downstream work in this turn. Hand control back to the user to choose the next step.
 
 ### The 95% Confidence Stop
@@ -219,6 +226,7 @@ Two questions in, the agent has discovered the actual ask isn't "a dashboard." I
 - A confidence number below ~70% with no reason attached: the user can't help close the gap if they don't know what's missing
 - Saving the intent doc before the user has confirmed (the doc itself implies a yes the user didn't give)
 - Skipping the "Out of scope" line in the restate (silent disagreement about non-goals is half of misalignment)
+- Silently picking one meaning when the user's word clashes with a `GLOSSARY.md` term, or restating with a word the glossary lists under `_Avoid_`
 
 ## Verification
 
@@ -233,3 +241,4 @@ After applying interview-me:
 - [ ] At the stop point, the agent could predict reactions to the next three questions it would ask
 - [ ] Upon receiving explicit confirmation, stopped the turn immediately without invoking tools or starting downstream work
 - [ ] Any handoff to a downstream skill (`idea-refine`, `spec-driven-development`) was framed in terms of the confirmed intent, not the original underspecified ask
+- [ ] The root `GLOSSARY.md` was read if present, every clash with it was asked about, and new terms were offered, not written without a yes

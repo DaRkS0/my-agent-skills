@@ -68,6 +68,8 @@ Build order: identity → billing, notifications → reporting
 
 Start with a high-level vision. Ask the human clarifying questions until requirements are concrete.
 
+**Use the project's terms.** If the repository has a root `GLOSSARY.md`, read it and write the spec in its terms; ask about any word that clashes with it. List terms the spec introduces under Open Questions as proposed glossary entries, and add them only after the human's yes ([glossary rules](references/shared/knowledge-map.md#glossary)).
+
 **Surface assumptions immediately.** Before writing any spec content, list what you're assuming:
 
 ```
@@ -306,3 +308,4 @@ Before proceeding to implementation, confirm:
 - [ ] If this is a change to a shipped spec, it is a delta spec referencing the original, not a rewrite of it
 - [ ] If the request bundles several independently testable capabilities, a capability map (module ids, dependency direction, build order) was approved before any module spec was written
 - [ ] Every module spec traces to a module id in the approved map
+- [ ] The spec uses `GLOSSARY.md` terms (when the repository has one), and any new term was proposed, not added without a yes

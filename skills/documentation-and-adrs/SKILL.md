@@ -38,6 +38,7 @@ ADRs capture the reasoning behind significant technical decisions. They're the h
 Every path here comes from the [knowledge map](references/shared/knowledge-map.md).
 
 - **A repository the user owns:** write each decision to `.engineering/decisions/DEC-NNN-<slug>.md`, continuing the existing `DEC-` sequence. If decision records already sit at a legacy location listed in the map, read them for context, continue their numbering, and offer the move-only reorganization. Move nothing without the user's yes, and never write new records at the legacy location.
+- **Terms:** read root `GLOSSARY.md` and write the decision in its terms. A decision that introduces a term offers its glossary entry and adds it after a yes. A decision that renames or redefines a term is the record of that change: link the term, then edit the entry ([glossary rules](references/shared/knowledge-map.md#glossary)).
 - **A repository the user does not own** (external open source): leave no `.engineering/` trace. Follow that repository's own decision convention: its directory, file extension and markup, numbering scheme, and heading set. If its evidence conflicts, surface the conflict rather than introducing another scheme.
 
 ### Decision Template
@@ -319,3 +320,4 @@ After documenting:
 - [ ] Prose edits preserve source details, decision trade-offs, and qualifiers without adding unsupported guarantees
 - [ ] Change logs were appended to rather than rewritten
 - [ ] A doc whose staleness could not be determined is reported as "can't tell", not as current
+- [ ] Decisions use `GLOSSARY.md` terms; a renamed or redefined term has a `DEC-*` that links it

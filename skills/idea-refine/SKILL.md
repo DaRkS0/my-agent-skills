@@ -42,6 +42,7 @@ The final output is a markdown one-pager saved to `.engineering/ideas/<idea>.md`
 - Key Assumptions
 - MVP Scope
 - Not Doing list
+- Candidate Terms (new words, or clashes with `GLOSSARY.md`)
 
 ## Detailed Instructions
 
@@ -63,6 +64,8 @@ When the user invokes this skill with an idea (`$ARGUMENTS`), guide them through
 #### Phase 1: Understand & Expand (Divergent)
 
 **Goal:** Take the raw idea and open it up.
+
+If the repository has a root `GLOSSARY.md`, read it first and frame the idea in its terms ([glossary rules](references/shared/knowledge-map.md#glossary)). This skill never edits the glossary: new words go under Candidate Terms in the one-pager, and a spec or decision adopts them later.
 
 1. **Restate the idea** as a crisp "How Might We" problem statement. This forces clarity on what's actually being solved.
 
@@ -138,6 +141,9 @@ Produce a concrete artifact — a markdown one-pager that moves work forward:
 - [Thing 2] — [reason]
 - [Thing 3] — [reason]
 
+## Candidate Terms
+- **[Term]**: [one-line meaning] — new, or clashes with `GLOSSARY.md`'s **[Term]**
+
 ## Open Questions
 - [Question that needs answering before building]
 ```
@@ -193,3 +199,4 @@ After completing an ideation session:
 - [ ] A "Not Doing" list makes trade-offs explicit
 - [ ] The output is a concrete artifact (markdown one-pager), not just conversation
 - [ ] The user confirmed the final direction before any implementation work
+- [ ] The idea is framed in `GLOSSARY.md` terms (when the repository has one); new words are listed as Candidate Terms, and the glossary was not edited
