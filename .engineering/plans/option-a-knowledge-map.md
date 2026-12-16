@@ -50,7 +50,7 @@ Two phases on one branch. **Phase 1** removes the other-host material (spec Part
   - Files: `references/knowledge-map.md`
   - Size: S
 
-- [ ] **Task 5: Make the playbook page publish the map**
+- [x] **Task 5: Make the playbook page publish the map** (done 2026-12-16)
   - Acceptance: `knowledge-architecture.html` shows the Option A tree and table, including `intent/`, `plans/`, `artifacts/`, and root `GLOSSARY.md`, and its task-state row says "plan file checklist; tracker opt-in" (AC-5). Its Claude Code / agy table is extended with a Codex column.
   - Verify: open the page in a browser; `rg -n "GitHub Issues and Milestones|tasks/" docs/learning/playbook/reference/knowledge-architecture.html` finds nothing
   - Files: `docs/learning/playbook/reference/knowledge-architecture.html`
