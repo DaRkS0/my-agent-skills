@@ -86,6 +86,10 @@ Two phases on one branch. **Phase 1** removes the other-host material (spec Part
   - Files: `scripts/validate-artifact-paths{,-test}.js`
   - Size: S
 
+- [x] **Task 11: Map the records the first draft missed (Resolved Decisions 4 and 5)**
+  - Acceptance: the map lists ideas, the performance log, runbooks, and mutation reports, and spells out the ask-when-both join for `tasks/`. `idea-refine` (SKILL and script) writes `.engineering/ideas/`; `performance-optimization` drops `PERF.md`. The validator rejects `docs/ideas/` and `PERF.md`. The map's checklist heading matches the skill's `## Task List`.
+  - Verify: all CI commands
+
 ### Checkpoint: Complete
 - [x] Every command under the spec's Commands section exits 0, including `claude plugin validate .`
 - [x] AC-1 through AC-8 checked one by one

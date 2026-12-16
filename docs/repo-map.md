@@ -226,6 +226,8 @@ These are not part of this repo. Skills write them into the project you're worki
 | `docs/specs/<feature>.md` / `docs/specs/<feature>-<change>.md` / `docs/specs/<initiative>/` | `/spec`, `/feature`, `spec-driven-development` |
 | `.engineering/plans/<feature>.md` | `/planer`, `/feature`, `planning-and-task-breakdown` |
 | `.engineering/intent/<topic>.md` | `interview-me` (only when you confirm) |
+| `.engineering/ideas/<idea>.md` | `idea-refine` (only when you confirm) |
+| `docs/runbooks/<alert>.md` | `observability-and-instrumentation`: one runbook per alert |
 | `CONSTRAINTS.md` | `/constraints`, `constraint-driven-development` |
 | `.engineering/decisions/DEC-NNN-<slug>.md` | `documentation-and-adrs`, `anti-slop-engineering` |
 | `stryker.config.mjs`, `scripts/mutation-gate.mjs`, `check:mutation` / `check:mutation:full` npm scripts | `/mutate setup`, `mutation-testing` |

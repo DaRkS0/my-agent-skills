@@ -28,7 +28,7 @@ Refines raw ideas into sharp, actionable concepts worth building through structu
 This skill is primarily an interactive dialogue. Invoke it with an idea, and the agent will guide you through the process.
 
 ```bash
-# Optional. Run from the project root so this creates ./docs/ideas.
+# Optional. Run from the project root so this creates ./.engineering/ideas.
 # <skill-dir> is the directory that contains this SKILL.md
 # (for example .agents/skills/idea-refine or .claude/skills/idea-refine).
 bash <skill-dir>/scripts/idea-refine.sh
@@ -36,7 +36,7 @@ bash <skill-dir>/scripts/idea-refine.sh
 
 ## Output
 
-The final output is a markdown one-pager saved to `docs/ideas/[idea-name].md` (after user confirmation), containing:
+The final output is a markdown one-pager saved to `.engineering/ideas/<idea>.md` (after user confirmation; see the [knowledge map](references/shared/knowledge-map.md)), containing:
 - Problem Statement
 - Recommended Direction
 - Key Assumptions
@@ -144,7 +144,7 @@ Produce a concrete artifact — a markdown one-pager that moves work forward:
 
 **The "Not Doing" list is arguably the most valuable part.** Focus is about saying no to good ideas. Make the trade-offs explicit.
 
-Ask the user if they'd like to save this to `docs/ideas/[idea-name].md` (or a location of their choosing). Only save if they confirm.
+Ask the user if they'd like to save this to `.engineering/ideas/<idea>.md`. Only save if they confirm. If earlier one-pagers sit at a legacy location listed in the knowledge map, read them and offer the move-only reorganization; move nothing without a yes.
 
 ### Anti-patterns to Avoid
 

@@ -11,7 +11,9 @@ repo-root/
 ├── GLOSSARY.md                        # canonical domain terms (root only)
 ├── CODING_STANDARDS.md                # conventions (root only)
 ├── CONSTRAINTS.md                     # quality bar (constraint-driven-development)
+├── reports/mutation/                  # gitignored mutation-testing output (path fixed by the Stryker config)
 ├── docs/
+│   ├── runbooks/<alert>.md            # on-call runbooks, one per alert (observability)
 │   └── specs/
 │       ├── <feature>.md               # one spec per feature
 │       ├── <feature>-<change>.md      # delta spec: "Delta of:" + "Status:" lines
@@ -25,6 +27,7 @@ repo-root/
     ├── OWNERSHIP.md
     ├── decisions/DEC-NNN-<slug>.md    # ADRs, superseded in place, never deleted
     ├── invariants/registry.md         # + optional INV-NNN-<slug>.md
+    ├── ideas/<idea>.md                # idea-refine one-pagers (before a spec)
     ├── intent/<topic>.md              # confirmed statements of intent
     ├── plans/<feature>.md             # plan + task checklist in one file
     ├── changes/CHG-YYYYMMDD-<slug>.md # per-change record (Intent, AC, Evidence)
@@ -39,11 +42,15 @@ repo-root/
 | Delta spec | `docs/specs/<feature>-<change>.md` | `spec-driven-development` |
 | Capability map | `docs/specs/<initiative>/capability-map.md` | `spec-driven-development` |
 | Plan and task checklist | `.engineering/plans/<feature>.md` | `planning-and-task-breakdown`, `/planer`, `/build` |
+| Idea one-pager | `.engineering/ideas/<idea>.md` | `idea-refine` |
 | Intent | `.engineering/intent/<topic>.md` | `interview-me` |
 | Decision (ADR) | `.engineering/decisions/DEC-NNN-<slug>.md` | `documentation-and-adrs` |
 | Invariants | `.engineering/invariants/registry.md` | `anti-slop-engineering` (`onboarding`) |
 | Change record | `.engineering/changes/CHG-YYYYMMDD-<slug>.md` | `anti-slop-engineering` |
 | Evidence | `.engineering/artifacts/<pr-or-issue>/` | `anti-slop-engineering`, `browser-testing-with-devtools` |
+| Performance experiment log | PR body, measurements in `.engineering/artifacts/<pr-or-issue>/perf.md`; a rejected approach worth remembering becomes a `DEC-*` | `performance-optimization` |
+| Runbook | `docs/runbooks/<alert>.md` | `observability-and-instrumentation` |
+| Mutation reports | `reports/mutation/` (gitignored) | `mutation-testing`, `/mutate` |
 | Glossary, standards | root `GLOSSARY.md`, `CODING_STANDARDS.md` | humans; agents read |
 | Quality bar | root `CONSTRAINTS.md` | `constraint-driven-development` |
 
@@ -51,10 +58,10 @@ repo-root/
 
 1. **Strict writes.** Write a record only to its path above. Never fall back to "wherever this repo already keeps them".
 2. **Legacy reads, move offer.** If a record exists at a legacy path (table below), read it for context, then offer a move-only reorganization: `git mv` to the Option A path and filename, contents unchanged. Move nothing without the user's yes.
-3. **Opt-in split.** Per-work records (`intent/`, `plans/`, `decisions/`, `artifacts/`, specs) are written in any repository the user owns. Vault foundations (`INDEX.md`, `ARCHITECTURE.md`, `OWNERSHIP.md`, `invariants/`, `changes/`) appear only after the repository opts in through `/onboard`.
+3. **Opt-in split.** Per-work records (`ideas/`, `intent/`, `plans/`, `decisions/`, `artifacts/`, specs) are written in any repository the user owns. Vault foundations (`INDEX.md`, `ARCHITECTURE.md`, `OWNERSHIP.md`, `invariants/`, `changes/`) appear only after the repository opts in through `/onboard`.
 4. **External OSS: leave no trace.** When contributing to a repository the user does not own, keep notes in session scratch, publish a self-contained PR body, and commit no `.engineering/` files.
 5. **Progressive loading.** Read `.engineering/INDEX.md` → `GLOSSARY.md` → `CODING_STANDARDS.md` → only the affected `DEC-*` / `INV-*`. Never bulk-load.
-6. **Task state.** The plan file's `## Tasks` checklist is the task list. If `AGENTS.md` names an issue tracker, that section lists tracker links instead; never keep both.
+6. **Task state.** The plan file's `## Task List` checklist is the task list. If `AGENTS.md` names an issue tracker, that section lists tracker links instead; never keep both.
 
 ## Publishing evidence images
 
@@ -74,7 +81,9 @@ PR attachment uploads are an alternative. Binaries never go on the feature branc
 | `SPEC.md`, `docs/SPEC.md`, `spec/SPEC.md` | `docs/specs/<feature>.md` |
 | root `SPEC-<change>.md` | `docs/specs/<feature>-<change>.md` |
 | `spec/capability-map.md`, `spec/SPEC-<module>.md` | `docs/specs/<initiative>/capability-map.md`, `docs/specs/<initiative>/<module-id>.md` |
-| `tasks/plan.md` + `tasks/todo.md` | `.engineering/plans/<feature>.md` (append the todo checklist under `## Tasks`; this is the one move that joins two files) |
+| `tasks/plan.md` + `tasks/todo.md` | `.engineering/plans/<feature>.md`. The one move that joins two files: `git mv` the plan, paste the todo text under `## Task List`, delete `tasks/todo.md`. If both files already hold a checklist, show them side by side and ask which one is the task list; keep only that one. |
 | `docs/intent/<topic>.md` | `.engineering/intent/<topic>.md` |
+| `docs/ideas/<idea>.md` | `.engineering/ideas/<idea>.md` |
+| root `PERF.md` | no move target: read it for context and leave it in place; log new experiments in the PR body |
 | `.engineering/GLOSSARY.md`, `.engineering/CODING_STANDARDS.md` | root `GLOSSARY.md`, `CODING_STANDARDS.md` |
 | `pr-assets` branch | `engineering-artifacts` branch, `.engineering/artifacts/<pr-or-issue>/` |

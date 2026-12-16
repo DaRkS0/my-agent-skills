@@ -73,7 +73,7 @@ test('fails when a producer drifts to an unapproved artifact path (the #93 regre
   assert.match(result.stdout, /error\(s\) — FAILED/);
 });
 
-for (const legacy of ['SPEC.md', 'SPEC-ocr.md', 'docs/SPEC.md', 'spec/capability-map.md', 'tasks/plan.md', 'tasks/todo.md', 'docs/adr/', 'docs/decisions/', 'docs/intent/', 'pr-assets']) {
+for (const legacy of ['SPEC.md', 'SPEC-ocr.md', 'docs/SPEC.md', 'spec/capability-map.md', 'tasks/plan.md', 'tasks/todo.md', 'docs/adr/', 'docs/decisions/', 'docs/intent/', 'docs/ideas/', 'PERF.md', 'pr-assets']) {
   test(`rejects the legacy write target ${legacy}`, () => {
     const root = makeSandbox();
     writeCanonicalPipeline(root);

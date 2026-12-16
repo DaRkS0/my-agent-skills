@@ -13,7 +13,7 @@
  * specs at docs/specs/<feature>.md, plans with their task checklist at
  * .engineering/plans/<feature>.md. This validator fails when a guarded file
  *   - names a legacy write target (docs/adr/, docs/decisions/, docs/intent/,
- *     tasks/, spec/, SPEC*.md, pr-assets), or any *spec.md / *plan.md /
+ *     docs/ideas/, PERF.md, tasks/, spec/, SPEC*.md, pr-assets), or any *spec.md / *plan.md /
  *     *todo.md path, or
  *   - stops naming the canonical path it produces or consumes.
  *
@@ -77,7 +77,7 @@ function walk(relDir, out) {
 const ARTIFACT_RE = /(?<![A-Za-z0-9._[\]-])(?:[A-Za-z0-9._[\]-]+\/)*(?:spec|plan|todo)\.md/gi;
 
 // Legacy write targets replaced by the knowledge map.
-const LEGACY_RE = /(?<![A-Za-z0-9._/-])(?:docs\/adrs?\/|docs\/decisions\/|docs\/intent\/|(?:tasks|spec)\/(?:[A-Za-z0-9._<>[\]-]*\.md|\*|(?=[\s\x60'")|,.]|$))|SPEC(?:-[A-Za-z0-9<>[\]_-]+)?\.md|pr-assets)/g;
+const LEGACY_RE = /(?<![A-Za-z0-9._/-])(?:docs\/adrs?\/|docs\/decisions\/|docs\/intent\/|docs\/ideas\/|PERF\.md|(?:tasks|spec)\/(?:[A-Za-z0-9._<>[\]-]*\.md|\*|(?=[\s\x60'")|,.]|$))|SPEC(?:-[A-Za-z0-9<>[\]_-]+)?\.md|pr-assets)/g;
 
 function findViolations(relPath, required) {
   const abs = path.join(ROOT, relPath);
