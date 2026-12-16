@@ -41,7 +41,7 @@ Pick the lightest mode that matches the change's blast radius:
 - **`focused` — Compact Proof (≤ ~30 lines, isolated bugfixes, small improvements with no architectural or product trade-off):** Skip committing `changes/CHG-*.md` and skip multi-table ceremony. Check applicable repository invariants, verify behavior on clean `HEAD`, and emit the compact PR summary (`Intent`, `Evidence` on `<short-sha>`, `Merge Danger`, and `Decisions / Risks` — omitting `Decisions / Risks` entirely when none exist). See `references/record-templates.md#template-3a-compact-focused-pr-body`.
 - **`full` — Complete Accountability (new features, multi-file changes, schema/auth/security/architecture work):** Run Steps 0–6 (`Reconcile → Capture → Argue → Codify → Prove → Debate → Own`). Omit empty optional sections (`Requirement Changes`, `Unresolved Questions`, empty dispute tables) so every line in `CHG-*.md` (when tracked) and the PR body carries real signal. See `references/record-templates.md#template-3b-full-pr-body`.
 - **Merge Danger decides the mode:** Classify every PR before choosing. A **two-way door** can be reverted cheaply (revert the commit, flip a flag). A **one-way door** cannot: destructive migrations, data deletion, public API or contract removals, published releases, irreversible external calls. **Blast radius** names who or what breaks if the change is wrong. A one-way door, or a blast radius beyond the changed module, always uses `full` mode and routes the merge decision to a human (`human-review-required`), whatever the line count. A `focused` PR is by definition a two-way door with an isolated blast radius.
-- **`onboarding` — Opt-In Vault Bootstrap:** Inspect stack boundaries, existing governance docs, and accessible PR review history to propose `.engineering/` foundations (`Proposed` invariants and `human-review-required` decisions) for explicit human sign-off. See `references/workflow-protocols.md#7-onboarding--bootstrap-an-opt-in-engineering-vault`.
+- **`onboarding` — Opt-In Vault Bootstrap:** Inspect stack boundaries, existing governance docs, and accessible PR review history to propose `.engineering/` foundations (`Proposed` invariants and `Proposed` decisions) for explicit human sign-off. See `references/workflow-protocols.md#7-onboarding--bootstrap-an-opt-in-engineering-vault`.
 - **`audit` — Read-Only Findings Report:** No change is packaged, so skip Steps 1–6 and follow `references/audit-protocol.md`: label the mechanism and the impact separately, sweep documented known gaps, compare decisions across layers, give every finding its trigger conditions, and keep governance commentary out of the report.
 
 ## Process
@@ -50,7 +50,7 @@ Pick the lightest mode that matches the change's blast radius:
 
 Inspect package manifests, verification scripts, and existing governance docs before writing records or PR prose:
 1. Locate existing quality bars (`CONSTRAINTS.md`), decision records (`.engineering/decisions/`, or a legacy location from the knowledge map — read it and offer the move-only reorganization; move nothing without the user's yes), domain terms (`GLOSSARY.md`), and coding standards (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, `AGENTS.md`, `CLAUDE.md`).
-2. If `.engineering/INDEX.md` exists, load it and follow only links touching the active subsystem (`ARCHITECTURE.md`, `invariants/registry.md`, relevant `decisions/DEC-*`), checking `status` and `superseded_by` lineage.
+2. If `.engineering/INDEX.md` exists, load it and follow only links touching the active subsystem (`ARCHITECTURE.md`, `invariants/registry.md`, relevant `decisions/DEC-*`), checking `## Status` and `superseded_by` lineage.
 3. Surface any conflict with an active invariant, domain term, coding standard, or settled decision to the user before proceeding.
 4. Select `focused`, `full`, `onboarding`, or `audit` mode.
 
@@ -92,9 +92,9 @@ See `references/workflow-protocols.md#5-prove--clean-head-runtime--static-eviden
 ### Step 5: Debate — Escalate Trade-Offs to Human Authority
 
 Record durable decisions in `.engineering/decisions/DEC-<NNN>-<slug>.md` following the `documentation-and-adrs` skill (in a repository the user does not own, that repository's own decision convention):
-- Route every `Accepted Risk`, `Deferred` debt item, invariant exception, and architectural, security, or product trade-off to human review. In a repository ADR, use that skill's `Status: Proposed` until a human accepts it. In a vault `DEC-*` record, use `status: human-review-required` and `approval: agent-recommended`. In both, set `Decided By: human-review-required` (or the approving `@human-owner`).
+- Route every `Accepted Risk`, `Deferred` debt item, invariant exception, and architectural, security, or product trade-off to human review. In the `DEC-*` record, keep that skill's `Status: Proposed` until a human accepts it, with `approval: agent-recommended` and `decided_by: human-review-required` (or the approving `@human-owner`) in its frontmatter; see `references/record-templates.md#template-2-durable-decision-engineeringdecisionsdec-nnn-slugmd`.
 - In the PR body, follow each decision that needs a human with a collapsed decision brief (situation, before → after, why it matters, options, recommendation) written for a reviewer who has not read the code. See `references/record-templates.md#decision-briefs`.
-- Supersede prior `.engineering/decisions/DEC-*` records in place (`status: superseded` + `superseded_by`) so existing GitHub and vault links remain valid.
+- Supersede prior `.engineering/decisions/DEC-*` records in place (set `## Status` to `Superseded by DEC-NNN` and fill `superseded_by`) so existing GitHub and vault links remain valid.
 
 See `references/workflow-protocols.md#6-debate--own--human-decisions--stewardship`.
 

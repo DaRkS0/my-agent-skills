@@ -106,8 +106,8 @@ Verify every `AC-*` and applicable invariant on a clean working tree matching PR
 Keep humans in control of architecture, product behavior, risk acceptance, and invariant governance:
 
 - **Reconcile with existing ADRs:** Follow the `documentation-and-adrs` skill: write `.engineering/decisions/DEC-<NNN>-<slug>.md` in any repository the user owns; in an external repository, use its own decision convention.
-- **Explicit approval state:** Distinguish `approval: agent-recommended` proposals (`status: human-review-required`) from `approval: human-approved` decisions signed off by a named `@human-owner`.
-- **Supersede in place:** Preserve stable GitHub and vault links by keeping older decision files at their original paths; update the old record to `status: superseded` with `superseded_by` pointing to the new decision, and list `supersedes` on the replacement record.
+- **Explicit approval state:** Distinguish `approval: agent-recommended` proposals (`Status: Proposed`, `decided_by: human-review-required`) from `approval: human-approved` decisions signed off by a named `@human-owner`.
+- **Supersede in place:** Preserve stable GitHub and vault links by keeping older decision files at their original paths; update the old record's `## Status` to `Superseded by DEC-NNN` and its `superseded_by` field to the new decision, and list `supersedes` on the replacement record.
 - **Conflict-free `INDEX.md` stewardship:** Update `.engineering/INDEX.md`, `ARCHITECTURE.md`, and `OWNERSHIP.md` only when module boundaries, glossary/standards pointers, active invariants, or durable decisions change. Keep individual `CHG-*` files out of `INDEX.md` so parallel branches merge cleanly.
 
 ---
@@ -120,5 +120,5 @@ Run `onboarding` mode only when a user explicitly asks to adopt `.engineering/` 
 2. **Inventory existing governance docs:** Locate `AGENTS.md`, `CLAUDE.md`, `CONSTRAINTS.md`, `CONTRIBUTING.md`, `GLOSSARY.md`, `CODING_STANDARDS.md`, and existing ADRs so `.engineering/INDEX.md` links directly to existing files instead of duplicating them.
 3. **Mine accessible review history:** Query recent PR comments (for example via `gh` when authenticated) to surface recurring review rules; if PR history is unavailable, report that clearly and derive candidates from repository configs and user input.
 4. **Draft vault foundations:** Propose `.engineering/.gitignore`, `INDEX.md`, `ARCHITECTURE.md`, `OWNERSHIP.md`, `invariants/registry.md` (every mined rule in `Proposed` status with provenance), and root `GLOSSARY.md` / `CODING_STANDARDS.md` when they do not exist yet (never copies under `.engineering/`).
-5. **Seed unsettled decisions & shadow checks:** Draft candidate `DEC-*` notes as `approval: agent-recommended` / `status: human-review-required`, and identify deterministic linter or AST checks ready for `Shadow` evaluation.
+5. **Seed unsettled decisions & shadow checks:** Draft candidate `DEC-*` notes as `Status: Proposed` with `approval: agent-recommended`, and identify deterministic linter or AST checks ready for `Shadow` evaluation.
 6. **Pause for human sign-off:** Present the proposed files, candidate rule owners, and verification command inventory to the human team before marking any invariant `Active` or any decision `human-approved`.

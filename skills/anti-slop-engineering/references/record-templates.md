@@ -22,7 +22,7 @@ Templates for proportional pull request bodies (`Template 3A` for `focused` chan
 ├── ARCHITECTURE.md                      # Module boundaries and critical data flows referencing real source paths
 ├── OWNERSHIP.md                         # Named human owners for domains, invariants, and accepted risks
 ├── decisions/
-│   └── DEC-001-timeout-policy.md        # Durable decisions superseded in place via frontmatter
+│   └── DEC-001-timeout-policy.md        # Durable decisions superseded in place via `## Status` + `superseded_by`
 ├── intent/
 │   └── <topic>.md                       # Confirmed statements of intent
 ├── plans/
@@ -143,14 +143,13 @@ tags:
 
 ## Template 2: Durable Decision (`.engineering/decisions/DEC-<NNN>-<slug>.md`)
 
-Use in onboarded `.engineering/` repositories; otherwise write an ADR in the repository's existing location following the `documentation-and-adrs` skill. `DEC-*` records are the vault's own format: the status and approval values below apply only inside `.engineering/`, while repository ADRs keep that skill's statuses (`Proposed` until a human accepts). Keep superseded decisions at their original file path with `status: superseded` and `superseded_by: "[[DEC-NNN-new-slug]]"`.
+Every decision in a repository the user owns goes here, onboarded or not (knowledge map rule 1); in a repository the user does not own, follow that repository's own decision convention. There is one `DEC-*` format: the body is the `documentation-and-adrs` decision template, including its `## Status` (`Proposed` until a human accepts, then `Accepted`, `Superseded by DEC-NNN` or `Deprecated`). On top, add the frontmatter below to record who decided and what the record links to. It never repeats the status. To supersede a decision, keep the old file at its original path, set its `## Status` to `Superseded by DEC-NNN` and its `superseded_by` field, and list `supersedes` on the new record.
 
 ```markdown
 ---
 id: DEC-<NNN>
 type: decision
 title: "<Decision Title>"
-status: settled | human-review-required | reopened | follow-up-required | superseded
 approval: human-approved | agent-recommended
 decided_by: "<@human-owner or human-review-required>"
 origin: coding-session | argue-challenge | verification-pivot
@@ -166,18 +165,7 @@ tags:
 
 # DEC-<NNN>: <Decision Title>
 
-## Context
-<Constraint, requirement conflict, or failure mode that forced a choice.>
-
-## Alternatives Considered
-1. **Option A:** <approach + concrete pros/cons>
-2. **Option B:** <approach + concrete pros/cons>
-
-## Decision & Authority
-<Chosen option, rationale, and whether signed off by `@human-owner` (`human-approved`) or proposed as `agent-recommended` (`human-review-required`).>
-
-## Consequences
-- <Operational trade-off, invariant update, or tracked follow-up issue>
+<Body: the `documentation-and-adrs` decision template, from `## Status` to `## Consequences`.>
 ```
 
 ---
