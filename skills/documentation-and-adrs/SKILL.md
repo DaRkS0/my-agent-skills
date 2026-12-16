@@ -33,25 +33,22 @@ ADRs capture the reasoning behind significant technical decisions. They're the h
 - Choosing between build tools, hosting platforms, or infrastructure
 - Any decision that would be expensive to reverse
 
-### Match the existing convention first
+### Where decisions live
 
-Before creating an ADR, inspect the available repository context for an established convention — existing ADRs, project instructions, and ADR-related configuration or tooling (e.g. an `.adr-dir` file). An established convention overrides the defaults below. Match:
+Every path here comes from the [knowledge map](references/shared/knowledge-map.md).
 
-- **Location and format** — e.g. `docs/adr/*.md`, `Documentation/Decisions/*.rst`, a MADR layout, or an `adr-tools` setup. Match the existing directory, file extension, and markup (Markdown vs reStructuredText).
-- **Numbering and naming** — continue the existing sequence and filename pattern (`ADR-004-Title.rst`, `0004-title.md`, …); don't restart at 001 or introduce a second scheme.
-- **Section headings** — reuse the project's heading set rather than imposing this template's.
+- **A repository the user owns:** write each decision to `.engineering/decisions/DEC-NNN-<slug>.md`, continuing the existing `DEC-` sequence. If decision records already sit at a legacy location listed in the map, read them for context, continue their numbering, and offer the move-only reorganization (`git mv`, contents unchanged). Move nothing without the user's yes, and never write new records at the legacy location.
+- **A repository the user does not own** (external open source): leave no `.engineering/` trace. Follow that repository's own decision convention: its directory, file extension and markup, numbering scheme, and heading set. If its evidence conflicts, surface the conflict rather than introducing another scheme.
 
-If the available evidence conflicts, surface the conflict rather than silently introducing another scheme. Only when no convention can be established do you apply the default below.
+### Decision Template
 
-### ADR Template
-
-Store ADRs in `docs/decisions/` with sequential numbering (unless the project already uses another location — see above):
+Store decisions in `.engineering/decisions/` with sequential numbering:
 
 ```markdown
-# ADR-001: Use PostgreSQL for primary database
+# DEC-001: Use PostgreSQL for primary database
 
 ## Status
-Proposed | Accepted | Superseded by ADR-XXX | Deprecated
+Proposed | Accepted | Superseded by DEC-XXX | Deprecated
 
 ## Date
 2025-01-15
@@ -143,7 +140,7 @@ function calculateTotal(items: CartItem[]): number {
  * If called after hydration, it causes a flash of unstyled content
  * because the theme context isn't available during SSR.
  *
- * See ADR-003 for the full design rationale.
+ * See DEC-003 for the full design rationale.
  */
 export function initializeTheme(theme: Theme): void {
   // ...

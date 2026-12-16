@@ -28,9 +28,10 @@ Package changes so human reviewers evaluate **Intent**, **Acceptance Criteria**,
 
 ### Opt-In `.engineering/` Vault Rule
 
-Commit `.engineering/` files to Git **only** when `.engineering/` already exists in the target repository or the user explicitly requests `onboarding` / `.engineering/` persistence:
+Every record path follows the [knowledge map](references/shared/knowledge-map.md). Per-work records (`.engineering/decisions/`, `.engineering/intent/`, `.engineering/plans/`, `.engineering/artifacts/`, `docs/specs/`) are written in any repository the user owns. Vault foundations (`INDEX.md`, `ARCHITECTURE.md`, `OWNERSHIP.md`, `invariants/`, `changes/`) are committed **only** when they already exist or the user opts in through `/onboard`:
 
-- **When `.engineering/` is absent** (un-onboarded repositories and external OSS contributions): Keep working notes in untracked session scratch context, reconcile directly with existing repo conventions (`CONSTRAINTS.md`, `docs/decisions/` or `docs/adr/`, `GLOSSARY.md`, `CODING_STANDARDS.md`, `AGENTS.md`, `CLAUDE.md`), and publish a self-contained PR body with zero unsolicited `.engineering/` files and zero `.engineering/` links.
+- **A repository the user does not own** (external OSS contributions): Keep working notes in untracked session scratch context, reconcile directly with that repo's own conventions (`CONSTRAINTS.md`, its decision records, `GLOSSARY.md`, `CODING_STANDARDS.md`, `AGENTS.md`, `CLAUDE.md`), and publish a self-contained PR body with zero `.engineering/` files and zero `.engineering/` links.
+- **A repository the user owns without vault foundations:** write per-work records at their map paths, link root `GLOSSARY.md` / `CODING_STANDARDS.md`, and leave the foundations to `/onboard`.
 - **When `.engineering/` is present:** Retrieve context progressively starting at `.engineering/INDEX.md`, and respect `.engineering/.gitignore` — teams may gitignore `changes/CHG-*.md` when they prefer Git/PR history for per-change logs while tracking durable `decisions/DEC-*` and `invariants/registry.md`.
 
 ### Mode Selection
@@ -48,7 +49,7 @@ Pick the lightest mode that matches the change's blast radius:
 ### Step 0: Reconcile Repository Context
 
 Inspect package manifests, verification scripts, and existing governance docs before writing records or PR prose:
-1. Locate existing quality bars (`CONSTRAINTS.md`), decision logs (`docs/decisions/`, `docs/adr/`), domain terms (`GLOSSARY.md`), and coding standards (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, `AGENTS.md`, `CLAUDE.md`).
+1. Locate existing quality bars (`CONSTRAINTS.md`), decision records (`.engineering/decisions/`, or a legacy location from the knowledge map — read it and offer the move), domain terms (`GLOSSARY.md`), and coding standards (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, `AGENTS.md`, `CLAUDE.md`).
 2. If `.engineering/INDEX.md` exists, load it and follow only links touching the active subsystem (`ARCHITECTURE.md`, `invariants/registry.md`, relevant `decisions/DEC-*`), checking `status` and `superseded_by` lineage.
 3. Surface any conflict with an active invariant, domain term, coding standard, or settled decision to the user before proceeding.
 4. Select `focused`, `full`, `onboarding`, or `audit` mode.
@@ -82,7 +83,7 @@ See `references/workflow-protocols.md#4-codify--invariant-checks--deterministic-
 
 Verify every `AC-*` and applicable invariant on a clean working tree matching PR `HEAD` (`git status --short` empty; record exact `git rev-parse --short HEAD`):
 - **Logic, API & static checks:** Run the project's own test runner, type-checker, linter, build, and request/response probes; record exact commands and observed outputs.
-- **UI & browser changes:** Whenever a local dev/preview server and browser tooling (`browser-testing-with-devtools`, Chrome DevTools MCP, Playwright, or headless Chromium) are available, capture before/after screenshots or DOM snapshots of the changed views/states (plus light/dark and RTL/LTR when supported), exercise the primary UI interactions, and confirm `0` console/page errors. Never substitute `NOT RUN` for visual proof when targeted browser capture can run. Stage screenshots and a companion Markdown summary in gitignored `.engineering/artifacts/<pr-or-issue>/` when a vault exists, and embed the screenshots directly in the PR body's `## Evidence` section using the repo's PR-asset convention (e.g., an orphan `pr-assets` branch with `?raw=true` Markdown image links, or PR attachment uploads) — keep binary screenshots out of the feature branch unless the repo versions visual snapshots.
+- **UI & browser changes:** Whenever a local dev/preview server and browser tooling (`browser-testing-with-devtools`, Chrome DevTools MCP, Playwright, or headless Chromium) are available, capture before/after screenshots or DOM snapshots of the changed views/states (plus light/dark and RTL/LTR when supported), exercise the primary UI interactions, and confirm `0` console/page errors. Never substitute `NOT RUN` for visual proof when targeted browser capture can run. Stage screenshots and a companion Markdown summary in gitignored `.engineering/artifacts/<pr-or-issue>/` in a repository the user owns, and embed the screenshots directly in the PR body's `## Evidence` section by pushing them to the orphan `engineering-artifacts` branch at the same path and linking them with `?raw=true` Markdown image links (or as PR attachment uploads) — keep binary screenshots out of the feature branch unless the repo versions visual snapshots.
 - **Schema, flow, contract & structural changes:** Add the visual or table that matches the change (data model diagram and migration safety card, sequence or state diagram, API contract diff, before/after behaviour table, rollout timeline, review guide), labelling each as `Intent (drawn from the diff)` or `Evidence (on <short-sha>)` generated from real state. See `references/visual-evidence.md`.
 - Report unexecutable checks honestly as `NOT RUN (<concrete environment reason>)`.
 
@@ -90,7 +91,7 @@ See `references/workflow-protocols.md#5-prove--clean-head-runtime--static-eviden
 
 ### Step 5: Debate — Escalate Trade-Offs to Human Authority
 
-Record durable decisions in the repository's established ADR location following the `documentation-and-adrs` skill (`docs/decisions/` or `docs/adr/`), or in `.engineering/decisions/DEC-<NNN>-<slug>.md` when `.engineering/` is active:
+Record durable decisions in `.engineering/decisions/DEC-<NNN>-<slug>.md` following the `documentation-and-adrs` skill (in a repository the user does not own, that repository's own decision convention):
 - Route every `Accepted Risk`, `Deferred` debt item, invariant exception, and architectural, security, or product trade-off to human review. In a repository ADR, use that skill's `Status: Proposed` until a human accepts it. In a vault `DEC-*` record, use `status: human-review-required` and `approval: agent-recommended`. In both, set `Decided By: human-review-required` (or the approving `@human-owner`).
 - In the PR body, follow each decision that needs a human with a collapsed decision brief (situation, before → after, why it matters, options, recommendation) written for a reviewer who has not read the code. See `references/record-templates.md#decision-briefs`.
 - Supersede prior `.engineering/decisions/DEC-*` records in place (`status: superseded` + `superseded_by`) so existing GitHub and vault links remain valid.
@@ -135,7 +136,7 @@ See `references/workflow-protocols.md#6-debate--own--human-decisions--stewardshi
 - Committing `.engineering/` files into a repository that has not onboarded `.engineering/`, or emitting dead links to untracked `.engineering/...` paths in a PR body
 - Emitting `full` 7-section ceremony, `Requirement Changes: None` boilerplate, or manufactured filler objections on a small `focused` fix
 - Roleplaying fake multi-agent transcripts when running in a single-agent runtime, or filling `Decided By` with an agent on `Accepted Risk`, `Deferred`, or architectural decisions
-- Creating a parallel `.engineering/` glossary, standards doc, or decision folder that duplicates existing root `GLOSSARY.md`, `CONSTRAINTS.md`, or `docs/decisions/` ADRs
+- Creating a `.engineering/` glossary or standards doc (both live at the repository root), or writing decisions anywhere but `.engineering/decisions/`
 - Leaving raw `[[wikilinks]]` in PR bodies or files outside `.engineering/`, committing `.obsidian/workspace*` state, or unapproved binary screenshot dumps in Git history
 - Presenting an agent-drawn diagram as evidence, drawing the whole system instead of the touched part, or shipping a diagram that no longer matches the diff at `HEAD`
 - Reporting evidence from a dirty working tree or claiming unexecuted checks passed instead of marking `NOT RUN`
@@ -144,7 +145,7 @@ See `references/workflow-protocols.md#6-debate--own--human-decisions--stewardshi
 
 Before requesting human review on the pull request, confirm (`audit` mode uses the checks in `references/audit-protocol.md` instead):
 
-- [ ] Existing repository conventions (`CONSTRAINTS.md`, `docs/decisions/`, `GLOSSARY.md`, `CODING_STANDARDS.md`, and `.engineering/` if present) were inspected and reused without unsolicited `.engineering/` commits
+- [ ] Existing repository conventions (`CONSTRAINTS.md`, `.engineering/decisions/`, root `GLOSSARY.md` and `CODING_STANDARDS.md`, and the vault foundations if present) were inspected and reused, with no vault foundations committed unasked
 - [ ] Mode matches blast radius (`focused` compact `Template 3A` vs. `full` 7-section `Template 3B`), with both stating `Merge Danger` (door + blast radius), and empty optional subsections omitted
 - [ ] Non-trivial changes ran a fresh-context Challenger subagent (or an explicitly labeled `degraded single-agent self-check`) per the `doubt-driven-development` skill
 - [ ] Every `Accepted Risk`, `Deferred` item, invariant exception, and architectural/product trade-off is marked `human-review-required` or names the approving `@human-owner` in `Decided By`

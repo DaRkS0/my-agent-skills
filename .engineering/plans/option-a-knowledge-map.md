@@ -62,7 +62,7 @@ Two phases on one branch. **Phase 1** removes the other-host material (spec Part
   - Files: `skills/{spec,planer,build,spec-driven-development,planning-and-task-breakdown}/SKILL.md`, `scripts/validate-artifact-paths{,-test}.js` (+ generated `references/shared/` copies)
   - Size: L. It is deliberately one task because the validator makes the switch atomic (see Architecture Decisions). Highest risk, so it comes early in the phase.
 
-- [ ] **Task 7: Move decisions, glossary, and evidence to Option A**
+- [x] **Task 7: Move decisions, glossary, and evidence to Option A**
   - Acceptance: `documentation-and-adrs` writes `.engineering/decisions/DEC-NNN-<slug>.md` and offers to move `docs/adr/` / `docs/decisions/`. `anti-slop-engineering` (SKILL + `workflow-protocols` + `record-templates`) defers to it for decisions, links root `GLOSSARY.md` / `CODING_STANDARDS.md` only, and replaces `pr-assets` with `engineering-artifacts` + `.engineering/artifacts/<pr-or-issue>/`. `/onboard` matches. AC-4 holds.
   - Verify: `rg -n "pr-assets|docs/decisions|docs/adr|\.engineering/GLOSSARY|\.engineering/CODING_STANDARDS" skills --glob '!**/references/shared/**'` finds nothing; `node scripts/sync-shared-references.js --check && node scripts/validate-reference-links.js`
   - Files: `skills/documentation-and-adrs/SKILL.md`, `skills/anti-slop-engineering/{SKILL.md,references/workflow-protocols.md,references/record-templates.md}`, `skills/onboard/SKILL.md`
