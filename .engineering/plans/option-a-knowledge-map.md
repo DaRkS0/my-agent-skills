@@ -14,7 +14,7 @@ Two phases on one branch. **Phase 1** removes the other-host material (spec Part
 - **The root `plugin.json` is kept.** It is the Antigravity adapter and the version source for `validate-versions.js`; only the README's Copilot row goes.
 - **This plan dogfoods the map:** it lives at `.engineering/plans/<feature>.md`, not `tasks/plan.md`.
 
-## Tasks
+## Task List
 
 ### Phase 1: Host cleanup (Part B)
 
@@ -111,6 +111,6 @@ Phase 1 runs in order (Task 1 breaks links that Tasks 2–3 fix). In Phase 2, Ta
 
 ## Resolved (2026-12-16)
 
-1. `docs/comparison.md`: pending the maintainer's decision after the explanation (see Task 3).
+1. `docs/comparison.md`: deleted on 2026-12-16 at the maintainer's request (see Task 1).
 2. **Two PRs.** PR 1 contains Phase 1 (host cleanup) from this branch. Phase 2 goes on a second branch cut from this one after Phase 1.
 3. `docs/repo-map-and-scenarios-21-32` was already merged (PR #10) and is in `origin/main`; both the local and the remote branch are now deleted. No rebase risk remains.

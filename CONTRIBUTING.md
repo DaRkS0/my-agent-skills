@@ -75,7 +75,6 @@ If a skill or description change is rejected based on eval results, add one row 
 ## Adding a Host Guide
 
 This fork supports exactly three hosts: Claude Code, Antigravity (`agy`), and Codex. Each has one README install section and one setup guide (`docs/antigravity-setup.md`, `docs/codex-setup.md`; Claude Code is covered in the README). Do not add setup pages or install sections for other hosts.
-- Host guides are reviewed in the order they were opened.
 
 ## Repo-scoped files
 
