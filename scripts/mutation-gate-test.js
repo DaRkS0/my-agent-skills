@@ -184,6 +184,18 @@ test('allowedByMutate follows Stryker globs in order, with ! excluding', () => {
   assert.equal(lib.allowedByMutate('src/x.ts', ['./src/x.ts:1-3']), true);
 });
 
+test('a gate run through a symlinked path still runs and fails a low score', () => {
+  const link = path.join(scratch, 'linked-scripts');
+  fs.symlinkSync(path.dirname(gate), link, process.platform === 'win32' ? 'junction' : 'dir');
+  const file = path.join(scratch, 'mutation.json');
+  fs.writeFileSync(file, JSON.stringify(report('Survived')));
+  for (const flags of [[], ['--preserve-symlinks-main']]) {
+    const r = spawnSync(process.execPath, [...flags, path.join(link, path.basename(gate)), 'report', file], { encoding: 'utf8' });
+    assert.equal(r.status, 1, `flags: ${flags.join(' ') || 'none'}`);
+    assert.match(r.stdout, /FAIL/);
+  }
+});
+
 test('unusable reports exit 2', () => {
   assert.equal(run('not json').status, 2);
   assert.equal(run({ files: null }).status, 2);

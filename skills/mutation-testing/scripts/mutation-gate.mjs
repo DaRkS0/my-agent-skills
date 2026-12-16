@@ -8,10 +8,10 @@
 //          --full-report <href> (default mutation.html: Stryker's own report, linked from each file in the html page)
 // Exit 0: score >= break (or nothing to mutate); 1: score < break; 2: unusable report, invocation or Stryker failure.
 // Run it from the package directory: changed files are read relative to it, so it also works inside a monorepo.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const SOURCE = /\.(c|m)?(j|t)sx?$|\.(svelte|vue)$/;
 const TEST = /(^|\/)(__tests__|__mocks__)\/|\.(test|spec)\.[^/]+$|\.d\.ts$|\.config\.[^/]+$/;
@@ -416,4 +416,8 @@ async function main() {
   process.exit(result.score < opts.break ? 1 : 0);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await main();
+// Run as a CLI, not when imported by the tests. Node resolves symlinks in import.meta.url (unless
+// --preserve-symlinks-main) but not in argv[1], so resolve both sides: a gate run through a symlink
+// must still run, not exit 0 having checked nothing.
+const invokedPath = process.argv[1] && existsSync(process.argv[1]) ? realpathSync(process.argv[1]) : null;
+if (invokedPath && invokedPath === realpathSync(fileURLToPath(import.meta.url))) await main();
