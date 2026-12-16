@@ -68,7 +68,7 @@ Two phases on one branch. **Phase 1** removes the other-host material (spec Part
   - Files: `skills/documentation-and-adrs/SKILL.md`, `skills/anti-slop-engineering/{SKILL.md,references/workflow-protocols.md,references/record-templates.md}`, `skills/onboard/SKILL.md`
   - Size: M
 
-- [ ] **Task 8: Move intent, review, and evals to Option A**
+- [x] **Task 8: Move intent, review, and evals to Option A** (the `anti-slop-audit` fixture keeps its `docs/adr/` on purpose: it stands for a third-party repository, and its audit key cites ADR 0001/0002)
   - Acceptance: `interview-me` offers to save to `.engineering/intent/<topic>.md`. `code-review-and-quality` and `agents/code-reviewer.md` name the spec and plan paths. `evals/cases/{spec-driven-development,planning-and-task-breakdown}.json` expect the new paths. `evals/fixtures/anti-slop-audit/README.md` is updated.
   - Verify: `node --test scripts/run-evals-test.js && node scripts/run-evals.js --min-rank1 95`
   - Files: `skills/interview-me/SKILL.md`, `skills/code-review-and-quality/SKILL.md`, `agents/code-reviewer.md`, 2 eval cases, 1 fixture
