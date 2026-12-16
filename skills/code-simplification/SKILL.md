@@ -46,7 +46,7 @@ ASK BEFORE EVERY CHANGE:
 Simplification means making code more consistent with the codebase, not imposing external preferences. Before simplifying:
 
 ```
-1. Read CLAUDE.md / project conventions
+1. Read CLAUDE.md / project conventions, and root CODING_STANDARDS.md when it exists
 2. Study how neighboring code handles similar patterns
 3. Match the project's style for:
    - Import ordering and module system
@@ -57,6 +57,8 @@ Simplification means making code more consistent with the codebase, not imposing
 ```
 
 Simplification that breaks project consistency is not simplification — it's churn.
+
+A rule in `CODING_STANDARDS.md` wins over a shorter form: never simplify away what a rule requires, such as an explicit deny on failure, a schema parse at a boundary, or a named error code (see the [knowledge map](references/shared/knowledge-map.md#coding-standards)).
 
 ### 3. Prefer Clarity Over Cleverness
 
@@ -321,6 +323,7 @@ let fullName = $derived(`${first} ${last}`);
 - "Simplified" code that is longer and harder to follow than the original
 - Renaming things to match your preferences rather than project conventions
 - Removing error handling because "it makes the code cleaner"
+- Simplifying away code that a `CODING_STANDARDS.md` rule requires
 - Simplifying code you don't fully understand
 - Batching many simplifications into one large, hard-to-review commit
 - Refactoring code outside the scope of the current task without being asked
@@ -334,7 +337,7 @@ After completing a simplification pass:
 - [ ] Linter/formatter passes (no style regressions)
 - [ ] Each simplification is a reviewable, incremental change
 - [ ] The diff is clean — no unrelated changes mixed in
-- [ ] Simplified code follows project conventions (checked against CLAUDE.md or equivalent)
+- [ ] Simplified code follows project conventions (checked against CLAUDE.md, `CODING_STANDARDS.md`, or equivalent)
 - [ ] No error handling was removed or weakened
 - [ ] No dead code was left behind (unused imports, unreachable branches)
 - [ ] A teammate or review agent would approve the change as a net improvement

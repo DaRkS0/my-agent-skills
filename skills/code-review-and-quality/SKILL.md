@@ -193,6 +193,8 @@ Label every comment with its severity so the author knows what's required vs opt
 
 This prevents authors from treating all feedback as mandatory and wasting time on optional suggestions.
 
+**Coding standards.** When the repository has a root `CODING_STANDARDS.md`, check the change against the rules that cover the code it touches and cite the rule ID in the finding (`B1 ⚑: empty catch in parseOrder`). Breaking a ⚑ rule is **Critical:**; breaking any other rule is a required change. When the same finding keeps coming back and no rule covers it, propose the rule's exact text; never edit the file (see the [knowledge map](references/shared/knowledge-map.md#coding-standards)).
+
 **Lead with what matters.** Order findings by leverage: correctness and security first, then structural regressions and missed simplifications, then everything else. Don't bury a real issue under cosmetic nits — a few high-conviction comments beat a long list. If you have one structural problem and ten nits, the structural problem *is* the review.
 
 ### Step 5: Verify the Verification
@@ -315,6 +317,7 @@ For triaging `npm audit` findings and supply-chain risk (typosquatting, compromi
 
 ### Context
 - [ ] I understand what this change does and why
+- [ ] I checked the change against `CODING_STANDARDS.md` (when the repository has one)
 
 ### Correctness
 - [ ] Change matches spec/task requirements
@@ -399,6 +402,7 @@ After review is complete:
 
 - [ ] All Critical issues are resolved
 - [ ] All Required (no-prefix) changes are resolved or explicitly deferred with justification
+- [ ] Every `CODING_STANDARDS.md` finding cites its rule ID
 - [ ] Tests pass
 - [ ] Build succeeds
 - [ ] The verification story is documented (what changed, how it was verified)

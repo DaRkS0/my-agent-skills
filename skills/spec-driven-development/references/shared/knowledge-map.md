@@ -52,7 +52,7 @@ repo-root/
 | Runbook | `docs/runbooks/<alert>.md` | `observability-and-instrumentation` |
 | Mutation reports | `reports/mutation/` (gitignored) | `mutation-testing`, `/mutate` |
 | Glossary | root `GLOSSARY.md` | humans approve; `interview-me`, `spec-driven-development`, `documentation-and-adrs` propose (see [Glossary](#glossary)) |
-| Coding standards | root `CODING_STANDARDS.md` | humans; agents read |
+| Coding standards | root `CODING_STANDARDS.md` | humans approve; `code-review-and-quality`, `documentation-and-adrs` propose (see [Coding standards](#coding-standards)) |
 | Quality bar | root `CONSTRAINTS.md` | `constraint-driven-development` |
 
 ## Rules
@@ -98,6 +98,50 @@ _Avoid_: Purchase, cart, transaction
 **Line item**:
 One product and its quantity within an **Order**.
 _Avoid_: Row, entry
+```
+
+## Coding standards
+
+Root `CODING_STANDARDS.md` holds the project's named coding rules. Measured thresholds (coverage, mutation score, size and performance budgets) belong in `CONSTRAINTS.md` (`constraint-driven-development`); a rule that needs a number links its `CONSTRAINTS.md` row instead of repeating it.
+
+| Skill | Reads | Proposes changes |
+|---|---|---|
+| `code-review-and-quality` | yes: cites the rule ID in each finding | yes: a new rule when the same finding keeps coming back |
+| `documentation-and-adrs` | yes | yes: through the `DEC-*` that changes or removes a rule |
+| `incremental-implementation` | yes: the sections the task touches | no |
+| `code-simplification` | yes | no: a rule wins over a simpler form |
+| `anti-slop-engineering`, `onboard` | yes | no: `anti-slop-engineering` offers a first draft during `/onboard` only when the file is missing |
+
+1. **Read only the root file, only when it exists.** Load the sections that cover the code you touch, not the whole file. Never create a copy under `.engineering/`.
+2. **⚑ marks a hard rule.** A hard rule applies to every change and gets a one-time sweep across existing code; breaking one is a **Critical** review finding. Breaking any other rule is a required change.
+3. **Add a rule only after a yes.** Agents never edit the file on their own. Show the exact rule, ask, then write it and update the `Approved` date. If `CODING_STANDARDS.md` does not exist, offer to create it at the root with that first rule.
+4. **Change or remove a rule only through a decision.** Record a `DEC-*` (`documentation-and-adrs`) that names the rule ID, then edit the rule.
+5. **IDs are stable.** Never renumber rules. A removed rule's ID is not reused.
+6. **External repositories: read, never write.** In a repository the user does not own, follow its standards and propose rules in the PR body instead.
+
+**File format.** An `Approved` date, the ⚑ legend, lettered groups of rules with stable IDs, then how each rule is enforced:
+
+```markdown
+# Coding Standards
+
+Approved <YYYY-MM-DD>. Domain terms follow [GLOSSARY.md](./GLOSSARY.md); measured thresholds live in [CONSTRAINTS.md](./CONSTRAINTS.md).
+
+Rules marked **⚑** are hard correctness rules: they apply to every change and get a one-time sweep across the existing code. All other rules apply to new changes.
+
+## A. Data access
+
+- **A1 ⚑ — Parameterized queries only:** Every query passes user input as parameters, never by string concatenation.
+- **A2 — Parse at the boundary:** Validate every request body with a schema and use only the parsed output.
+
+## B. Errors
+
+- **B1 ⚑ — No silent `catch` blocks:** Every caught error is re-thrown, mapped to an explicit status, or logged with a reason.
+- **B2 — One API error shape:** Every API error uses the body `{ error: { code, message } }`.
+
+## Tooling and enforcement
+
+- **Linting:** <tool and config>, enforcing **B1**.
+- **Pre-commit:** <hook> runs <checks> on staged files.
 ```
 
 ## Publishing evidence images

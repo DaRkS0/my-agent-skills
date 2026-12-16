@@ -29,6 +29,7 @@ Apply this skill when:
 **When NOT to use:**
 
 - The project already has a `CONSTRAINTS.md` and the user isn't changing it — read it and follow it instead
+- The rule has no number to measure (error handling, type escape hatches, naming): it belongs in root `CODING_STANDARDS.md` ([knowledge map](references/shared/knowledge-map.md#coding-standards))
 - One-off scripts, spikes, throwaway prototypes
 - The user wants a code review right now (`code-review-and-quality`) or a CI pipeline built (`ci-cd-and-automation`)
 - Pre-product-market-fit code with a two-week expected lifetime — the floor below is still worth it, the rest isn't

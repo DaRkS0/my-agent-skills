@@ -33,6 +33,8 @@ Build in thin vertical slices — implement one piece, test it, verify it, then 
 └──────────────────────────────────────┘
 ```
 
+Before the first slice, read the sections of root `CODING_STANDARDS.md` that cover the code you will touch, when the repository has one, and follow them in every slice. Never trade a ⚑ rule for speed; if a rule blocks the task, stop and ask (see the [knowledge map](references/shared/knowledge-map.md#coding-standards)).
+
 For each slice:
 
 1. **Implement** the smallest complete piece of functionality
@@ -243,6 +245,7 @@ After completing all increments for a task:
 - [ ] The build is clean
 - [ ] The feature works end-to-end as specified
 - [ ] No uncommitted changes remain
+- [ ] The code follows the `CODING_STANDARDS.md` rules for what it touches (when the repository has one)
 
 ## See Also
 
