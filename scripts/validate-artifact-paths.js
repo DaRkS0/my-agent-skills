@@ -12,16 +12,17 @@
  * The canonical layout is references/knowledge-map.md (Option A):
  * specs at docs/specs/<feature>.md, plans with their task checklist at
  * .engineering/plans/<feature>.md. This validator fails when a guarded file
- *   - names a legacy write target (docs/adr/, docs/decisions/, docs/intent/,
- *     docs/ideas/, PERF.md, tasks/, spec/, SPEC*.md, pr-assets), or any *spec.md / *plan.md /
- *     *todo.md path, or
+ *   - names a legacy write target (docs/adr/, docs/adrs/, docs/decisions/,
+ *     docs/intent/, docs/ideas/, PERF.md, tasks/, spec/, SPEC*.md, ADR-NNN-*.md,
+ *     .engineering/GLOSSARY.md, .engineering/CODING_STANDARDS.md, pr-assets), or
+ *     any *spec.md / *plan.md / *todo.md path, or
  *   - stops naming the canonical path it produces or consumes.
  *
  * The pipeline files above must name their canonical paths. Every other text
- * file under skills/, agents/, hooks/, references/, and docs/ is scanned for
- * legacy write targets too. Exempt: the map itself, the generated
- * references/shared/ copies, docs/learning/ (published course material), and
- * docs/specs/ (project specs, which may record the migration).
+ * file under skills/, agents/, hooks/, references/, docs/, evals/, and .github/
+ * is scanned for legacy write targets too. Exempt: the map itself, the generated
+ * references/shared/ copies, docs/learning/ (see EXEMPT), the Option A spec
+ * (it records the migration), and evals/fixtures/ (stand-ins for other repos).
  *
  * Exit codes: 0 = all clear, 1 = one or more drifted paths.
  */
@@ -49,13 +50,18 @@ const PIPELINE = {
 };
 
 // Directories scanned repo-wide for legacy write targets (no required paths).
-const SCAN_ROOTS = ['skills', 'agents', 'hooks', 'references', 'docs'];
+const SCAN_ROOTS = ['skills', 'agents', 'hooks', 'references', 'docs', 'evals', '.github'];
 const SCAN_EXT = new Set(['.md', '.sh', '.js', '.mjs', '.json', '.yml', '.yaml']);
 const EXEMPT = [
   (rel) => rel === MAP_DOC,
   (rel) => /(^|\/)references\/shared\//.test(rel),
+  // Course material tells readers to read legacy folders (docs/adr/) in repos they
+  // orient in; that is a legacy read, which the map allows.
   (rel) => rel.startsWith('docs/learning/'),
-  (rel) => rel.startsWith('docs/specs/'),
+  // This spec records the migration, so it names the legacy paths it retires.
+  (rel) => rel === 'docs/specs/option-a-knowledge-map.md',
+  // Fixtures stand in for third-party repos (the anti-slop audit fixture keeps its docs/adr/).
+  (rel) => rel.startsWith('evals/fixtures/'),
 ];
 
 function walk(relDir, out) {
@@ -76,8 +82,27 @@ function walk(relDir, out) {
 // `release_todo.md` from matching mid-word.
 const ARTIFACT_RE = /(?<![A-Za-z0-9._[\]-])(?:[A-Za-z0-9._[\]-]+\/)*(?:spec|plan|todo)\.md/gi;
 
-// Legacy write targets replaced by the knowledge map.
-const LEGACY_RE = /(?<![A-Za-z0-9._/-])(?:docs\/adrs?\/|docs\/decisions\/|docs\/intent\/|docs\/ideas\/|PERF\.md|(?:tasks|spec)\/(?:[A-Za-z0-9._<>[\]-]*\.md|\*|(?=[\s\x60'")|,.]|$))|SPEC(?:-[A-Za-z0-9<>[\]_-]+)?\.md|pr-assets)/g;
+// Legacy write targets replaced by the knowledge map. Two prefixes:
+// - DOCS_PRE: the docs/ directories match after any path (`./docs/adr/`,
+//   `repo/docs/decisions/`) but not mid-word (`mydocs/adr`).
+// - TOKEN_PRE: the other targets must start a token, optionally after `./`, so
+//   `src/tasks/` or `test-plan.md` stay clean.
+const DOCS_PRE = String.raw`(?<![A-Za-z0-9_-])`;
+const TOKEN_PRE = String.raw`(?<=(?:^|[^A-Za-z0-9._/-])(?:\.\/)?)`;
+const BOUNDARY = String.raw`[\s\x60'")\],.:;]`;
+const TOKEN_END = `(?=${BOUNDARY}|$)`;
+const LEGACY_RE = new RegExp(
+  [
+    // docs/adr, docs/adrs, docs/ADR, docs/decisions, docs/intent, docs/ideas, with or without a trailing
+    // slash (not the prose "docs/ADRs", which means documents and ADRs)
+    DOCS_PRE + String.raw`docs\/(?:adrs?|ADR|decisions|intent|ideas)(?=\/|${BOUNDARY}|$)`,
+    // tasks/ and spec/ as a directory: a .md file in it, a glob, or the bare directory
+    TOKEN_PRE + String.raw`(?:tasks|spec)\/(?:[A-Za-z0-9._<>[\]-]*\.md|\*|${TOKEN_END})`,
+    // root files: SPEC.md, SPEC-<change>.md, PERF.md, ADR-NNN-<slug>.md, and the old .engineering/ glossary and standards
+    TOKEN_PRE + String.raw`(?:SPEC(?:-[A-Za-z0-9<>[\]_-]+)?\.md|PERF\.md|ADR-(?:\d+|N+)[A-Za-z0-9<>[\]_-]*\.md|\.engineering\/(?:GLOSSARY|CODING_STANDARDS)\.md|pr-assets)`,
+  ].join('|'),
+  'g',
+);
 
 function findViolations(relPath, required) {
   const abs = path.join(ROOT, relPath);

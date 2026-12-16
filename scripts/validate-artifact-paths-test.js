@@ -73,7 +73,20 @@ test('fails when a producer drifts to an unapproved artifact path (the #93 regre
   assert.match(result.stdout, /error\(s\) — FAILED/);
 });
 
-for (const legacy of ['SPEC.md', 'SPEC-ocr.md', 'docs/SPEC.md', 'spec/capability-map.md', 'tasks/plan.md', 'tasks/todo.md', 'docs/adr/', 'docs/decisions/', 'docs/intent/', 'docs/ideas/', 'PERF.md', 'pr-assets']) {
+// [text written in the skill, the match the validator must report]
+const LEGACY_CASES = [
+  ...['SPEC.md', 'SPEC-ocr.md', 'docs/SPEC.md', 'spec/capability-map.md', 'tasks/plan.md', 'tasks/todo.md', 'tasks/*', 'spec/*',
+    'docs/adr/', 'docs/adrs/', 'docs/ADR/', 'docs/decisions/', 'docs/intent/', 'docs/ideas/', 'PERF.md', 'pr-assets',
+    'ADR-001-use-postgres.md', 'ADR-NNN-<slug>.md', '.engineering/GLOSSARY.md', '.engineering/CODING_STANDARDS.md']
+    // docs/ directories are reported without their trailing slash.
+    .map((t) => [t, t.startsWith('docs/') && t.endsWith('/') ? t.slice(0, -1) : t]),
+  ['./docs/adr/0001.md', 'docs/adr'],
+  ['repo/docs/decisions/x.md', 'docs/decisions'],
+  ['docs/intent', 'docs/intent'],
+  ['./tasks/plan.md', 'tasks/plan.md'],
+];
+
+for (const [legacy, expected] of LEGACY_CASES) {
   test(`rejects the legacy write target ${legacy}`, () => {
     const root = makeSandbox();
     writeCanonicalPipeline(root);
@@ -82,7 +95,7 @@ for (const legacy of ['SPEC.md', 'SPEC-ocr.md', 'docs/SPEC.md', 'spec/capability
     const result = run(root);
 
     assert.equal(result.status, 1, result.stdout + result.stderr);
-    assert.ok(result.stdout.includes(legacy), result.stdout);
+    assert.ok(result.stdout.includes(`: ${expected} —`), result.stdout);
     assert.match(result.stdout, /1 error\(s\) — FAILED/);
   });
 }
@@ -103,7 +116,7 @@ test('ignores non-artifact markdown references (no false positives)', () => {
   writeFile(
     root,
     'skills/planning-and-task-breakdown/SKILL.md',
-    'See `SKILL.md`, `references/testing-patterns.md`, `docs/specs/`, `test-plan.md`, and `release_todo.md`. Save to `.engineering/plans/<feature>.md`.\n',
+    'See `SKILL.md`, `references/testing-patterns.md`, `docs/specs/`, `test-plan.md`, `release_todo.md`, `src/tasks/queue.ts`, `mydocs/adr/`, `docs/adrift`, conflicting docs/ADRs, documentation-and-adrs, and `.engineering/decisions/DEC-001-x.md`. Save to `.engineering/plans/<feature>.md`.\n',
   );
 
   const result = run(root);
@@ -134,7 +147,7 @@ test('fails when skills/build/SKILL.md stops reading the plan path', () => {
   assert.match(result.stdout, /\.engineering\/plans\/ — canonical path missing/);
 });
 
-for (const rel of ['agents/code-reviewer.md', 'hooks/session-start.sh', 'references/testing-patterns.md', 'docs/repo-map.md', 'skills/idea-refine/scripts/idea-refine.sh']) {
+for (const rel of ['agents/code-reviewer.md', 'hooks/session-start.sh', 'references/testing-patterns.md', 'docs/repo-map.md', 'skills/idea-refine/scripts/idea-refine.sh', 'evals/cases/planning.json', '.github/workflows/ci.yml', 'docs/specs/payments.md']) {
   test(`scans ${rel} repo-wide for legacy write targets`, () => {
     const root = makeSandbox();
     writeCanonicalPipeline(root);
@@ -148,7 +161,7 @@ for (const rel of ['agents/code-reviewer.md', 'hooks/session-start.sh', 'referen
   });
 }
 
-for (const rel of ['references/knowledge-map.md', 'skills/spec/references/shared/knowledge-map.md', 'docs/learning/playbook/index.md', 'docs/specs/migration.md']) {
+for (const rel of ['references/knowledge-map.md', 'skills/spec/references/shared/knowledge-map.md', 'docs/learning/playbook/index.md', 'docs/specs/option-a-knowledge-map.md', 'evals/fixtures/anti-slop-audit/docs/adr/0001.md']) {
   test(`exempts ${rel}, which may name legacy paths`, () => {
     const root = makeSandbox();
     writeCanonicalPipeline(root);
