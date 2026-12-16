@@ -47,7 +47,7 @@ repo-root/
 | Decision (ADR) | `.engineering/decisions/DEC-NNN-<slug>.md` | `documentation-and-adrs` |
 | Invariants | `.engineering/invariants/registry.md` | `anti-slop-engineering` (`onboarding`) |
 | Change record | `.engineering/changes/CHG-YYYYMMDD-<slug>.md` | `anti-slop-engineering` |
-| Evidence | `.engineering/artifacts/<pr-or-issue>/` | `anti-slop-engineering`, `browser-testing-with-devtools` |
+| Evidence | `.engineering/artifacts/<pr-or-issue>/` | `anti-slop-engineering`, `browser-testing-with-devtools`, `mutation-testing` (copies of `reports/mutation/`) |
 | Performance experiment log | PR body, measurements in `.engineering/artifacts/<pr-or-issue>/perf.md`; a rejected approach worth remembering becomes a `DEC-*` | `performance-optimization` |
 | Runbook | `docs/runbooks/<alert>.md` | `observability-and-instrumentation` |
 | Mutation reports | `reports/mutation/` (gitignored) | `mutation-testing`, `/mutate` |

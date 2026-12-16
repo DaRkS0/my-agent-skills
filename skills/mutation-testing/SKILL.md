@@ -65,6 +65,7 @@ Why each part matters:
 - **`break: null`** keeps Stryker from exiting early on a low score. The gate script below enforces the score instead, so the reports are always written before the check fails, and a non-zero Stryker exit then always means a real failure (a broken config or a failing baseline suite), never a low score.
 - **`high`/`low` set to 90/85** color the HTML report with the same bands as the gate.
 - **Incremental mode** reuses earlier results for mutants whose code and tests did not change, which keeps repeat runs on a branch fast. Commit the incremental file or cache it in CI.
+- **`mutate` names only code with behavior.** Leave data files (i18n dictionaries, fixtures, generated clients) and files the unit suite cannot reach (components tested only end to end) out of `mutate`, and record why in `CONSTRAINTS.md`. A dictionary with thousands of string mutants all killed by one snapshot test lifts the score without proving anything. Decide this once at setup, never in the diff that makes the gate pass.
 
 Copy [scripts/mutation-gate.mjs](scripts/mutation-gate.mjs) into the project's `scripts/` directory and add:
 
@@ -84,27 +85,34 @@ Add `reports/mutation/*.html` and `reports/mutation/summary.md` to `.gitignore`.
 
 ### 2. Run it on the change
 
-`npm run check:mutation` takes the source files changed since the base ref (`git diff base...HEAD`, skipping tests, specs, `__tests__`, `.d.ts` and config files), mutates only those, and gates the result. On a typical task this takes about a minute. On the whole repo it can take hours, which is why the per-task check is scoped to the diff.
+`npm run check:mutation` takes the source files changed since the base ref (`git diff --relative base...HEAD`, skipping tests, specs, `__tests__`, `.d.ts` and config files, and any file the config's `mutate` patterns leave out), mutates only those, and gates the result. The gate reads `mutate` from `stryker.config.{mjs,js,json,cjs}`; pass `--config <file>` for another name. On a typical task this takes about a minute. On the whole repo it can take hours, which is why the per-task check is scoped to the diff.
 
 Run it once when the task's tests are green, before the commit. The gate prints:
 
 ```
 ## Mutation score: 82.35% — FAIL
 Gate: fail below 85%, target 90%. 17 valid mutants: 14 killed, 0 timeout, 2 survived, 1 no coverage.
-### Not caught: survived or no coverage (3)
-- src/cart.ts:42 EqualityOperator → total >= limit — survived
-- src/cart.ts:57 BlockStatement → {} — no test covers it
-...
-### Killed (14)
-- src/cart.ts:12 ConditionalExpression → true — killed by rejects an empty cart
+Run: commit 3f2a91c against origin/main, 2026-05-04 10:12 UTC.
+### By file, worst first
+| File | Score | Caught | Survived | No coverage | Errors |
+| `src/cart.ts` | 82.4% | 14 | 2 | 1 | 0 |
+### Survived (2): a test runs this code, but no assertion notices the change
+- `src/cart.ts:42` EqualityOperator → `total >= limit` — covered by 3 tests
+### No coverage (1): no test runs this code
+- `src/cart.ts`: 1 mutant on lines 57
+### Caught: 14
 ```
+
+Survivors come first because they are the cheap fixes: a test already runs the line and only needs an assertion. Runtime and compile errors are listed but not counted, as Stryker does. When one file holds more than half the mutants, the summary says so and gives the score without it; read that line before trusting the total.
 
 Reports land in `reports/mutation/`:
 
-- `gate.html`: one simple page from the gate. The score in a coloured block (green at 90% and above, orange from 85% up to 90%, red below 85%) and a bar against both lines, then each changed file's source with every mutant listed under its line: green when a test killed it (and which test), pink when it survived or no test runs the line. Filters show all lines, only the uncaught mutants, or only the killed ones.
+- `gate.html`: one page from the gate. The score in a coloured block (green at 90% and above, orange from 85% up to 90%, red below 85%) and a bar against both lines, then each file, worst first. It opens on the uncaught mutants: each one is a before/after diff of its line with the changed part marked, plus how many tests ran it, with two lines of context around it. Caught mutants fold under their line with the test that killed them. Filters show all lines or only the caught ones, and each file links to its page in `mutation.html` (`--full-report` sets that path).
 - `mutation.html`: Stryker's full interactive report, for digging into one mutant.
 - `mutation.json`: the mutation-testing-elements schema, for tools and dashboards.
-- `summary.md`: the list above, ready for a PR body or CI step summary.
+- `summary.md`: the list above, ready for a PR body or CI step summary. It caps survivors at 200 and groups uncovered mutants by line range, so it stays readable on a full run.
+
+The gate rewrites these files on every run. To keep a run as evidence for a PR, copy the folder to `.engineering/artifacts/<pr-or-issue>/` (see `references/shared/knowledge-map.md`) instead of renaming files inside `reports/mutation/`.
 
 ### 3. Act on survivors
 
@@ -158,6 +166,7 @@ The pipeline structure itself belongs to `ci-cd-and-automation`.
 
 - [ ] `stryker.config.mjs` lists the `html` and `json` reporters with paths under `reports/mutation/`, and `break` is `null`
 - [ ] `npm run check:mutation` writes `gate.html`, `mutation.html`, `mutation.json` and `summary.md`, and they list killed and survived mutants
+- [ ] No single file the score does not care about (a dictionary, generated code) holds most of the mutants; if the summary's dominance line appears, the file was either judged worth measuring or moved out of `mutate` at setup
 - [ ] The gate is proven both ways: a known-weak test (delete one assertion) drops the score and exits 1 with the reports still written; restoring it exits 0
 - [ ] Every survivor in the final run is either killed, removed, or explained (equivalent with a reasoned disable, or listed in the PR)
 - [ ] `CONSTRAINTS.md` records the mutation floor and command, if the project uses one
