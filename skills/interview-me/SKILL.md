@@ -143,7 +143,7 @@ This is a checkable test, not a vibe. It also has a floor: if you've gone severa
 
 The output of this skill is a **confirmed statement of intent**: the restate from Step 4, with an explicit yes from Step 5. That's the deliverable. Specs, plans, and task lists are downstream; they consume the intent this skill produces.
 
-If the user wants the intent to persist (a multi-session project, a handoff to another collaborator), offer to save it to `.engineering/intent/<topic>.md`. Only save if they confirm. If earlier intent notes sit at a legacy location listed in the [knowledge map](references/shared/knowledge-map.md), read them and offer the move-only reorganization; move nothing without a yes.
+If the user wants the intent to persist (a multi-session project, a handoff to another collaborator), offer to save it to `.engineering/intent/<topic>.md`. Only save if they confirm. If earlier intent notes sit at a legacy location listed in the [knowledge map](references/shared/knowledge-map.md), read them and offer the move-only reorganization; move nothing without the user's yes.
 
 ## Example
 

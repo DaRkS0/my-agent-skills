@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 Invoke the agent-skills:spec-driven-development skill.
 
-First check whether a spec for this feature already exists at `docs/specs/<feature>.md` — that decides which flow applies. If the project keeps specs at a legacy location listed in the [knowledge map](references/shared/knowledge-map.md), read it and offer the move-only reorganization before writing anything.
+First check whether a spec for this feature already exists at `docs/specs/<feature>.md` — that decides which flow applies. If the project keeps specs at a legacy location listed in the [knowledge map](references/shared/knowledge-map.md), read it and offer the move-only reorganization before writing anything; move nothing without the user's yes.
 
 **New spec** (no spec for this feature, or the request is unrelated to what it describes): Begin by understanding what the user wants to build. Ask clarifying questions about:
 1. The objective and target users

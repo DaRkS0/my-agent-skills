@@ -37,7 +37,7 @@ ADRs capture the reasoning behind significant technical decisions. They're the h
 
 Every path here comes from the [knowledge map](references/shared/knowledge-map.md).
 
-- **A repository the user owns:** write each decision to `.engineering/decisions/DEC-NNN-<slug>.md`, continuing the existing `DEC-` sequence. If decision records already sit at a legacy location listed in the map, read them for context, continue their numbering, and offer the move-only reorganization (`git mv`, contents unchanged). Move nothing without the user's yes, and never write new records at the legacy location.
+- **A repository the user owns:** write each decision to `.engineering/decisions/DEC-NNN-<slug>.md`, continuing the existing `DEC-` sequence. If decision records already sit at a legacy location listed in the map, read them for context, continue their numbering, and offer the move-only reorganization. Move nothing without the user's yes, and never write new records at the legacy location.
 - **A repository the user does not own** (external open source): leave no `.engineering/` trace. Follow that repository's own decision convention: its directory, file extension and markup, numbering scheme, and heading set. If its evidence conflicts, surface the conflict rather than introducing another scheme.
 
 ### Decision Template

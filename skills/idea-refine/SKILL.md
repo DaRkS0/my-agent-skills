@@ -144,7 +144,7 @@ Produce a concrete artifact — a markdown one-pager that moves work forward:
 
 **The "Not Doing" list is arguably the most valuable part.** Focus is about saying no to good ideas. Make the trade-offs explicit.
 
-Ask the user if they'd like to save this to `.engineering/ideas/<idea>.md`. Only save if they confirm. If earlier one-pagers sit at a legacy location listed in the knowledge map, read them and offer the move-only reorganization; move nothing without a yes.
+Ask the user if they'd like to save this to `.engineering/ideas/<idea>.md`. Only save if they confirm. If earlier one-pagers sit at a legacy location listed in the knowledge map, read them and offer the move-only reorganization; move nothing without the user's yes.
 
 ### Anti-patterns to Avoid
 

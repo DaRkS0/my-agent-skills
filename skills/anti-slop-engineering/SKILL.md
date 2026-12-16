@@ -49,7 +49,7 @@ Pick the lightest mode that matches the change's blast radius:
 ### Step 0: Reconcile Repository Context
 
 Inspect package manifests, verification scripts, and existing governance docs before writing records or PR prose:
-1. Locate existing quality bars (`CONSTRAINTS.md`), decision records (`.engineering/decisions/`, or a legacy location from the knowledge map — read it and offer the move), domain terms (`GLOSSARY.md`), and coding standards (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, `AGENTS.md`, `CLAUDE.md`).
+1. Locate existing quality bars (`CONSTRAINTS.md`), decision records (`.engineering/decisions/`, or a legacy location from the knowledge map — read it and offer the move-only reorganization; move nothing without the user's yes), domain terms (`GLOSSARY.md`), and coding standards (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, `AGENTS.md`, `CLAUDE.md`).
 2. If `.engineering/INDEX.md` exists, load it and follow only links touching the active subsystem (`ARCHITECTURE.md`, `invariants/registry.md`, relevant `decisions/DEC-*`), checking `status` and `superseded_by` lineage.
 3. Surface any conflict with an active invariant, domain term, coding standard, or settled decision to the user before proceeding.
 4. Select `focused`, `full`, `onboarding`, or `audit` mode.
