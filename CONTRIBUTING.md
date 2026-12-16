@@ -74,10 +74,7 @@ If a skill or description change is rejected based on eval results, add one row 
 
 ## Adding a Host Guide
 
-The README install section lists only hosts a maintainer has installed and run the current release on. Every other host gets one line in [docs/other-hosts.md](docs/other-hosts.md): the host name and its install command. No dedicated setup page, vendor links, logos, emoji, or screenshots.
-
-- If you work for the company behind the host, say so in the PR.
-- A host moves into the README once a maintainer has run it and is willing to keep its entry current.
+This fork supports exactly three hosts: Claude Code, Antigravity (`agy`), and Codex. Each has one README install section and one setup guide (`docs/antigravity-setup.md`, `docs/codex-setup.md`; Claude Code is covered in the README). Do not add setup pages or install sections for other hosts.
 - Host guides are reviewed in the order they were opened.
 
 ## Repo-scoped files

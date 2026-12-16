@@ -25,7 +25,7 @@ Two structural rules worth internalizing early:
 
 One scope caveat that trips people up: `AGENTS.md` and `CLAUDE.md` at the repo root configure agents working on *this repo*. They are not reusable assets and setup guides must never tell users to copy them into their own projects; the reusable assets are the skills.
 
-Command skills live alongside workflow skills in `skills/` with `disable-model-invocation: true`, so Claude Code, Antigravity CLI, Codex, and Cursor consume them from one source without per-host duplication.
+Command skills live alongside workflow skills in `skills/` with `disable-model-invocation: true`, so Claude Code, Antigravity CLI, and Codex consume them from one source without per-host duplication.
 
 ## 2. Local setup
 

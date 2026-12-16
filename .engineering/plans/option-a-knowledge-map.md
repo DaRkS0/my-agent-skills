@@ -30,14 +30,14 @@ Two phases on one branch. **Phase 1** removes the other-host material (spec Part
   - Files: `README.md`, `AGENTS.md`
   - Size: S
 
-- [ ] **Task 3: Remove host mentions from the remaining docs, skills, and evals**
+- [x] **Task 3: Remove host mentions from the remaining docs, skills, and evals** (done 2026-12-16)
   - Acceptance: `docs/{getting-started,agents,adoption-guide,advanced-per-agent-configuration,developer-onboarding,repo-map}.md`, `CONTRIBUTING.md` (other-hosts rule at line 77), and `evals/README.md` only describe the three hosts. `skills/context-engineering` lists only `CLAUDE.md` / `AGENTS.md` rule files. `skills/idea-refine/SKILL.md:33` uses `.agents/skills/` / `.claude/skills/` examples. `doubt-driven-development` is untouched (Resolved Decision 2).
   - Verify: `rg -n -i "cursor|copilot|windsurf|opencode|kiro|commandcode|command code|cline" docs skills agents references evals --glob '!docs/learning/**' --glob '!**/references/shared/**'` returns only non-host uses; `node scripts/validate-skills.js && node scripts/run-evals.js --min-rank1 95`
   - Files: about 9 small edits. If the diff runs large, split into 3a (docs) and 3b (skills + evals).
   - Size: M
 
 ### Checkpoint: Phase 1
-- [ ] Every command under the spec's Commands section exits 0
+- [x] Every command under the spec's Commands section exits 0
 - [ ] AC-6 and AC-7 hold
 - [ ] Human review: confirm nothing Antigravity- or Codex-related was removed
 - [ ] Open PR 1 (Phase 1) to `DaRkS0/my-agent-skills`; cut the Phase 2 branch from here
