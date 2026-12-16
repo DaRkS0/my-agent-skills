@@ -56,7 +56,7 @@ Two phases on one branch. **Phase 1** removes the other-host material (spec Part
   - Files: `docs/learning/playbook/reference/knowledge-architecture.html`
   - Size: S
 
-- [ ] **Task 6: Move the spec → plan → build pipeline to Option A, together with its validator**
+- [x] **Task 6: Move the spec → plan → build pipeline to Option A, together with its validator** (done 2026-12-16; `docs/getting-started.md` and `docs/adoption-guide.md` moved here from Task 9 because the validator guards them)
   - Acceptance: `/spec` and `spec-driven-development` write `docs/specs/<feature>.md`, delta `docs/specs/<feature>-<change>.md`, and capability maps under `docs/specs/<initiative>/`. `/planer` and `planning-and-task-breakdown` write `.engineering/plans/<feature>.md`, with the checklist inside and the tracker opt-in. `/build` finds specs under `docs/specs/` and plans under `.engineering/plans/`, and the clean-baseline allowlist is updated. Each skill links `references/shared/knowledge-map.md` and offers the move when it finds a legacy path. The `ARTIFACT_ALLOWLIST` matches the new paths, and the tests cover one accepted path and one rejected path.
   - Verify: `node scripts/sync-shared-references.js && node scripts/validate-artifact-paths.js && node --test scripts/validate-artifact-paths-test.js && node scripts/validate-skills.js`
   - Files: `skills/{spec,planer,build,spec-driven-development,planning-and-task-breakdown}/SKILL.md`, `scripts/validate-artifact-paths{,-test}.js` (+ generated `references/shared/` copies)

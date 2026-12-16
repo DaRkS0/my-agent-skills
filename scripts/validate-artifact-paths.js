@@ -2,22 +2,20 @@
 /**
  * validate-artifact-paths.js
  *
- * Guards the spec -> plan -> build pipeline against silent artifact-path drift.
+ * Guards the spec -> plan -> build pipeline against artifact-path drift.
  *
- * The `/spec` and `/plan` commands (producers) write their artifacts to a set
- * of paths that the `/build` command and the spec/plan skills (consumers) read
- * back. When a producer moves an artifact without updating the consumers — as
- * in PR #93, which pointed `/spec` and `/plan` at docs/features/[name]/ while
- * `/build` still required SPEC.md and tasks/plan.md — the pipeline breaks, and
- * nothing else in CI catches it (command parity only compares descriptions).
+ * Producers (/spec, /planer, and the skills they invoke) and the consumer
+ * (/build) must agree on where specs and plans live. When a producer moves an
+ * artifact without updating the consumers, as in upstream PR #93, the
+ * pipeline breaks and nothing else in CI notices.
  *
- * This validator enforces one canonical set of spec/plan/todo artifact paths
- * across every file in the pipeline. Changing the convention means updating
- * ARTIFACT_ALLOWLIST *and* every guarded file in the same change; CI fails
- * until they agree.
- *
- * Scope is deliberately narrow: only spec/plan/todo artifacts, only the files
- * that define the pipeline. It is not a general markdown path linter.
+ * The canonical layout is references/knowledge-map.md (Option A):
+ * specs at docs/specs/<feature>.md, plans with their task checklist at
+ * .engineering/plans/<feature>.md. This validator fails when a guarded file
+ *   - names a legacy write target (docs/adr/, docs/decisions/, docs/intent/,
+ *     tasks/, spec/, SPEC*.md, pr-assets), or any *spec.md / *plan.md /
+ *     *todo.md path, or
+ *   - stops naming the canonical path it produces or consumes.
  *
  * Exit codes: 0 = all clear, 1 = one or more drifted paths.
  */
@@ -29,65 +27,75 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 
-// The canonical spec/plan/todo artifact paths. These are the only artifact
-// file paths the pipeline files may reference. To change the convention, edit
-// this list and update every guarded file to match — CI enforces the pairing.
-const ARTIFACT_ALLOWLIST = new Set([
-  'SPEC.md',        // spec, project root (produced by /spec, read by /build)
-  'docs/SPEC.md',   // spec, alternate location accepted by /build
-  'tasks/plan.md',  // plan (produced by /planer, read by /build)
-  'tasks/todo.md',  // task list (produced by /planer)
-]);
+// The one file allowed to name legacy paths: it documents the move away from them.
+const MAP_DOC = 'references/knowledge-map.md';
 
-// The files that make up the spec -> planer -> build pipeline. Absent files are
-// skipped, not failed: this validator checks path consistency, not presence.
-const GUARDED_FILES = [
+// Files that make up the spec -> planer -> build pipeline, plus the canonical
+// paths each must name. Absent files are skipped, not failed.
+const PIPELINE = {
   // User-invoked command skills
-  'skills/spec/SKILL.md',
-  'skills/planer/SKILL.md',
-  'skills/build/SKILL.md',
+  'skills/spec/SKILL.md': ['docs/specs/'],
+  'skills/planer/SKILL.md': ['.engineering/plans/'],
+  'skills/build/SKILL.md': ['docs/specs/', '.engineering/plans/'],
   // Skills the command skills invoke
-  'skills/spec-driven-development/SKILL.md',
-  'skills/planning-and-task-breakdown/SKILL.md',
-  // Docs that tell users where the artifacts live
+  'skills/spec-driven-development/SKILL.md': ['docs/specs/', '.engineering/plans/'],
+  'skills/planning-and-task-breakdown/SKILL.md': ['.engineering/plans/'],
+};
+
+// Files that must not name a legacy write target but have no required paths.
+const LEGACY_ONLY = [
   'docs/getting-started.md',
   'docs/adoption-guide.md',
 ];
 
-// Matches a path-like token ending in a spec/plan/todo artifact filename,
-// including an optional directory prefix with bracket placeholders like
-// docs/features/[feature-name]/spec.md. Case-insensitive so SPEC.md and a
-// drifted spec.md are both caught, then compared against the allowlist. The
-// lookbehind keeps the match from starting mid-word, so `test-plan.md` or
-// `release_todo.md` are not mistaken for a drifted `plan.md` / `todo.md`.
+// Any path-like token ending in spec.md / plan.md / todo.md is drift: Option A
+// names specs and plans by feature slug (docs/specs/<feature>.md,
+// .engineering/plans/<feature>.md). The lookbehind keeps `test-plan.md` or
+// `release_todo.md` from matching mid-word.
 const ARTIFACT_RE = /(?<![A-Za-z0-9._[\]-])(?:[A-Za-z0-9._[\]-]+\/)*(?:spec|plan|todo)\.md/gi;
 
-function findViolations(relPath) {
+// Legacy write targets replaced by the knowledge map.
+const LEGACY_RE = /(?<![A-Za-z0-9._/-])(?:docs\/adrs?\/|docs\/decisions\/|docs\/intent\/|(?:tasks|spec)\/[A-Za-z0-9._<>[\]*/-]*|SPEC(?:-[A-Za-z0-9<>[\]_-]+)?\.md|pr-assets)/g;
+
+function findViolations(relPath, required) {
   const abs = path.join(ROOT, relPath);
   if (!fs.existsSync(abs)) return null; // skipped
 
+  const content = fs.readFileSync(abs, 'utf8');
   const violations = [];
-  const lines = fs.readFileSync(abs, 'utf8').split(/\r?\n/);
-  lines.forEach((line, i) => {
-    const matches = line.match(ARTIFACT_RE);
-    if (!matches) return;
-    for (const match of matches) {
-      if (!ARTIFACT_ALLOWLIST.has(match)) {
-        violations.push({ line: i + 1, match });
+  content.split(/\r?\n/).forEach((line, i) => {
+    // A token like `tasks/plan.md` matches both patterns; report it once.
+    const spans = [];
+    for (const re of [LEGACY_RE, ARTIFACT_RE]) {
+      for (const m of line.matchAll(re)) {
+        const start = m.index;
+        const end = start + m[0].length;
+        if (spans.some(([s, e]) => start < e && s < end)) continue;
+        spans.push([start, end]);
+        violations.push({ line: i + 1, match: m[0], reason: `legacy or non-canonical path; see ${MAP_DOC}` });
       }
     }
   });
+  for (const needle of required) {
+    if (!content.includes(needle)) {
+      violations.push({ line: 0, match: needle, reason: 'canonical path missing from this pipeline file' });
+    }
+  }
   return violations;
 }
 
 function main() {
-  console.log('Checking spec/plan/todo artifact paths...\n');
+  console.log('Checking knowledge-map artifact paths...\n');
 
   let checked = 0;
   let errors = 0;
+  const targets = [
+    ...Object.entries(PIPELINE),
+    ...LEGACY_ONLY.map((f) => [f, []]),
+  ];
 
-  for (const relPath of GUARDED_FILES) {
-    const violations = findViolations(relPath);
+  for (const [relPath, required] of targets) {
+    const violations = findViolations(relPath, required);
     if (violations === null) continue; // file not present, skip
     checked++;
 
@@ -95,8 +103,8 @@ function main() {
       console.log(`  ✓  ${relPath}`);
     } else {
       console.log(`  ✗  ${relPath}`);
-      for (const { line, match } of violations) {
-        console.log(`       L${line}: ${match} — not an approved spec/plan/todo artifact path`);
+      for (const { line, match, reason } of violations) {
+        console.log(`       L${line}: ${match} — ${reason}`);
         errors++;
       }
     }
@@ -106,9 +114,9 @@ function main() {
   console.log(`\n${checked} files checked — ${errors} error(s) — ${status}`);
 
   if (errors > 0) {
-    console.log('\nThe spec -> plan -> build pipeline expects one set of artifact paths.');
-    console.log('Either use a path from ARTIFACT_ALLOWLIST, or change the convention');
-    console.log('across every guarded file and update the allowlist in the same change.');
+    console.log(`\nEvery skill reads and writes the paths in ${MAP_DOC}.`);
+    console.log('Name the Option A path, and point to the map for legacy locations');
+    console.log('instead of naming them.');
     process.exit(1);
   }
 }
