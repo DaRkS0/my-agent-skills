@@ -24,7 +24,7 @@ Two phases on one branch. **Phase 1** removes the other-host material (spec Part
   - Files: `docs/{cursor,copilot,copilot-cli,gemini-cli,windsurf,opencode,commandcode}-setup.md`, `docs/other-hosts.md`, `.opencode/`, `.gitignore`, `scripts/validate-artifact-paths{,-test}.js`
   - Size: M (mostly deletions)
 
-- [ ] **Task 2: Make README and AGENTS.md cover only Claude Code, agy, and Codex**
+- [x] **Task 2: Make README and AGENTS.md cover only Claude Code, agy, and Codex** (done 2026-12-16; the AGENTS.md OpenCode section became a host-neutral "Skill Execution" section; README "How it compares" removed)
   - Acceptance: README install sections for Cursor, Gemini CLI, Windsurf, OpenCode, Copilot, Kiro, and Command Code are removed; the "GitHub Copilot CLI adapter" row is removed; the "70+ agents" skills-CLI line is reworded or removed. The `AGENTS.md` OpenCode section is removed and line 3 names the three hosts.
   - Verify: `rg -n -i "cursor|copilot|windsurf|opencode|kiro|command code|gemini cli" README.md AGENTS.md` finds nothing; `node scripts/validate-reference-links.js` passes
   - Files: `README.md`, `AGENTS.md`

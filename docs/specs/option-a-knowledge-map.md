@@ -74,7 +74,7 @@ repo-root/
 - `docs/cursor-setup.md`, `docs/copilot-setup.md`, `docs/copilot-cli-setup.md`, `docs/gemini-cli-setup.md`, `docs/windsurf-setup.md`, `docs/opencode-setup.md`, `docs/commandcode-setup.md`, `docs/other-hosts.md`, `docs/comparison.md` (decided 2026-12-16: it was upstream's public comparison page, not relevant to this fork)
 - `.opencode/` (a single symlink to `skills/`)
 - the README install sections for Cursor, Gemini CLI, Windsurf, OpenCode, GitHub Copilot, Kiro, and Command Code, and the "GitHub Copilot CLI adapter" row in the README adapter table
-- the "OpenCode Integration" section of `AGENTS.md`; line 3 becomes "Claude Code, Antigravity, and Codex"
+- the OpenCode framing of `AGENTS.md`. Its section becomes a host-neutral "Skill Execution" section, keeping the intent→skill and lifecycle mappings that agy and Codex also read, and line 3 becomes "Claude Code, Antigravity, and Codex"
 
 **Rewrite** (drop host-specific mentions, keep the content), as needed: `docs/getting-started.md`, `docs/agents.md`, `docs/adoption-guide.md`, `docs/advanced-per-agent-configuration.md`, `docs/developer-onboarding.md`, `CONTRIBUTING.md` (its other-hosts rule), `docs/repo-map.md`, `skills/context-engineering/SKILL.md`, `skills/idea-refine/*`, `evals/README.md`.
 
