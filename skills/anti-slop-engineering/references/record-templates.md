@@ -303,17 +303,4 @@ updated: <YYYY-MM-DD>
 | Auth & Data Boundaries | @owner | Backend | Owns `INV-001`, `INV-002`, and security risk sign-off |
 ```
 
-**Root `GLOSSARY.md` & `CODING_STANDARDS.md`** *(propose only when they do not exist yet; never under `.engineering/`)*:
-```markdown
----
-id: GLOSSARY
-type: glossary
-title: Domain Glossary
-status: active
-updated: <YYYY-MM-DD>
----
-
-# Domain Glossary
-
-**Order**: Confirmed customer request to purchase one or more line items. (_Avoid_: purchase, cart, transaction)
-```
+**Root `GLOSSARY.md` & `CODING_STANDARDS.md`** *(propose only when they do not exist yet; never under `.engineering/`)*: write `GLOSSARY.md` in the entry format from the knowledge map's [Glossary](../references/shared/knowledge-map.md#glossary) section.

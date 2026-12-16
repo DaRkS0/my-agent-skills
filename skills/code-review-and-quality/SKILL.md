@@ -38,6 +38,7 @@ Does the code do what it claims to do?
 Can another engineer (or agent) understand this code without the author explaining it?
 
 - Are names descriptive and consistent with project conventions? (No `temp`, `data`, `result` without context)
+- Do names, test descriptions, and PR text use the terms in the repository's root `GLOSSARY.md`, not words it lists under `_Avoid_`? Flag drift; a reviewer never edits the glossary (see the [knowledge map](references/shared/knowledge-map.md#glossary)).
 - Is the control flow straightforward (avoid nested ternaries, deep callbacks)?
 - Is the code organized logically (related code grouped, clear module boundaries)?
 - Are there any "clever" tricks that should be simplified?
@@ -323,6 +324,7 @@ For triaging `npm audit` findings and supply-chain risk (typosquatting, compromi
 
 ### Readability
 - [ ] Names are clear and consistent
+- [ ] Names match `GLOSSARY.md` terms (when the repository has one)
 - [ ] Logic is straightforward
 - [ ] No unnecessary complexity
 
