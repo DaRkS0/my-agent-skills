@@ -54,7 +54,7 @@ repo-root/
 | Delta spec | root `SPEC-<change>.md` | `docs/specs/<feature>-<change>.md` with `Delta of: docs/specs/<feature>.md` and `Status:` lines |
 | Capability map | `spec/capability-map.md`, `spec/SPEC-<module>.md` | `docs/specs/<initiative>/capability-map.md`, `docs/specs/<initiative>/<module-id>.md` |
 | Plan | `tasks/plan.md` | `.engineering/plans/<feature>.md` (`Source spec:` line kept) |
-| Task checklist | `tasks/todo.md` | `## Tasks` checklist inside `.engineering/plans/<feature>.md`; if `AGENTS.md` names a tracker, that section lists issue links instead |
+| Task checklist | `tasks/todo.md` | `## Task List` checklist inside `.engineering/plans/<feature>.md`; if `AGENTS.md` names a tracker, that section lists issue links instead |
 | Intent | `docs/intent/<topic>.md` | `.engineering/intent/<topic>.md` |
 | PR evidence | `pr-assets` orphan branch (`blob/pr-assets/<pr-or-issue>/…`) | local `.engineering/artifacts/<pr-or-issue>/` (gitignored), published on the `engineering-artifacts` orphan branch at the same path (Resolved Decision 1) |
 | Glossary / standards | root **or** `.engineering/GLOSSARY.md` / `.engineering/CODING_STANDARDS.md` | root `GLOSSARY.md`, `CODING_STANDARDS.md` only |

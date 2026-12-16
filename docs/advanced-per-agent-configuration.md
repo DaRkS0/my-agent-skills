@@ -33,7 +33,7 @@ These are Claude Code conventions. Keep the shared, published `SKILL.md` limited
 
 ## Antigravity
 
-Antigravity discovers skills the same way: it matches `name` and `description`, then load the full skill on demand. Runtime orchestration lives in a separate resource, not in the skill frontmatter.
+Antigravity discovers skills the same way: it matches `name` and `description`, then loads the full skill on demand. Runtime orchestration lives in a separate resource, not in the skill frontmatter.
 
 - **Subagent definitions** come from the plugin's `agents/*.md` personas (see [antigravity-setup.md](antigravity-setup.md)), which are distinct from skills. Keep subagent runtime fields (model, tools, turn limits) in persona or adapter files, never merged into a `SKILL.md`.
 - **Model routing** can send lighter tasks (formatting, documentation, git operations) to a faster model and reserve a stronger model for cognitively demanding work (debugging, security auditing, interface design).
@@ -43,7 +43,6 @@ Antigravity discovers skills the same way: it matches `name` and `description`, 
 ### Model guidance
 
 Google recommends omitting `temperature` for Gemini 3.x models and using `thinking_level` instead. Do not hardcode `temperature` on skills or subagents routed to 3.x models, and revisit this guidance as the models evolve. `thinking_level` is a model setting, not a subagent field: set it in agy's model configuration, not in the agent file.
-
 
 ## Automating with scripts
 
