@@ -4,11 +4,11 @@ Templates for proportional pull request bodies (`Template 3A` for `focused` chan
 
 ## Persistence & Signal Rules
 
-1. **Opt-In Vault Footprint:** Commit `.engineering/` files only when `.engineering/` already exists in the repository or the user explicitly requests `onboarding` / vault persistence. In repositories without `.engineering/`, emit `Template 3A` or `Template 3B` directly and link existing repository files (`CONSTRAINTS.md`, `docs/decisions/ADR-*.md`, `GLOSSARY.md`, `CODING_STANDARDS.md`) so every link in the PR resolves.
+1. **Opt-In Vault Footprint:** Commit vault foundations (`INDEX.md`, `ARCHITECTURE.md`, `OWNERSHIP.md`, `invariants/`, `changes/`) only when they already exist or the user opts in through `/onboard`; per-work records (`decisions/`, `intent/`, `plans/`, `artifacts/`) follow the knowledge map in any repository the user owns. In repositories the user does not own, commit no `.engineering/` files: emit `Template 3A` or `Template 3B` directly and link existing repository files (`CONSTRAINTS.md`, the repository's own decision records, `GLOSSARY.md`, `CODING_STANDARDS.md`) so every link in the PR resolves.
 2. **Signal-Only Sections:** Include optional subsections (`Requirement Changes`, `Unresolved Questions`, `Decisions / Risks` in `focused` mode, or `Argue` dispute tables) only when they carry real entries. Omit empty placeholders and boilerplate tables.
 3. **Link Formatting by Surface:**
    - **Inside `.engineering/` notes:** Use Obsidian wikilinks (`[[DEC-001-timeout-policy]]`, `[[INV-001-http-timeouts]]`) for graph navigation and backlinks.
-   - **Inside GitHub / GitLab PR bodies:** Use standard relative Markdown links (`[DEC-001](.engineering/decisions/DEC-001-timeout-policy.md)` or `[ADR-004](docs/decisions/0004-timeout-policy.md)`) pointing only to tracked files in the repository.
+   - **Inside GitHub / GitLab PR bodies:** Use standard relative Markdown links (`[DEC-001](.engineering/decisions/DEC-001-timeout-policy.md)`) pointing only to tracked files in the repository.
 4. **Human Authority on Trade-offs:** Populate `Decided By` with a named `@human-owner` only after that human has actually approved (cite the review, comment, or message); otherwise write `human-review-required`. This applies to every `Accepted Risk`, `Deferred` follow-up, invariant exception, or architectural/product trade-off.
 
 ---
@@ -20,11 +20,15 @@ Templates for proportional pull request bodies (`Template 3A` for `focused` chan
 ├── .gitignore                           # Ignores .obsidian/workspace*, artifacts/, and optionally changes/CHG-*.md
 ├── INDEX.md                             # Navigation map: architecture, glossary, standards, ownership, invariants, decisions
 ├── ARCHITECTURE.md                      # Module boundaries and critical data flows referencing real source paths
-├── GLOSSARY.md                          # Canonical domain terms (omit if linking root GLOSSARY.md)
-├── CODING_STANDARDS.md                  # Repository conventions (omit if linking root CODING_STANDARDS.md)
 ├── OWNERSHIP.md                         # Named human owners for domains, invariants, and accepted risks
 ├── decisions/
-│   └── DEC-001-timeout-policy.md        # Durable decisions superseded in place via frontmatter
+│   └── DEC-001-timeout-policy.md        # Durable decisions superseded in place via `## Status` + `superseded_by`
+├── intent/
+│   └── <topic>.md                       # Confirmed statements of intent
+├── plans/
+│   └── <feature>.md                     # Plan plus its task checklist
+├── artifacts/
+│   └── <pr-or-issue>/                   # Gitignored evidence staging (screenshots, evidence.md)
 ├── invariants/
 │   ├── registry.md                      # Proposed / Shadow / Active / Deprecated rules table
 │   └── INV-001-http-timeouts.md         # Optional deep-dive note when a rule requires code examples
@@ -62,8 +66,8 @@ Entry map for progressive retrieval. Follow only links relevant to the active ta
 
 ## Core Maps
 - [[ARCHITECTURE]] — System boundaries, module map, and critical data flows
-- [[GLOSSARY]] — Canonical domain terms *(or `[GLOSSARY.md](../GLOSSARY.md)` when kept at repo root)*
-- [[CODING_STANDARDS]] — Coding conventions *(or `[CODING_STANDARDS.md](../CODING_STANDARDS.md)` / `[CONSTRAINTS.md](../CONSTRAINTS.md)` at repo root)*
+- [GLOSSARY.md](../GLOSSARY.md) — Canonical domain terms (repository root)
+- [CODING_STANDARDS.md](../CODING_STANDARDS.md) — Coding conventions (repository root; quality bar in [CONSTRAINTS.md](../CONSTRAINTS.md))
 - [[OWNERSHIP]] — Human owners for domains, invariants, and risk sign-off
 - [[registry|Invariant Registry]] — `Proposed`, `Shadow`, `Active`, and `Deprecated` engineering rules
 
@@ -113,7 +117,7 @@ tags:
 
 ## 3. Argue Log
 - **Review mode:** Fresh-context Challenger subagent | Degraded single-agent self-check
-- **Context checked:** [[GLOSSARY]], [[CODING_STANDARDS]], [[DEC-001-timeout-policy]], `INV-001`
+- **Context checked:** [GLOSSARY.md](../../GLOSSARY.md), [CODING_STANDARDS.md](../../CODING_STANDARDS.md), [[DEC-001-timeout-policy]], `INV-001`
 
 *(If clean, write one line: `No substantive objections.` Otherwise record genuine disputes below:)*
 
@@ -139,14 +143,13 @@ tags:
 
 ## Template 2: Durable Decision (`.engineering/decisions/DEC-<NNN>-<slug>.md`)
 
-Use in onboarded `.engineering/` repositories; otherwise write an ADR in the repository's existing location following the `documentation-and-adrs` skill. `DEC-*` records are the vault's own format: the status and approval values below apply only inside `.engineering/`, while repository ADRs keep that skill's statuses (`Proposed` until a human accepts). Keep superseded decisions at their original file path with `status: superseded` and `superseded_by: "[[DEC-NNN-new-slug]]"`.
+Every decision in a repository the user owns goes here, onboarded or not (knowledge map rule 1); in a repository the user does not own, follow that repository's own decision convention. There is one `DEC-*` format: the body is the `documentation-and-adrs` decision template, including its `## Status` (`Proposed` until a human accepts, then `Accepted`, `Superseded by DEC-NNN` or `Deprecated`). On top, add the frontmatter below to record who decided and what the record links to. It never repeats the status. To supersede a decision, keep the old file at its original path, set its `## Status` to `Superseded by DEC-NNN` and its `superseded_by` field, and list `supersedes` on the new record.
 
 ```markdown
 ---
 id: DEC-<NNN>
 type: decision
 title: "<Decision Title>"
-status: settled | human-review-required | reopened | follow-up-required | superseded
 approval: human-approved | agent-recommended
 decided_by: "<@human-owner or human-review-required>"
 origin: coding-session | argue-challenge | verification-pivot
@@ -162,18 +165,7 @@ tags:
 
 # DEC-<NNN>: <Decision Title>
 
-## Context
-<Constraint, requirement conflict, or failure mode that forced a choice.>
-
-## Alternatives Considered
-1. **Option A:** <approach + concrete pros/cons>
-2. **Option B:** <approach + concrete pros/cons>
-
-## Decision & Authority
-<Chosen option, rationale, and whether signed off by `@human-owner` (`human-approved`) or proposed as `agent-recommended` (`human-review-required`).>
-
-## Consequences
-- <Operational trade-off, invariant update, or tracked follow-up issue>
+<Body: the `documentation-and-adrs` decision template, from `## Status` to `## Consequences`.>
 ```
 
 ---
@@ -188,7 +180,7 @@ Use for `focused` mode (small bugfixes ≤ ~30 lines and isolated improvements w
 
 ## Evidence (on `<short-sha>`)
 - `<test / lint / typecheck command>` → **PASS** (`<concise observed output>`)
-- *(If UI changed)* Embedded before/after screenshots or DOM snapshots (via repo `pr-assets` branch `?raw=true` links or PR uploads) + live DOM/console check (`0` console/page errors)
+- *(If UI changed)* Embedded before/after screenshots or DOM snapshots (via `engineering-artifacts` branch `?raw=true` links or PR uploads) + live DOM/console check (`0` console/page errors)
 - *(If it is the clearest proof)* One item from `references/visual-evidence.md`, usually the before/after behaviour table for a bug fix
 - **Invariants:** <applicable rule IDs or standards> → **PASS** *(omit when no repository invariant applies)*
 
@@ -205,7 +197,7 @@ Use for `focused` mode (small bugfixes ≤ ~30 lines and isolated improvements w
 
 ## Template 3B: Full PR Body
 
-Use for `full` mode (new features, multi-file changes, schema/auth/security/architecture work). Link `.engineering/` files only when tracked in the repository; otherwise link existing `CONSTRAINTS.md` / `docs/decisions/` files or inline the summary so zero broken links appear.
+Use for `full` mode (new features, multi-file changes, schema/auth/security/architecture work). Link `.engineering/` files only when tracked in the repository; otherwise link existing `CONSTRAINTS.md` / decision record files or inline the summary so zero broken links appear.
 
 ```markdown
 *(Large or mixed PRs: open with the review guide from `references/visual-evidence.md#9-review-guide`.)*
@@ -242,7 +234,7 @@ Use for `full` mode (new features, multi-file changes, schema/auth/security/arch
 
 ## 5. Evidence (on `<short-sha>`)
 - `<exact test / check command>` → **PASS** (`<observed result>`)
-- *(If UI changed)* Embedded before/after screenshots or DOM snapshots (plus light/dark, RTL/LTR, or key interactive states when applicable, via repo `pr-assets` branch `?raw=true` links or PR uploads) + live interaction & console check (`0` console/page errors):
+- *(If UI changed)* Embedded before/after screenshots or DOM snapshots (plus light/dark, RTL/LTR, or key interactive states when applicable, via `engineering-artifacts` branch `?raw=true` links or PR uploads) + live interaction & console check (`0` console/page errors):
   | Before | After | Dark / RTL *(when applicable)* |
   | --- | --- | --- |
   | ![view-before](<asset-url>) | ![view-after](<asset-url>) | ![view-dark-or-rtl](<asset-url>) |
@@ -311,7 +303,7 @@ updated: <YYYY-MM-DD>
 | Auth & Data Boundaries | @owner | Backend | Owns `INV-001`, `INV-002`, and security risk sign-off |
 ```
 
-**`.engineering/GLOSSARY.md` & `.engineering/CODING_STANDARDS.md`** *(create only when root `GLOSSARY.md`, `CODING_STANDARDS.md`, or `CONSTRAINTS.md` do not already exist)*:
+**Root `GLOSSARY.md` & `CODING_STANDARDS.md`** *(propose only when they do not exist yet; never under `.engineering/`)*:
 ```markdown
 ---
 id: GLOSSARY

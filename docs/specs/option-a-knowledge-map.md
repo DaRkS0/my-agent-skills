@@ -1,6 +1,6 @@
 # Spec: Option A knowledge map and host cleanup — V1
 
-Status: approved (2026-12-16)
+Status: implemented (2026-12-16)
 Branch: `chore/option-a-knowledge-map` (cut from `origin/main`)
 Intent: confirmed in session on 2026-12-16 (interview-me)
 
@@ -144,7 +144,7 @@ Every skill keeps the skill-anatomy sections (Overview, When to Use, Process, Co
 ## Success Criteria
 
 - **AC-1:** `references/knowledge-map.md` exists with the Option A tree, the old→new table, and the move-only rule, and sync has copied it into each skill that links it.
-- **AC-2:** Outside the canonical map, the validator, and its tests, `rg -n "docs/adrs?/|docs/decisions|docs/intent|tasks/(plan|todo)\.md|\bSPEC(-[A-Za-z<>-]+)?\.md|docs/SPEC\.md|pr-assets" skills agents hooks references docs evals .github --glob '!docs/learning/**' --glob '!**/references/shared/**'` returns nothing.
+- **AC-2:** Outside the canonical map, this spec, the validator, and its tests, `rg -n "docs/adrs?/|docs/decisions|docs/intent|tasks/(plan|todo)\.md|\bSPEC(-[A-Za-z<>-]+)?\.md|docs/SPEC\.md|pr-assets" skills agents hooks references docs evals .github --glob '!docs/learning/**' --glob '!**/references/shared/**' --glob '!evals/fixtures/**'` returns nothing. (Eval fixtures stand for third-party repositories and keep their own layouts.)
 - **AC-3:** The read-then-offer-to-move rule appears in the skills that write each record type (decisions, specs, plans, intent, evidence), linked to the map rather than restated.
 - **AC-4:** `.engineering/GLOSSARY.md` and `.engineering/CODING_STANDARDS.md` are no longer offered as creation targets anywhere; `INDEX.md` templates link the root files.
 - **AC-5:** `knowledge-architecture.html` shows the Option A tree and table, including `intent/`, `plans/`, and `artifacts/`. Its "Task state lives only in GitHub Issues" row becomes "plan file checklist; tracker opt-in".
@@ -165,3 +165,5 @@ Every skill keeps the skill-anatomy sections (Overview, When to Use, Process, Co
 1. **How evidence images reach the PR: option (b).** Screenshots are staged locally in gitignored `.engineering/artifacts/<pr-or-issue>/`. To publish them, push to an orphan asset branch named `engineering-artifacts`, which uses the **same layout**, `.engineering/artifacts/<pr-or-issue>/<file>`. PR links read `https://github.com/<owner>/<repo>/blob/engineering-artifacts/.engineering/artifacts/pr-42/after.png?raw=true`. PR attachment uploads remain an alternative. A legacy `pr-assets` branch is read, never written to, and gets the same offer to move without changing content. Binaries never go on the feature branch unless the repo already versions visual snapshots.
 2. **Gemini CLI in `doubt-driven-development`: keep as is for now.** It's a choice of review model, not host setup, so Part B leaves that skill's cross-model section untouched.
 3. **Which records need opt-in: confirmed.** Per-work records (`intent/`, `plans/`, `decisions/`, `artifacts/`) are written to `.engineering/` in any repo the user owns, with no onboarding needed. The vault foundations (`INDEX.md`, `ARCHITECTURE.md`, `OWNERSHIP.md`, `invariants/`) stay opt-in through `/onboard`. The external-OSS "leave no trace" exception is unchanged.
+4. **Records the first draft missed: sort by who reads them.** Idea one-pagers move to `.engineering/ideas/<idea>.md` (legacy `docs/ideas/` gets the move offer). Performance experiments go in the PR body, with measurements in `.engineering/artifacts/<pr-or-issue>/perf.md`; a rejected approach worth remembering becomes a `DEC-*`. A legacy `PERF.md` is read and left in place. Runbooks stay in `docs/runbooks/<alert>.md` (on-call reads them), and mutation reports stay in gitignored `reports/mutation/` (the path is fixed by the Stryker config and CI).
+5. **Joining `tasks/plan.md` and `tasks/todo.md`: join, but ask when both have checklists.** `git mv` the plan, paste the todo text under `## Task List`, delete the todo file. If both already hold a checklist, show them side by side and keep only the one the user picks.

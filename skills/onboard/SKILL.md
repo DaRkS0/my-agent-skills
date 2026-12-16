@@ -33,7 +33,8 @@ Pre-existing failures are baseline facts, not tasks. Do not fix them here.
 
 Invoke the agent-skills:anti-slop-engineering skill in `onboarding` mode to propose foundations: `Proposed` invariants drawn from what the code and review history already enforce, a human ownership map, and the documents that are missing.
 
-- Write nothing into the repository unless the user explicitly opts in to the `.engineering/` vault.
+- Write nothing into the repository unless the user explicitly opts in to the `.engineering/` vault foundations (`INDEX.md`, `ARCHITECTURE.md`, `OWNERSHIP.md`, `invariants/`, `changes/`), at the paths in the [knowledge map](references/shared/knowledge-map.md). Domain terms and standards stay in root `GLOSSARY.md` and `CODING_STANDARDS.md`.
+- List any records found at legacy locations from the knowledge map and offer the move-only reorganization. Move nothing without the user's yes.
 - If there is no `CONSTRAINTS.md`, suggest `/constraints` instead of inventing thresholds.
 
 ## Output

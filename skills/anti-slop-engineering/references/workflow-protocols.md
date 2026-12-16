@@ -7,7 +7,7 @@ Detailed step protocols for packaging accountable changes and managing an opt-in
 | **Intent** | Why does this change exist? | Session scratch notes + PR body vs. `changes/CHG-*.md` + PR body |
 | **Acceptance Criteria** | What observable behaviors prove completion? | Session scratch notes + PR body vs. `changes/CHG-*.md` + PR body |
 | **Invariants** | Which standing engineering rules apply? | `CONSTRAINTS.md` / `AGENTS.md` / `CODING_STANDARDS.md` vs. `.engineering/invariants/registry.md` |
-| **Decisions** | Which trade-offs were settled or require human sign-off? | Existing `docs/decisions/` ADRs + PR body vs. `.engineering/decisions/DEC-*.md` + PR body |
+| **Decisions** | Which trade-offs were settled or require human sign-off? | External repo's own decision records + PR body vs. `.engineering/decisions/DEC-*.md` + PR body |
 | **Evidence** | What runtime/test output on `HEAD` proves the claim? | PR body attachments & command summaries vs. `changes/CHG-*.md` + PR body |
 
 ---
@@ -16,13 +16,13 @@ Detailed step protocols for packaging accountable changes and managing an opt-in
 
 Treat `.engineering/` as an **opt-in** persistence layer rather than an automatic footprint:
 
-1. **Detect existing conventions first:** Inspect the repository for `.engineering/`, `CONSTRAINTS.md` (managed by the `constraint-driven-development` skill), `docs/decisions/` or `docs/adr/` (managed by the `documentation-and-adrs` skill), `GLOSSARY.md`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`, `AGENTS.md`, and `CLAUDE.md`.
-2. **When `.engineering/` is absent** (default in un-onboarded repositories and external open-source PRs):
+1. **Detect existing conventions first:** Inspect the repository for `.engineering/`, `CONSTRAINTS.md` (managed by the `constraint-driven-development` skill), `.engineering/decisions/` or a legacy decision location listed in the knowledge map (managed by the `documentation-and-adrs` skill), `GLOSSARY.md`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`, `AGENTS.md`, and `CLAUDE.md`.
+2. **In a repository the user does not own** (external open-source PRs), leave no trace:
    - Hold working notes (`AC-*`, challenge notes, evidence commands) in untracked session scratch space outside the Git working tree.
-   - Reuse the repository's native ADR folder, `CONSTRAINTS.md`, and root glossary/standards files directly.
+   - Reuse the repository's native decision records, `CONSTRAINTS.md`, and root glossary/standards files directly.
    - Publish a self-contained PR body with zero unsolicited `.engineering/` files committed and zero links to non-existent `.engineering/` paths.
-3. **When `.engineering/` already exists** (or the user explicitly requests `onboarding` or `.engineering/` persistence):
-   - Start at `.engineering/INDEX.md` and progressively load only affected sections of `ARCHITECTURE.md`, `GLOSSARY.md`, `CODING_STANDARDS.md`, `invariants/registry.md`, and linked `decisions/DEC-*` notes.
+3. **In a repository the user owns:** write per-work records (decisions, intent, plans, artifacts, specs) at their knowledge-map paths. When the vault foundations exist (or the user opts in through `/onboard`):
+   - Start at `.engineering/INDEX.md` and progressively load only affected sections of `ARCHITECTURE.md`, root `GLOSSARY.md`, root `CODING_STANDARDS.md`, `invariants/registry.md`, and linked `decisions/DEC-*` notes.
    - Respect `.engineering/.gitignore`: some teams gitignore `changes/CHG-*.md` to keep per-change logs solely in Git/PR history while tracking durable `decisions/DEC-*` and `invariants/registry.md`.
    - Surface any conflict between the requested task and an active invariant, domain term, coding standard, or prior decision before writing implementation code.
 
@@ -96,7 +96,7 @@ Verify every `AC-*` and applicable invariant on a clean working tree matching PR
 | **Performance / DB** | Measured before/after timings, query plans, or bundle deltas |
 | **Schema / Flow / Contract / Structure** | The matching diagram or table from `visual-evidence.md` (data model + migration safety card, sequence/state diagram, API contract diff, behaviour table, rollout timeline, review guide), labelled intent or evidence |
 
-- **UI screenshot publishing:** Stage raw binary screenshots and a companion Markdown summary (e.g., `evidence.md` or `README.md` documenting routes, states, and before/after notes) in gitignored scratch space — specifically `.engineering/artifacts/<pr-or-issue>/` (such as `.engineering/artifacts/pr-123/` or `.engineering/artifacts/issue-45/`) when a vault exists — and publish the images to the PR body rather than committing binaries into the feature branch (unless the repository versions visual regression snapshots). Check whether the repository already uses a dedicated asset branch (e.g., `git ls-remote --heads origin pr-assets`) or PR upload convention, push screenshots there, and embed them in `## Evidence` as Markdown image links (`![label](https://github.com/<owner>/<repo>/blob/pr-assets/<pr-or-issue>/<file>.png?raw=true)`). Do not mark UI visual proof `NOT RUN` when a local dev/preview server and Playwright or DevTools MCP are available.
+- **UI screenshot publishing:** Stage raw binary screenshots and a companion Markdown summary (e.g., `evidence.md` or `README.md` documenting routes, states, and before/after notes) in gitignored scratch space — specifically `.engineering/artifacts/<pr-or-issue>/` (such as `.engineering/artifacts/pr-123/` or `.engineering/artifacts/issue-45/`) in a repository the user owns — and publish the images to the PR body rather than committing binaries into the feature branch (unless the repository versions visual regression snapshots). Push the screenshots to the orphan `engineering-artifacts` branch at the same `.engineering/artifacts/<pr-or-issue>/` path (or use PR attachment uploads), and embed them in `## Evidence` as Markdown image links (`![label](https://github.com/<owner>/<repo>/blob/engineering-artifacts/.engineering/artifacts/<pr-or-issue>/<file>.png?raw=true)`). If a legacy asset branch listed in the knowledge map exists, read it and offer to move its files; publish new images only to `engineering-artifacts`. Do not mark UI visual proof `NOT RUN` when a local dev/preview server and Playwright or DevTools MCP are available.
 - Report every check honestly as `PASS`, `FAIL`, or `NOT RUN (<concrete environment reason>)`. Iterate on any `FAIL` before requesting review.
 
 ---
@@ -105,9 +105,9 @@ Verify every `AC-*` and applicable invariant on a clean working tree matching PR
 
 Keep humans in control of architecture, product behavior, risk acceptance, and invariant governance:
 
-- **Reconcile with existing ADRs:** Follow the `documentation-and-adrs` skill when the repository uses `docs/decisions/` or `docs/adr/`. Write `.engineering/decisions/DEC-<NNN>-<slug>.md` only in repositories with an active `.engineering/` vault.
-- **Explicit approval state:** Distinguish `approval: agent-recommended` proposals (`status: human-review-required`) from `approval: human-approved` decisions signed off by a named `@human-owner`.
-- **Supersede in place:** Preserve stable GitHub and vault links by keeping older decision files at their original paths; update the old record to `status: superseded` with `superseded_by` pointing to the new decision, and list `supersedes` on the replacement record.
+- **Reconcile with existing ADRs:** Follow the `documentation-and-adrs` skill: write `.engineering/decisions/DEC-<NNN>-<slug>.md` in any repository the user owns; in an external repository, use its own decision convention.
+- **Explicit approval state:** Distinguish `approval: agent-recommended` proposals (`Status: Proposed`, `decided_by: human-review-required`) from `approval: human-approved` decisions signed off by a named `@human-owner`.
+- **Supersede in place:** Preserve stable GitHub and vault links by keeping older decision files at their original paths; update the old record's `## Status` to `Superseded by DEC-NNN` and its `superseded_by` field to the new decision, and list `supersedes` on the replacement record.
 - **Conflict-free `INDEX.md` stewardship:** Update `.engineering/INDEX.md`, `ARCHITECTURE.md`, and `OWNERSHIP.md` only when module boundaries, glossary/standards pointers, active invariants, or durable decisions change. Keep individual `CHG-*` files out of `INDEX.md` so parallel branches merge cleanly.
 
 ---
@@ -119,6 +119,6 @@ Run `onboarding` mode only when a user explicitly asks to adopt `.engineering/` 
 1. **Inspect stack & boundaries:** Read package manifests, directory layout, build/test scripts, and CI workflows.
 2. **Inventory existing governance docs:** Locate `AGENTS.md`, `CLAUDE.md`, `CONSTRAINTS.md`, `CONTRIBUTING.md`, `GLOSSARY.md`, `CODING_STANDARDS.md`, and existing ADRs so `.engineering/INDEX.md` links directly to existing files instead of duplicating them.
 3. **Mine accessible review history:** Query recent PR comments (for example via `gh` when authenticated) to surface recurring review rules; if PR history is unavailable, report that clearly and derive candidates from repository configs and user input.
-4. **Draft vault foundations:** Propose `.engineering/.gitignore`, `INDEX.md`, `ARCHITECTURE.md`, `OWNERSHIP.md`, `invariants/registry.md` (every mined rule in `Proposed` status with provenance), and `GLOSSARY.md` / `CODING_STANDARDS.md` only when root equivalents do not already exist.
-5. **Seed unsettled decisions & shadow checks:** Draft candidate `DEC-*` notes as `approval: agent-recommended` / `status: human-review-required`, and identify deterministic linter or AST checks ready for `Shadow` evaluation.
+4. **Draft vault foundations:** Propose `.engineering/.gitignore`, `INDEX.md`, `ARCHITECTURE.md`, `OWNERSHIP.md`, `invariants/registry.md` (every mined rule in `Proposed` status with provenance), and root `GLOSSARY.md` / `CODING_STANDARDS.md` when they do not exist yet (never copies under `.engineering/`).
+5. **Seed unsettled decisions & shadow checks:** Draft candidate `DEC-*` notes as `Status: Proposed` with `approval: agent-recommended`, and identify deterministic linter or AST checks ready for `Shadow` evaluation.
 6. **Pause for human sign-off:** Present the proposed files, candidate rule owners, and verification command inventory to the human team before marking any invariant `Active` or any decision `human-approved`.

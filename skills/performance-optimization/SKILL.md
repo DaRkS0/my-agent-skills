@@ -169,7 +169,7 @@ Reverted work leaves no trace in git history, which is exactly why the same dead
 | Virtualize the list | INP 240ms → 90ms | kept | Long tasks gone from the trace. |
 | Preconnect to the API origin | LCP 2.8s → 2.8s | reverted | Already same-origin. |
 
-A section in the PR description or a `PERF.md` in the repo both work. What matters is that the next person (or the next agent) reads it before proposing an experiment, and doesn't re-run one that already failed.
+Put the table in the PR description, and stage raw measurements in `.engineering/artifacts/<pr-or-issue>/perf.md` (see the [knowledge map](references/shared/knowledge-map.md)). When a rejected approach is worth remembering beyond this PR, record it as a decision (`documentation-and-adrs`). If the repository keeps an older experiment log at a legacy location from the map, read it first. What matters is that the next person (or the next agent) reads the log before proposing an experiment, and doesn't re-run one that already failed.
 
 ### Step 5: Guard Against Regression
 

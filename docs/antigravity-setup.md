@@ -49,8 +49,8 @@ All 14 lifecycle commands ship directly inside `skills/` as user-invoked skills 
 
 | Command skill | Antigravity invocation | Purpose |
 |---|---|---|
-| `spec` | `/agent-skills:spec` | Write a structured `SPEC.md` (or delta spec) before coding |
-| `planer` | `/agent-skills:planer` | Break a spec into `tasks/plan.md` and `tasks/todo.md` (named `planer` to avoid agy's built-in `/plan` and `/planning` collision) |
+| `spec` | `/agent-skills:spec` | Write a structured spec at `docs/specs/<feature>.md` (or a delta spec) before coding |
+| `planer` | `/agent-skills:planer` | Break a spec into `.engineering/plans/<feature>.md` (plan plus task checklist) (named `planer` to avoid agy's built-in `/plan` and `/planning` collision) |
 | `build` | `/agent-skills:build` | Implement tasks incrementally (add `auto` to run the whole plan in one approved pass) |
 | `test` | `/agent-skills:test` | Run the TDD red-green-refactor or Prove-It workflow |
 | `review` | `/agent-skills:review` | Conduct a five-axis code review |
