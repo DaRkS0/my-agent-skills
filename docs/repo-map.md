@@ -69,13 +69,14 @@ See [agents.md](agents.md) and [references/orchestration-patterns.md](../referen
 | `.codex-plugin/plugin.json` | Codex plugin manifest |
 | `.agents/plugins/marketplace.json` | Marketplace manifest for hosts that read `.agents/` |
 | `.claude/rules/skills-contributing.md` | Path-scoped Claude Code rule: anti-duplication guardrail when editing `skills/**` |
+| `.engineering/plans/` | This repo's own plans, written by `/planer` (for example the Option A knowledge-map plan). Not shipped to users |
 | `.github/workflows/test-plugin-install.yml` | CI: validates skill content, reference links, artifact paths, evals, and plugin install |
 | `.github/ISSUE_TEMPLATE/skill-gap.yml` | Issue form for proposing a missing skill |
 | `.gitattributes`, `.gitignore` | Git housekeeping |
 
 ## `skills/` — workflow skills (29, auto-routed)
 
-Each directory holds a `SKILL.md` with `name` and `description` frontmatter. An agent loads only the description at startup and pulls in the full skill when the task matches. Supporting files sit next to it, and only when the content is over 100 lines.
+Each directory holds a `SKILL.md` with `name` and `description` frontmatter. An agent loads only the description at startup and pulls in the full skill when the task matches. Supporting files sit next to it, under the skill's own `references/` or `scripts/`, and only when the content is over 100 lines. `modern-web-guidance` is not part of this repo: it is a separate skill published by the Chrome team that two skills point to by name.
 
 | Phase | Skill | What it does |
 |---|---|---|
@@ -86,24 +87,24 @@ Each directory holds a `SKILL.md` with `name` and `description` frontmatter. An 
 | | `constraint-driven-development` | Writes `CONSTRAINTS.md` (the project's quality bar with real numbers) and guards against agents weakening it (`references/floor-guard.md`, `scripts/quality-gate.mjs`) |
 | Plan | `planning-and-task-breakdown` | Breaks a spec into ordered, verifiable tasks with acceptance criteria and dependencies |
 | Build | `incremental-implementation` | Thin, verified vertical slices, one commit per slice |
-| | `test-driven-development` | Red-green-refactor; Prove-It pattern for bugs |
+| | `test-driven-development` | Red-green-refactor; Prove-It pattern for bugs (`references/writing-good-tests.md`) |
 | | `context-engineering` | Sets up rules files and progressive context loading for agents |
-| | `source-driven-development` | Grounds decisions in official docs, with citations |
+| | `source-driven-development` | Grounds decisions in official docs, with citations; lists `modern-web-guidance` as a web-standards source |
 | | `doubt-driven-development` | Fresh-context adversarial review of non-trivial decisions |
-| | `frontend-ui-engineering` | Svelte 5 / SvelteKit / Tailwind v4 accessible, responsive UI |
+| | `frontend-ui-engineering` | Svelte 5 / SvelteKit / Tailwind v4 accessible, responsive UI. Uses the Chrome team's external `modern-web-guidance` skill when it is installed (or via `npx`) |
 | | `capacitor-mobile` | Capacitor iOS/Android wrappers around SvelteKit (`adapter-static`, safe areas, native guards) |
 | | `api-and-interface-design` | Stable APIs, contracts, module boundaries, error shapes |
 | Verify | `browser-testing-with-devtools` | Real-browser DOM, console, network, and screenshot evidence via Chrome DevTools MCP |
 | | `debugging-and-error-recovery` | Systematic root-cause debugging before fixing |
 | | `mutation-testing` | StrykerJS kill-rate gate on changed files, HTML + JSON reports (`scripts/mutation-gate.mjs`) |
-| Review | `code-review-and-quality` | Five-axis review (correctness, readability, architecture, security, performance) with severity labels |
+| Review | `code-review-and-quality` | Five-axis review (correctness, readability, architecture, security, performance) with severity labels (`references/review-checklist.md`) |
 | | `code-simplification` | Reduces complexity without changing behavior |
 | | `security-and-hardening` | Vulnerability hardening, auth, input handling, secrets (`references/hardening-patterns.md`) |
 | | `performance-optimization` | Measure-first optimization, Core Web Vitals (`references/optimization-patterns.md`) |
 | | `accessibility-engineering` | WCAG 2.2 AA audit and remediation (`scripts/audit-a11y.sh`) |
 | Ship | `git-workflow-and-versioning` | Branching, atomic commits, versioning, secret scanning |
 | | `anti-slop-engineering` | Packages a PR around intent, acceptance criteria, decisions, invariants, and evidence on clean `HEAD`. Modes: `focused`, `full`, `onboarding`, `audit` (`references/workflow-protocols.md`, `record-templates.md`, `audit-protocol.md`, `visual-evidence.md`) |
-| | `ci-cd-and-automation` | CI/CD pipelines and quality gates |
+| | `ci-cd-and-automation` | CI/CD pipelines and quality gates (`references/pipelines-and-deployment.md`) |
 | | `deprecation-and-migration` | Safe removals, migrations, expand-and-contract |
 | | `documentation-and-adrs` | ADRs, docs, and doc-drift detection |
 | | `observability-and-instrumentation` | Logs, metrics, traces, alerts |
@@ -179,7 +180,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | `sync-shared-references.js` | Regenerates `skills/*/references/shared/` from root `references/` (`--check` to verify only) |
 | `run-evals.js` | Eval runner: deterministic trigger/routing evals in CI; `--behavioral <skill>` for graded runs |
 | `grade-audit.js` | Grades an audit report against an answer key without a model |
-| `lib/skill-lint.js` | Single source of truth for SKILL.md validation rules |
+| `lib/skill-lint.js` | Single source of truth for SKILL.md validation rules, including the `EXTERNAL_SKILLS` allowlist of separately published skills (such as `modern-web-guidance`) that are not flagged as dead cross-references |
 | `lib/skill-resources.js` | Stages a skill and the files it ships with into an isolated directory for behavioral evals |
 | `lib/behavioral-record.js`, `lib/execution-status.js` | Behavioral-eval evidence recording and run-completion checks |
 | `*-test.js` | Tests for the scripts above, plus contract tests for documented snippets (`floor-guard-reference-test.js`, `quality-gate-test.js`, `mutation-gate-test.js`, `staged-secret-scan-test.js`) |
@@ -206,6 +207,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | `agents.md` | Personas and orchestration (skills = how, personas = who, commands = when) |
 | `advanced-per-agent-configuration.md` | Vendor-specific runtime controls kept out of portable skills |
 | `antigravity-setup.md`, `codex-setup.md` | Per-host install for the two non-Claude hosts (Claude Code install is in the README) |
+| `specs/option-a-knowledge-map.md` | This repo's own spec for the knowledge-map layout that `references/knowledge-map.md` now defines |
 | `repo-map.md` | This file |
 
 ### `docs/learning/` — learning material
@@ -213,7 +215,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | Path | What it is |
 |---|---|
 | `engineering-playbook-20-scenarios.md` / `.pdf` | Full playbook: 20 real-world scenarios applying skills, personas, and anti-slop |
-| `scenarios-field-guide.md` | Copy-paste field guide: the 20 playbook scenarios condensed, plus 12 everyday operations (opening a PR, review comments, issue maps, pruning `AGENTS.md`, moving ADRs into `.engineering/`, mutation testing, …) |
+| `scenarios-field-guide.md` | Copy-paste field guide of 32 scenarios: the 20 playbook scenarios condensed, plus 12 everyday operations (opening a PR, review comments, issue maps, pruning `AGENTS.md`, moving ADRs into `.engineering/`, mutation testing, …). Scenarios 1, 11, and 17 start from `/onboard`, `/fix`, and `/feature` |
 | `playbook/` | Interactive HTML course built from the playbook (`index.html`, `lessons/`, `reference/`, `assessment.html`) |
 | `agent-factory-design.md` | Proposed design for unattended issue-to-PR agents |
 
@@ -229,6 +231,7 @@ These are not part of this repo. Skills write them into the project you're worki
 | `.engineering/ideas/<idea>.md` | `idea-refine` (only when you confirm) |
 | `docs/runbooks/<alert>.md` | `observability-and-instrumentation`: one runbook per alert |
 | `CONSTRAINTS.md` | `/constraints`, `constraint-driven-development` |
+| `GLOSSARY.md` and `CODING_STANDARDS.md` (project root; never copied under `.engineering/`) | Humans approve. `interview-me`, `spec-driven-development`, `documentation-and-adrs` propose glossary terms; `code-review-and-quality` and `documentation-and-adrs` propose standards |
 | `.engineering/decisions/DEC-NNN-<slug>.md` | `documentation-and-adrs`, `anti-slop-engineering` |
 | `stryker.config.mjs`, `scripts/mutation-gate.mjs`, `check:mutation` / `check:mutation:full` npm scripts | `/mutate setup`, `mutation-testing` |
 | `reports/mutation/` (`gate.html`, `mutation.html`, `mutation.json`, `summary.md`; gitignored) | `/mutate`, `check:mutation`: the kill-rate gate's reports, written even when the gate fails |

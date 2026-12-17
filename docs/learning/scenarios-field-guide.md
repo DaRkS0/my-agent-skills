@@ -105,7 +105,7 @@ context-engineering ──► anti-slop-engineering (onboarding) ──► [then
 1. **Inspect manifests:** `package.json`, `svelte.config.*`, `tsconfig.json`, `supabase/`, `.github/workflows/`. This prevents `npm` vs `pnpm` and Svelte 4 vs 5 guesses.
 2. **Read the existing rules:** `AGENTS.md`, `CLAUDE.md`, `README`, `CONTRIBUTING`, `GLOSSARY`, `docs/adr/`, `.engineering/`.
 3. **Trace one vertical slice:** `+page.svelte` → `+page.server.ts` / `hooks.server.ts` → service → Supabase query and RLS.
-4. **Run tests, type-check, and lint read-only** to get a baseline (`PASS` / `FAIL` / `BLOCKED`).
+4. **Run tests, type-check, lint, and build read-only** to get a baseline (`PASS` / `FAIL` / `NOT RUN`). Pre-existing failures are baseline facts, not tasks.
 5. **Write an onboarding report** with stack, module map, auth flow, commands, and missing docs.
 
 **Copy-Paste Prompt:**
@@ -116,6 +116,8 @@ Read-only: inventory the stack, existing agent rules, trace one request end-to-e
 commands as a baseline. Write an onboarding report with file paths and a list of
 missing docs/proposed invariants for my approval. Do not edit code yet.
 ```
+
+**Shortcut:** `/onboard` runs this whole flow (add a focus area such as `auth`, or the first task, as the argument). It is read-only, writes nothing without your yes, and hands off to `/fix` or `/feature` only after the report exists.
 
 **Personas:** none. Don't audit before you know what exists.
 
@@ -538,6 +540,8 @@ Form falsifiable hypotheses, write a failing deterministic regression test, appl
 the minimal fix, and prove it on clean HEAD with anti-slop-engineering focused mode.
 ```
 
+**Shortcut:** `/fix <symptom>` chains reproduce and root cause → failing regression test → minimal fix → Merge Danger → PR body. It stops and reports when the bug can't be reproduced or the cause can't be proven, and points to `/feature` if the fix needs a redesign.
+
 **Personas:** optionally `test-engineer` (if the repro is flaky or heavily mocked).
 
 **Done Looks Like:**
@@ -615,6 +619,8 @@ everything on clean HEAD (tests, RLS, API probes, browser screenshots), record D
 for trade-offs needing my sign-off, and open the 7-section PR. Fan out code-reviewer,
 security-auditor, and test-engineer before merge.
 ```
+
+**Shortcut:** `/feature <idea or spec path>` chains `/spec` → approve → `CONSTRAINTS.md` → `/planer` → approve → `/build` (add `auto` for one approval) → `/ship-check` → anti-slop PR body, `full` by default.
 
 **Done Looks Like:**
 - `CHG-*`, `DEC-*`, RLS + API + browser evidence on clean `HEAD`, and a 7-section PR
@@ -1190,7 +1196,7 @@ tests on its own. Put the unfinished feature on its own branch.
 
 | # | Scenario | Key Skills | Command | Personas | Mode |
 |---|---|---|---|---|---|
-| 1 | Join a repo | `context-engineering`, `anti-slop-engineering` | — | — | `onboarding` |
+| 1 | Join a repo | `context-engineering`, `anti-slop-engineering` | `/onboard` | — | `onboarding` |
 | 2 | Assess architecture | `code-review-and-quality` (+ security/perf/a11y) | `/review` | reviewer, security, test (+ perf, a11y) | Assessment |
 | 3 | Obsidian → Git + Issues | `documentation-and-adrs`, `context-engineering` | — | — | `onboarding` |
 | 4 | Conflicting docs | `doubt-driven-development`, `documentation-and-adrs` | — | — | `focused` |
@@ -1200,13 +1206,13 @@ tests on its own. Put the unfinished feature on its own branch.
 | 8 | Improve architecture | `doubt-driven-development`, `api-and-interface-design`, `documentation-and-adrs` | — | opt. reviewer | Assessment → `full` |
 | 9 | DB schema + RLS | `security-and-hardening`, `test-driven-development` | `/build` | **security** | `full` |
 | 10 | Shared API contract | `api-and-interface-design`, `deprecation-and-migration` | `/build` | opt. reviewer | `full` |
-| 11 | Hard bug | `debugging-and-error-recovery`, `observability-and-instrumentation` | `/test` | opt. test | `focused` |
+| 11 | Hard bug | `debugging-and-error-recovery`, `observability-and-instrumentation` | `/fix` (or `/test`) | opt. test | `focused` |
 | 12 | Cross-layer feature | `incremental-implementation`, `frontend-ui-engineering`, `capacitor-mobile` | `/build` | reviewer, security, test | `full` |
 | 13 | Evaluate a library | `source-driven-development`, `documentation-and-adrs` | — | opt. security | Assessment + ADR |
 | 14 | Large refactor | `test-driven-development`, `code-simplification`, `doubt-driven-development` | `/code-simplify` | opt. reviewer, test | `full` / `focused` |
 | 15 | Pre-launch audit | `code-review-and-quality`, `security-and-hardening`, `performance-optimization`, `accessibility-engineering` | `/review` `/a11y` `/webperf` | **all 5** | Assessment |
 | 16 | Invariants | `anti-slop-engineering`, `constraint-driven-development` | `/constraints` | **security** | `full` |
-| 17 | Large feature (Anti-Slop) | `anti-slop-engineering` + build loop | `/build` → `/ship-check` | reviewer, security, test | `full` |
+| 17 | Large feature (Anti-Slop) | `anti-slop-engineering` + build loop | `/feature` (or `/build` → `/ship-check`) | reviewer, security, test | `full` |
 | 18 | ADR conflict | `doubt-driven-development`, `documentation-and-adrs` | — | opt. security | `full` |
 | 19 | New repo system | `anti-slop-engineering`, `ci-cd-and-automation`, `git-workflow-and-versioning` | `/constraints` | — | `onboarding` |
 | 20 | Release prep | `planning-and-task-breakdown`, `shipping-and-launch`, `observability-and-instrumentation` | `/ship-check` | `/ship-check` fan-out | `full` P0 / `focused` P1 |
