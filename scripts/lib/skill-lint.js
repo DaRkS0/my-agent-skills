@@ -433,6 +433,16 @@ function closingQuoteIndex(value) {
 }
 
 /**
+ * Skills published outside this repo that our skills point to by name. A
+ * reference to one of these is deliberate, not a dead link. Add an entry only
+ * for a real, separately installable skill that a SKILL.md tells the agent to
+ * use when it is present; never to silence a typo or a renamed internal skill.
+ */
+const EXTERNAL_SKILLS = new Set([
+  'modern-web-guidance', // GoogleChrome/modern-web-guidance (frontend-ui-engineering, source-driven-development)
+]);
+
+/**
  * Collect all explicit skill cross-references from content.
  * Only matches against the SKILL_REF_PATTERNS list to avoid
  * false-positives from inline code snippets.
@@ -611,7 +621,7 @@ function lintSkillContent(dirName, content, knownSkills) {
   // ── Cross-skill references ───────────────────────────────────────────────
   const refs = extractSkillReferences(content);
   for (const ref of refs) {
-    if (!knownSkills.has(ref)) {
+    if (!knownSkills.has(ref) && !EXTERNAL_SKILLS.has(ref)) {
       warnings.push(`Dead cross-reference: \`${ref}\` is not a known skill`);
     }
   }

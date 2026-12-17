@@ -972,3 +972,26 @@ test('disable-model-invocation: false still enforces Use-when trigger and requir
   assert.ok(errors.some(e => /no 'when to use' trigger/.test(e)));
   assert.equal(errors.filter(e => /Missing required section/.test(e)).length, 5);
 });
+
+// ─── External skills ─────────────────────────────────────────────────────────
+
+test('a known external skill is not reported as a dead cross-reference', () => {
+  const content = withAllSections(VALID_FRONTMATTER) + 'If a `modern-web-guidance` skill is installed, invoke it.\n';
+  const { warnings } = lintSkillContent('alpha', content, KNOWN);
+  assert.deepEqual(warnings.filter((w) => w.includes('Dead cross-reference')), []);
+});
+
+test('a typo of an internal skill is still reported as a dead cross-reference', () => {
+  const content = withAllSections(VALID_FRONTMATTER) + 'Then invoke the `code-reveiw-and-quality` skill.\n';
+  const { warnings } = lintSkillContent('alpha', content, KNOWN);
+  assert.ok(
+    warnings.some((w) => w.includes('Dead cross-reference: `code-reveiw-and-quality`')),
+    `expected a dead cross-reference warning, got: ${JSON.stringify(warnings)}`,
+  );
+});
+
+test('a known internal skill is not reported as a dead cross-reference', () => {
+  const content = withAllSections(VALID_FRONTMATTER) + 'Then invoke the `beta` skill.\n';
+  const { warnings } = lintSkillContent('alpha', content, KNOWN);
+  assert.deepEqual(warnings.filter((w) => w.includes('Dead cross-reference')), []);
+});
