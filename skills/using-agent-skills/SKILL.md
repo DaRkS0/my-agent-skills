@@ -168,6 +168,14 @@ For a complete feature, the typical skill sequence is:
 
 Not every task needs every skill. A bug fix might only need: `debugging-and-error-recovery` → `test-driven-development` → `code-review-and-quality`.
 
+### End-to-end commands
+
+When the user wants a whole workflow rather than one skill, point them to the command that chains it (the full command table is in `docs/getting-started.md`, Using Commands):
+
+- `/feature`: an idea or spec through spec, quality bar, plan, build and ship gate to a review-ready PR
+- `/fix`: a bug through reproduction, proven root cause, regression test and minimal fix to a review-ready PR
+- `/onboard`: a read-only first pass over an unfamiliar repo (stack, command baseline, module and auth map, proposed foundations)
+
 ## Quick Reference
 
 | Phase | Skill | One-Line Summary |
