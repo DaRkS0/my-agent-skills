@@ -81,7 +81,7 @@ Each directory holds a `SKILL.md` with `name` and `description` frontmatter. An 
 |---|---|---|
 | Meta | `using-agent-skills` | Router: decides which skill applies to the task at hand (only needed on hosts without native description routing) |
 | Define | `interview-me` | One-question-at-a-time interview until intent is ~95% clear |
-| | `idea-refine` | Divergent → convergent refinement of a vague idea (`examples.md`, `frameworks.md`, `refinement-criteria.md`, `scripts/idea-refine.sh`) |
+| | `idea-refine` | Divergent → convergent refinement of a vague idea (`references/examples.md`, `references/frameworks.md`, `references/refinement-criteria.md`, `scripts/idea-refine.sh`) |
 | | `spec-driven-development` | Writes a spec/PRD with objectives, structure, testing, and boundaries before code |
 | | `constraint-driven-development` | Writes `CONSTRAINTS.md` (the project's quality bar with real numbers) and guards against agents weakening it (`references/floor-guard.md`, `scripts/quality-gate.mjs`) |
 | Plan | `planning-and-task-breakdown` | Breaks a spec into ordered, verifiable tasks with acceptance criteria and dependencies |
