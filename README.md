@@ -101,7 +101,7 @@ claude --plugin-dir /path/to/agent-skills
 <details>
 <summary><b>Antigravity CLI</b></summary>
 
-Install as a native plugin for skills, user-invoked slash-command skills (`/spec`, `/planer`, `/build`, `/test`, `/review`, `/code-simplify`, `/ship-check`, `/constraints`, `/a11y`, `/webperf`, `/mutate`), and subagents. See [docs/antigravity-setup.md](docs/antigravity-setup.md).
+Install as a native plugin for skills, user-invoked slash-command skills (`/spec`, `/planer`, `/build`, `/test`, `/review`, `/code-simplify`, `/ship-check`, `/constraints`, `/a11y`, `/webperf`, `/mutate`, `/onboard`, `/fix`, `/feature`), and subagents. See [docs/antigravity-setup.md](docs/antigravity-setup.md).
 
 **Install from the repo:**
 
@@ -174,7 +174,7 @@ The commands above are entry points. The pack includes 29 skills total — 28 li
 | [context-engineering](skills/context-engineering/SKILL.md) | Feed agents the right information at the right time - rules files, context packing, MCP integrations | Starting a session, switching tasks, or when output quality drops |
 | [source-driven-development](skills/source-driven-development/SKILL.md) | Ground every framework decision in official documentation - verify, cite sources, flag what's unverified | You want authoritative, source-cited code for any framework or library |
 | [doubt-driven-development](skills/doubt-driven-development/SKILL.md) | Adversarial fresh-context review of every non-trivial decision in-flight - CLAIM → EXTRACT → DOUBT → RECONCILE → STOP, with optional user-authorized cross-model escalation | Stakes are high (production, security, irreversible), working in unfamiliar code, or a confident output is cheaper to verify now than to debug later |
-| [frontend-ui-engineering](skills/frontend-ui-engineering/SKILL.md) | Component architecture, design systems, state management, responsive design, WCAG 2.1 AA accessibility | Building or modifying user-facing interfaces |
+| [frontend-ui-engineering](skills/frontend-ui-engineering/SKILL.md) | Component architecture, design systems, state management, responsive design, WCAG 2.2 AA accessibility | Building or modifying user-facing interfaces |
 | [capacitor-mobile](skills/capacitor-mobile/SKILL.md) | SvelteKit `adapter-static` bundling, iOS/Android safe areas, `isNativePlatform()` plugin guards, WebView debugging, and mobile release checks | Building, debugging, or shipping a Capacitor iOS/Android mobile app |
 | [api-and-interface-design](skills/api-and-interface-design/SKILL.md) | Contract-first design, Hyrum's Law, One-Version Rule, error semantics, boundary validation | Designing APIs, module boundaries, or public interfaces |
 

@@ -201,7 +201,7 @@ Don't skip heading levels. Don't use heading styles for non-heading content.
 - Ensure sufficient contrast (4.5:1 for normal text, 3:1 for large text)
 - Don't rely solely on color to convey information (use icons, text, or patterns too)
 
-## Accessibility (WCAG 2.1 AA)
+## Accessibility (WCAG 2.2 AA)
 
 Every component must meet these standards:
 
@@ -341,7 +341,7 @@ Test at these breakpoints: 320px, 768px, 1024px, 1440px. For Capacitor mobile ta
 ## See Also
 
 - `references/shared/sveltekit-patterns.md` — Svelte 5 runes, `src/env.ts` & `$app/env/*` rules, and Svelte MCP workflow
-- `references/shared/accessibility-checklist.md` — Detailed WCAG 2.1 AA requirements and testing tools
+- `references/shared/accessibility-checklist.md` — Detailed WCAG 2.2 AA requirements and testing tools
 - [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance) — Chrome team's Baseline-aware guides for current HTML, CSS, and web APIs (see [Check Modern Web Guidance](#check-modern-web-guidance-before-writing-web-platform-code))
 - `skills/capacitor-mobile/SKILL.md` — Capacitor mobile safe areas, `adapter-static`, and native plugin patterns
 
