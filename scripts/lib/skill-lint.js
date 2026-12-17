@@ -433,11 +433,6 @@ function closingQuoteIndex(value) {
 }
 
 /**
- * Collect all explicit skill cross-references from content.
- * Only matches against the SKILL_REF_PATTERNS list to avoid
- * false-positives from inline code snippets.
- */
-/**
  * Skills published outside this repo that our skills point to by name. A
  * reference to one of these is deliberate, not a dead link. Add an entry only
  * for a real, separately installable skill that a SKILL.md tells the agent to
@@ -447,6 +442,11 @@ const EXTERNAL_SKILLS = new Set([
   'modern-web-guidance', // GoogleChrome/modern-web-guidance (frontend-ui-engineering, source-driven-development)
 ]);
 
+/**
+ * Collect all explicit skill cross-references from content.
+ * Only matches against the SKILL_REF_PATTERNS list to avoid
+ * false-positives from inline code snippets.
+ */
 function extractSkillReferences(content) {
   const refs = new Set();
   for (const pattern of SKILL_REF_PATTERNS) {
