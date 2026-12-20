@@ -61,6 +61,11 @@ run "notebook edit uses notebook_path" 2 "codegen" "$(printf '{"tool_name":"Note
 printf 'Self-protection\n'
 run "editing guard.conf is blocked" 2 "human" "$(edit Edit "$PROJECT/.claude/guard.conf")"
 run "editing the hook is blocked" 2 "human" "$(edit Write "$PROJECT/hooks/guard.sh")"
+run "editing .claude/settings.json is blocked" 2 "settings that register it" "$(edit Edit "$PROJECT/.claude/settings.json")"
+run "editing .claude/settings.local.json is blocked" 2 "human" "$(edit Write ".claude/settings.local.json")"
+run "editing user-level settings.json is blocked" 2 "human" "$(edit Edit "$TMPDIR/home/.claude/settings.json")"
+run "editing the running hook at its own path is blocked" 2 "human" "$(edit Edit "$HOOK")"
+run "other .claude file is allowed" 0 "" "$(edit Edit "$PROJECT/.claude/commands/x.md")"
 
 printf 'Deploy commands and tools\n'
 run "npm run deploy is blocked" 2 "ask the user to run it" "$(bash_cmd 'npm run deploy')"
@@ -80,6 +85,26 @@ code=0; CLAUDE_PROJECT_DIR="$TMPDIR/empty" bash "$HOOK" <<<"$(bash_cmd 'npm run 
 if [ "$code" = 0 ]; then PASS=$((PASS + 1)); printf '  PASS: no guard.conf allows everything\n'
 else FAIL=$((FAIL + 1)); printf '  FAIL: no guard.conf exited %s\n' "$code" >&2; fi
 run "malformed JSON is blocked with a reason" 2 "parse" 'not json'
+
+printf 'Broken rules fail closed\n'
+# bad_conf <label> <stderr-substring> <conf-line> : any call is blocked while the line is broken
+bad_conf() {
+  local label="$1" needle="$2" conf="$3" code=0 err dir="$TMPDIR/bad-$PASS-$FAIL"
+  mkdir -p "$dir/.claude"
+  printf 'protect :: src/gen/* :: generated\n%s\n' "$conf" > "$dir/.claude/guard.conf"
+  err=$(CLAUDE_PROJECT_DIR="$dir" bash "$HOOK" <<<"$(bash_cmd 'npm test')" 2>&1 >/dev/null) || code=$?
+  if [ "$code" = 2 ] && [[ "$err" == *"$needle"* ]] && [[ "$err" == *"line 2"* || "$err" == *"rule 2"* ]]; then
+    PASS=$((PASS + 1)); printf '  PASS: %s\n' "$label"
+  else
+    FAIL=$((FAIL + 1)); printf '  FAIL: %s (exit %s): %s\n' "$label" "$code" "$err" >&2
+  fi
+}
+bad_conf "invalid deny-bash regex blocks every call" "not a valid regex" 'deny-bash :: (npm run deploy :: deploys need a human'
+bad_conf "invalid deny-tool regex blocks every call" "not a valid regex" 'deny-tool :: ^mcp__[a-z :: deploys need a human'
+bad_conf "invalid deny-content regex blocks every call" "not a valid regex" 'deny-content :: AKIA[0-9A-Z :: aws key'
+bad_conf "unknown rule kind blocks every call" "unknown kind" 'deny_bash :: npm run deploy :: deploys need a human'
+bad_conf "line without separators blocks every call" "no ' :: '" 'deny-bash npm run deploy'
+bad_conf "empty pattern blocks every call" "empty pattern" 'deny-bash ::  :: deploys need a human'
 
 printf '\n%d passed, %d failed\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

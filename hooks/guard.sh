@@ -17,8 +17,14 @@
 #   deny-content  text written by Write/Edit/MultiEdit matching <regex>. The
 #                 matched text is never printed.
 #
-# The config file and this script are always protected, so an agent cannot
-# lift a rule by editing them through Edit/Write.
+# The config file, this script, and the Claude Code settings files that
+# register it (.claude/settings.json, .claude/settings.local.json) are always
+# protected, so an agent cannot lift a rule or unregister the hook by editing
+# them through Edit/Write.
+#
+# A rule the hook cannot read (unknown kind, missing " :: ", or a pattern that
+# is not a valid regex) blocks every call until a human fixes it: a broken rule
+# must never quietly allow what it was written to stop.
 #
 # A block exits 2 with the reason on stderr; Claude Code shows it to the agent.
 # With no config file the hook does nothing. Dependencies: jq.
@@ -62,25 +68,53 @@ case "$TOOL" in Edit|Write|MultiEdit|NotebookEdit) is_edit=1 ;; esac
 
 if [ "$is_edit" = 1 ] && [ -n "$REL" ]; then
   conf_rel="${CONF#"$ROOT"/}"
+  self="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
   case "$REL" in
-    "$conf_rel"|hooks/guard.sh|.claude/hooks/guard.sh)
-      block "$REL" "the guard and its rules change only by a human. Ask the user to edit $REL." ;;
+    /*) abs="$REL" ;;
+    *) abs="$ROOT/$REL" ;;
   esac
+  case "$REL" in
+    "$conf_rel"|hooks/guard.sh|.claude/hooks/guard.sh|\
+    .claude/settings.json|.claude/settings.local.json|\
+    */.claude/settings.json|*/.claude/settings.local.json)
+      block "$REL" "the guard, its rules and the settings that register it change only by a human. Ask the user to edit $REL." ;;
+  esac
+  if [ "$abs" = "$self" ]; then
+    block "$REL" "the guard, its rules and the settings that register it change only by a human. Ask the user to edit $REL."
+  fi
 fi
+
+bad_rule() {
+  block "guard.conf" "line $1 of $CONF $2, so it cannot be checked. Ask the user to fix that line; until then every call is blocked."
+}
 
 trim() { local s="$1"; s="${s#"${s%%[![:space:]]*}"}"; printf '%s' "${s%"${s##*[![:space:]]}"}"; }
 
+lineno=0
 while IFS= read -r line || [ -n "$line" ]; do
-  case "$line" in ''|'#'*) continue ;; esac
+  lineno=$((lineno + 1))
+  case "$(trim "$line")" in ''|'#'*) continue ;; esac
+  [[ "$line" == *::* ]] || bad_rule "$lineno" "has no ' :: ' between its fields"
   kind=$(trim "${line%%::*}")
   rest="${line#*::}"
   pattern=$(trim "${rest%%::*}")
-  [ "$rest" = "$line" ] && continue
+  [ -n "$pattern" ] || bad_rule "$lineno" "has an empty pattern"
   if [[ "$rest" == *::* ]]; then
     reason=$(trim "${rest#*::}")
   else
     reason="no reason given in $CONF"
   fi
+
+  case "$kind" in
+    deny-bash|deny-tool)
+      rc=0; [[ "" =~ $pattern ]] || rc=$?
+      [ "$rc" -le 1 ] || bad_rule "$lineno" "has a pattern that is not a valid regex" ;;
+    deny-content)
+      rc=0; grep -Eq -- "$pattern" </dev/null 2>/dev/null || rc=$?
+      [ "$rc" -le 1 ] || bad_rule "$lineno" "has a pattern that is not a valid regex" ;;
+    protect) ;;
+    *) bad_rule "$lineno" "has an unknown kind '$kind' (use protect, deny-bash, deny-tool or deny-content)" ;;
+  esac
 
   case "$kind" in
     protect)
@@ -97,7 +131,7 @@ while IFS= read -r line || [ -n "$line" ]; do
         block "$TOOL" "$reason"
       fi ;;
     deny-content)
-      if [ "$is_edit" = 1 ] && [ -n "$TEXT" ] && printf '%s' "$TEXT" | grep -Eq -- "$pattern"; then
+      if [ "$is_edit" = 1 ] && [ -n "$TEXT" ] && grep -Eq -- "$pattern" <<<"$TEXT"; then
         block "${REL:-$TOOL}" "$reason"
       fi ;;
   esac

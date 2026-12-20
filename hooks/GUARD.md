@@ -46,14 +46,14 @@ deny-content :: -----BEGIN [A-Z ]*PRIVATE KEY-----              :: private key m
 }
 ```
 
-A blocked call exits `2` and the reason goes to the agent, which should stop and ask. With no `guard.conf`, the hook allows everything.
+A blocked call exits `2` and the reason goes to the agent, which should stop and ask. With no `guard.conf`, the hook allows everything. A line it can't read (an unknown kind, no ` :: `, an empty pattern, or a pattern that isn't a valid regex) blocks every call and names the line, so a typo never quietly switches a rule off.
 
 ## Rules for writing guards
 
 - **Every block says why and how to get approval.** "Blocked" alone teaches the agent to route around it. Name the human step: "ask the user to run it", "edit the schema instead".
 - **Keep it fast and scoped.** The hook runs on every matching call. Check the one file or command in the payload; never run the test suite or scan the repository from a hook.
 - **Match the tools, not just the shell.** A `deny-bash` rule misses an MCP tool that deploys the same thing. Add a `deny-tool` rule for every deploy or delete tool the session can reach.
-- **The guard protects itself.** `guard.conf` and `guard.sh` cannot be changed with `Edit` or `Write`. A `Bash` command can still rewrite them, so a hook is a guardrail against mistakes, not a security boundary.
+- **The guard protects itself.** `guard.conf`, `guard.sh`, and the settings files that register the hook (`.claude/settings.json`, `.claude/settings.local.json`, in the project or the user's home) cannot be changed with `Edit` or `Write`. A `Bash` command can still rewrite them, so a hook is a guardrail against mistakes, not a security boundary.
 - **Gates that must hold go in managed settings.** Project hooks load from the project's settings, which a session started from another directory, or a user's local settings, can leave out. For a rule that must hold for everyone (production deploys, credentials), put the hook in the organization's managed settings and back it with a CI check and branch protection.
 - **Lift a rule by changing the file, not the hook.** When the fix is done, the user deletes the `protect` line for its reproduction test. Temporary exceptions are a human edit to `guard.conf`, never a flag the agent can set.
 
