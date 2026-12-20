@@ -7,7 +7,7 @@ A file-by-file guide to what lives where in `agent-skills` and what each part do
 ```text
 You (or a command skill)          ← the WHEN: orchestration
   │   /spec /planer /build /test /review /code-simplify /ship-check /constraints /a11y /webperf /mutate
-  │   /onboard /fix /feature  (end-to-end chains of the commands and skills above)
+  │   /onboard /fix /feature /retro  (end-to-end chains of the commands and skills above)
   ▼
 Workflow skills (skills/<name>/)  ← the HOW: steps, exit criteria, verification
   │   loaded on demand by matching the frontmatter description
@@ -129,6 +129,7 @@ These set `disable-model-invocation: true`, so they run only when you type them.
 | `/onboard` | Read-only first session in an unfamiliar repo: `context-engineering` inventory → trace one request end to end → baseline the test/type-check/lint/build commands (`PASS` / `FAIL` / `NOT RUN`) → `anti-slop-engineering` `onboarding` proposals; writes nothing without approval |
 | `/fix` | `debugging-and-error-recovery` root cause → failing regression test (`test-driven-development`) → minimal fix → Merge Danger → `anti-slop-engineering` PR body. Stops and points to `/feature` when the fix needs a redesign |
 | `/feature` | `/spec` (with `interview-me` / `idea-refine` when vague) → **approve** → `CONSTRAINTS.md` → `/planer` → **approve** → `/build` → `/ship-check` → `anti-slop-engineering` PR body (`full` by default) |
+| `/retro` | Read-only look back over a window: reverts, fix commits, hotspots, merged PR review comments, issues, incident notes → `anti-slop-engineering` review mining → one target and ladder rung per recurring finding (`CODING_STANDARDS.md`, `REVIEW.md`, `CONSTRAINTS.md`, invariant, regression test or eval, `DEC-*`, rules-file line) plus a rating of past AI review findings; writes only approved proposals |
 
 ### `skills/<name>/references/shared/` — generated copies
 

@@ -53,9 +53,9 @@ repo-root/
 | Runbook | `docs/runbooks/<alert>.md` | `observability-and-instrumentation` |
 | Mutation reports | `reports/mutation/` (gitignored) | `mutation-testing`, `/mutate` |
 | Glossary | root `GLOSSARY.md` | humans approve; `interview-me`, `spec-driven-development`, `documentation-and-adrs` propose (see [Glossary](#glossary)) |
-| Coding standards | root `CODING_STANDARDS.md` | humans approve; `code-review-and-quality`, `documentation-and-adrs` propose (see [Coding standards](#coding-standards)) |
+| Coding standards | root `CODING_STANDARDS.md` | humans approve; `code-review-and-quality`, `documentation-and-adrs`, `/retro` propose (see [Coding standards](#coding-standards)) |
 | Quality bar | root `CONSTRAINTS.md` | `constraint-driven-development` |
-| Review guide | root `REVIEW.md` | humans approve (the tech lead owns it); `code-review-and-quality` proposes (see [Review guide](#review-guide)) |
+| Review guide | root `REVIEW.md` | humans approve (the tech lead owns it); `code-review-and-quality` and `/retro` propose (see [Review guide](#review-guide)) |
 
 ## Rules
 
@@ -113,6 +113,7 @@ Root `CODING_STANDARDS.md` holds the project's named coding rules. Measured thre
 | `incremental-implementation` | yes: the sections the task touches | no |
 | `code-simplification` | yes | no: a rule wins over a simpler form |
 | `anti-slop-engineering`, `onboard` | yes | no: `anti-slop-engineering` offers a first draft during `/onboard` only when the file is missing |
+| `/retro` | yes | yes: a rule for a finding that recurred in the window, with its provenance |
 
 1. **Read only the root file, only when it exists.** Load the sections that cover the code you touch, not the whole file. Never create a copy under `.engineering/`.
 2. **⚑ marks a hard rule.** A hard rule applies to every change and gets a one-time sweep across existing code; breaking one is a **Critical** review finding. Breaking any other rule is a required change.
@@ -154,6 +155,7 @@ Root `REVIEW.md` says how review is done in this repository. It cites rule IDs f
 |---|---|---|
 | `code-review-and-quality` | yes: before every review | yes: a pass, skip path or cap change when the review shows one is wrong |
 | `anti-slop-engineering` | yes: its risk levels set what a human reviews | no |
+| `/retro` | yes | yes: tuning from how past review findings were acted on |
 
 1. **Read only the root file, only when it exists.** Without it, review follows `code-review-and-quality` as written.
 2. **Change it only after a yes.** Agents never edit the file on their own. Show the exact change, ask, then write it and update the `Approved` date. If `REVIEW.md` does not exist, offer to create it at the root.
