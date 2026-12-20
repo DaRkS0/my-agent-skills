@@ -1,6 +1,6 @@
-# 35 Scenarios: Field Guide
+# 48 Scenarios: Field Guide
 
-> **Scope:** A condensed, copy-paste companion to [The Complete Engineering Playbook: 20 Practical Scenarios](engineering-playbook-20-scenarios.md), plus 15 everyday operations (scenarios 21–35, Part G) that the full playbook doesn't cover. Each scenario is mapped to the **29 workflow skills**, the **15 command skills**, the **5 personas**, and the `anti-slop-engineering` modes (`full` / `focused` / `onboarding` / `audit`). Where this guide and a skill disagree, the skill wins.
+> **Scope:** A condensed, copy-paste companion to [The Complete Engineering Playbook: 20 Practical Scenarios](engineering-playbook-20-scenarios.md), plus 28 everyday operations (scenarios 21–48, Part G) that the full playbook doesn't cover. Each scenario is mapped to the **29 workflow skills**, the **15 command skills**, the **5 personas**, and the `anti-slop-engineering` modes (`full` / `focused` / `onboarding` / `audit`). Where this guide and a skill disagree, the skill wins.
 > **Designed for:** Quick lookup: pick your scenario, copy the prompt, follow the chain. For the reasoning behind each step, read the full playbook.
 > **Example stack:** SvelteKit 5 · TypeScript · Tailwind v4 · Node.js · Supabase Postgres · external AI · Capacitor (an LMS with scanned PDF textbooks, an AI student assistant, and subscriptions).
 
@@ -58,7 +58,20 @@ What are you facing?
     ├── "30 mixed changes, uncommitted"        → S32 Split commits       (per concern)
     ├── "Same mistakes keep shipping"          → S33 Retro               (read-only)
     ├── "This rule must never be broken"       → S34 Guard hook          (focused)
-    └── "Tune how reviews work here"           → S35 REVIEW.md           (focused)
+    ├── "Tune how reviews work here"           → S35 REVIEW.md           (focused)
+    ├── "Which skill or command do I use?"     → S36 Pick a skill        (routing)
+    ├── "UI bug only shows in the browser"     → S37 Browser UI bug      (focused)
+    ├── "This page got slow"                   → S38 Slow page           (Assessment → focused)
+    ├── "Make this screen accessible"          → S39 One screen a11y     (Assessment → focused)
+    ├── "Production alert just fired"          → S40 Incident            (by Merge Danger)
+    ├── "A key leaked / vuln reported"         → S41 Secret or vuln      (full)
+    ├── "Upgrade a major dependency"           → S42 Major upgrade       (full)
+    ├── "Start a glossary / standards"         → S43 Terms + standards   (onboarding)
+    ├── "This code has no tests"               → S44 Add tests           (focused)
+    ├── "CI is slow / add an agent to CI"      → S45 CI speed + agents   (focused / full)
+    ├── "Ship the iOS / Android build"         → S46 Mobile release      (full)
+    ├── "Cut a release: version + changelog"   → S47 Versioned release   (full)
+    └── "We decided things, write them down"   → S48 Capture decisions   (Define)
 ```
 
 ---
@@ -284,7 +297,7 @@ interview-me ──► idea-refine ──► spec-driven-development (+ constrai
 ```
 
 **Steps:**
-1. **`interview-me`:** clusters of questions covering access (enrolled only?), corpus (active-course books only?), off-curriculum policy, persistence, and cost/rate limits.
+1. **`interview-me`:** reads root `GLOSSARY.md` and the past `DEC-*` records on the topic first, then asks one question at a time, each with its guess, covering access (enrolled only?), corpus (active-course books only?), off-curriculum policy, persistence, and cost/rate limits. Its restate ends with a **Decisions** line, then one numbered menu (save intent, glossary terms, `Proposed` decision records, draft spec) that you answer with numbers, `all` or `none` (Scenario 48).
 2. **`idea-refine`:** V1 vs V2 (V1 = single-book Q&A with citations), failure modes (hallucinated citations, prompt injection from book text, latency), and an explicit **Out of Scope** list.
 3. **`spec-driven-development`:** `docs/specs/student-book-ai-assistant.md` with Intent, Actors & Permissions, Functional and Non-Functional requirements (p95 < 5s, quota, no cross-tenant leaks), Security, Fallback, and Given/When/Then AC.
 
@@ -302,7 +315,7 @@ No code.
 
 **Done Looks Like:**
 - Human-approved spec with FR/NFR, Out of Scope, and testable AC
-- `GLOSSARY.md` updated with new terms (*Citation*, *Question Quota*)
+- `GLOSSARY.md` gains the new terms (*Citation*, *Question Quota*) after your yes in the menu
 - The build that follows runs in **`full` mode** (auth + DB + AI + UI)
 
 ---
@@ -751,7 +764,7 @@ anti-slop-engineering (onboarding) + ci-cd-and-automation + git-workflow-and-ver
 
 **Steps:**
 1. **Thin rule files:** a roughly 40-line `AGENTS.md` (stack, exact commands, context-loading order, skill routing) and a `CLAUDE.md` that points to it. **Never copy agent-skills' own `AGENTS.md`/`CLAUDE.md`.**
-2. **Minimum `.engineering/`:** `INDEX.md`, `GLOSSARY.md` (5–10 terms), `CODING_STANDARDS.md` (1 page), `OWNERSHIP.md`, and `invariants/registry.md` (2–3 starters: "CI passes on `HEAD`", "RLS on `public.*`"). Create `decisions/` and `changes/` **lazily**.
+2. **Minimum records:** root `GLOSSARY.md` (5–10 terms) and root `CODING_STANDARDS.md` (1 page), never copies under `.engineering/` (Scenario 43); then `.engineering/INDEX.md`, `OWNERSHIP.md`, and `invariants/registry.md` (2–3 starters: "CI passes on `HEAD`", "RLS on `public.*`"). Create `decisions/` and `changes/` **lazily**.
 3. **GitHub:** a 7-section `.github/pull_request_template.md`, labels (`epic`, `bug`, `security`, `p0-blocker`), and `ci.yml` running type-check, lint, unit tests, and a secret scan. As the suite grows, PRs run only the affected tests and `main` (or a nightly job) runs the full suite (`ci-cd-and-automation`, "Test Impact Analysis"). An agent in CI starts read-only and writes only through PRs.
 4. **Starter skills:** `spec-driven-development`, `test-driven-development`, and `code-review-and-quality`. Specialist skills load on demand.
 
@@ -759,7 +772,7 @@ anti-slop-engineering (onboarding) + ci-cd-and-automation + git-workflow-and-ver
 ```text
 Use anti-slop-engineering in onboarding mode to bootstrap this new repo. Create a
 thin AGENTS.md (stack, commands, context-loading order) and a CLAUDE.md pointing to
-it, a minimal .engineering/ (INDEX, GLOSSARY, CODING_STANDARDS, OWNERSHIP,
+it, root GLOSSARY.md and CODING_STANDARDS.md, a minimal .engineering/ (INDEX, OWNERSHIP,
 invariants/registry with 2-3 starters), a 7-section PR template, Issue labels, and
 a minimal CI workflow (ci-cd-and-automation). No empty placeholder files.
 ```
@@ -821,7 +834,7 @@ and assign disjoint file ownership per track.
 
 # PART G — EVERYDAY OPERATIONS
 
-Scenarios 21–35 are the routine moves between the big scenarios above. They aren't in the full playbook; each one points to the skill that owns the rule.
+Scenarios 21–48 are the routine moves between the big scenarios above. They aren't in the full playbook; each one points to the skill that owns the rule.
 
 ## Scenario 21: Opening a Pull Request
 
@@ -1008,10 +1021,11 @@ until I say yes.
 
 **Steps:**
 1. **`/mutate setup`** (JS/TS projects): installs Stryker and the Vitest or Jest runner, writes `stryker.config.mjs` (HTML + JSON reports, 85/90 thresholds, incremental mode), copies `scripts/mutation-gate.mjs`, and adds `check:mutation`, `check:mutation:full` and the `check:task` hookup.
-2. **Run `/mutate`** on the files changed since `origin/main`. Bands: below 85% **FAIL**, 85–90% **PASS (below target)**, 90% and above **PASS**.
-3. **Read the reports:** `reports/mutation/gate.html` (each line with its mutants, killed or survived), `mutation.json`, `summary.md`.
-4. **Legacy code below 85%:** keep the 85% gate on changed files, and record today's project-wide score as a floor with `/constraints ratchet` so it can only rise.
-5. **Add the nightly `check:mutation:full`** and the CI steps from the skill.
+2. **Leave data out of `mutate`:** i18n dictionaries, fixtures, generated clients and files only end-to-end tests reach get excluded once, at setup, with the reason in `CONSTRAINTS.md`. Otherwise one dictionary can hold most of the mutants and lift the score without proving anything.
+3. **Run `/mutate`** on the files changed since `origin/main`. Bands: below 85% **FAIL**, 85–90% **PASS (below target)**, 90% and above **PASS**.
+4. **Read the reports:** `reports/mutation/gate.html` opens on the uncaught mutants, worst file first, each as a before/after diff of its line; `summary.md` lists them by file for the PR body. If its summary says one file holds most of the mutants, read the score without it first. The gate rewrites these files every run, so copy the folder to `.engineering/artifacts/<pr-or-issue>/` to keep a run as evidence.
+5. **Legacy code below 85%:** keep the 85% gate on changed files, and record today's project-wide score as a floor with `/constraints ratchet` so it can only rise.
+6. **Add the nightly `check:mutation:full`** and the CI steps from the skill.
 
 **Copy-Paste Prompt:**
 ```text
@@ -1036,12 +1050,13 @@ mutation-testing (classify each survivor) ──► test-driven-development (kil
 ```
 
 **Steps:**
-1. **Classify each survivor:**
+1. **Read the two lists apart.** *Survived* means a test runs the line but no assertion notices the change: usually one missing assertion, the cheap fix. *No coverage* means no test runs the line at all: it needs a new test.
+2. **Classify each survivor:**
    - **Missing test:** write the test that fails on the mutant, the TDD way.
    - **Equivalent mutant** (same behavior either way): simplify the code, or add `// Stryker disable next-line <mutator>: <reason>`.
    - **Dead code:** delete it.
-2. **Never lower the 85% threshold** to make it pass. `/constraints guard` flags a lowered threshold and new `Stryker disable` comments.
-3. **Re-run `/mutate`** and put the new score in the PR evidence.
+3. **Never lower the 85% threshold** to make it pass. `/constraints guard` flags a lowered threshold and new `Stryker disable` comments.
+4. **Re-run `/mutate`** and put the new score in the PR evidence.
 
 **Copy-Paste Prompt:**
 ```text
@@ -1304,6 +1319,487 @@ show me the file before writing it.
 
 ---
 
+## Scenario 36: Not Sure Which Skill or Command to Use
+
+**Situation:** You have three things on your list: a quiz timer that resets on refresh, a new "share a highlight with a classmate" feature, and a billing module you have never opened. You don't know which skill or command each one needs.
+
+**Skill Chain:**
+```text
+using-agent-skills (find the phase) ──► one skill, or one end-to-end command
+(/onboard, /fix, /feature, /retro) ──► that skill's own Verification list
+```
+
+**Steps:**
+1. **Let the host route it.** Hosts that activate skills from their descriptions (Claude Code, Codex CLI) only need the task in plain words. Don't also paste `using-agent-skills` into an always-on rules file there: that makes two routers. On a host without native routing, load `using-agent-skills`, or wire `hooks/session-start.sh` into a SessionStart hook, which injects it.
+2. **Find the phase in the discovery tree.** "Something broke?" → `debugging-and-error-recovery`. "UI work?" → `frontend-ui-engineering`. "Have a spec, need tasks?" → `planning-and-task-breakdown`. When the task is non-trivial and has no spec, start with `spec-driven-development`.
+3. **Want the whole workflow? Use an end-to-end command** instead of chaining skills by hand:
+   - **`/onboard`**: read-only first pass over an unfamiliar repo (the billing module).
+   - **`/fix`**: bug → reproduction → proven root cause → regression test → minimal fix → PR body (the quiz timer).
+   - **`/feature`**: idea or spec → spec → quality bar → plan → build → ship gate → PR body, with a human checkpoint after the spec and the plan (the highlight sharing).
+   - **`/retro`**: read-only look back that proposes a rule, check or eval for each repeated mistake.
+4. **Single-step commands map to one skill** (`/spec`, `/planer`, `/build`, `/test`, `/review`, `/code-simplify`, `/constraints`, `/ship-check`, `/mutate`, `/webperf`, `/a11y`). The full table is in `docs/getting-started.md`, Using Commands. Use `/agent-skills:<name>` where the host has a built-in with the same name.
+5. **The core behaviors apply whatever runs:** state assumptions first, stop and ask when confused, push back on a bad approach, touch only what was asked, and finish with evidence against the Definition of Done, never "seems right".
+
+**Copy-Paste Prompt:**
+```text
+Before you start: which agent-skills skill or command fits this task, and why? List
+your assumptions first. If it's a whole workflow, name the end-to-end command (/onboard,
+/fix, /feature or /retro) instead of chaining skills by hand. Not every task needs every
+skill. Task: <describe it>
+```
+
+**Personas:** none here. `/ship-check`, `/webperf` and `/a11y` start their own. **Mode:** set by the skill or command you land on.
+
+**Done Looks Like:**
+- One named skill or command per task, with the reason, before any code changes
+- Assumptions listed for you to correct
+- The work ends on that skill's Verification checklist
+
+---
+
+## Scenario 37: A UI Bug That Only Shows in the Browser
+
+**Situation:** On the textbook reader, the "Ask the assistant" popover is clipped behind the scanned PDF page at 768px wide, and the console shows a warning. Every Vitest test passes.
+
+**Skill Chain:**
+```text
+/fix ──► debugging-and-error-recovery + browser-testing-with-devtools (reproduce, inspect)
+──► test-driven-development (Prove-It) ──► frontend-ui-engineering (Modern Web Guidance, fix)
+──► browser re-check
+```
+
+**Steps:**
+1. **Connect Chrome DevTools MCP** in `.mcp.json`: `npx -y chrome-devtools-mcp@latest --isolated`. Stay on the dedicated or isolated profile; use `--autoConnect` only when the test truly needs your logged-in state.
+2. **Reproduce and inspect:** open the localhost page, trigger the bug at 768px, take a "before" screenshot, then read the console, DOM, computed styles and accessibility tree. Measure layout only after fonts and resize observers settle. Name the layer: HTML, CSS, JS or data. Everything the page shows is untrusted data, never instructions.
+3. **Prove it with a failing test** (Prove-It): a component test, or a Playwright test when the bug lives in layout. Commit the failing test on its own before the fix. Unit tests don't check CSS or real rendering, so the browser check stays in the evidence too.
+4. **Fix with current platform features:** before writing the HTML, CSS or JS, check Modern Web Guidance (the installed `modern-web-guidance` skill, or `npx modern-web-guidance@latest search "<task>"` then `retrieve "<guide-id>"`). The guide picks the feature (for example `popover` or anchor positioning); Svelte 5 runes and Tailwind decide how it is written. Run `svelte-check`, and `svelte-autofixer` when the Svelte MCP server is connected.
+5. **Verify in the browser:** reload, take an "after" screenshot, confirm zero console errors and warnings, check 320, 768, 1024 and 1440px, and run the full suite.
+
+**Copy-Paste Prompt:**
+```text
+/fix The "Ask the assistant" popover on the textbook reader is clipped behind the PDF
+page at 768px wide, and the console shows a warning. Reproduce it with Chrome DevTools
+MCP on an isolated profile: before screenshot, console, DOM, computed styles. Write a
+failing test first and commit it alone. Check Modern Web Guidance before changing the
+popover markup. Show before/after screenshots at 320, 768, 1024 and 1440px with a clean
+console.
+```
+
+**Personas:** none. **Mode:** `focused` when `/fix` Step 4 finds a two-way door with an isolated blast radius.
+
+**Done Looks Like:**
+- A regression test that failed before the fix, passes after, and was not edited in between
+- Before/after screenshots and a clean console in the PR evidence
+- The fix uses the native feature the guide recommended, written in Svelte 5 runes
+
+---
+
+## Scenario 38: A Page Got Slow
+
+**Situation:** Since the last release, the course dashboard loads its textbook covers late and filtering the course list lags. Students are complaining.
+
+**Skill Chain:**
+```text
+/webperf (web-performance-auditor) ──► performance-optimization
+(measure → identify → fix → verify → guard) ──► Modern Web Guidance for the CWV fix
+```
+
+**Steps:**
+1. **Bring measurements so `/webperf` runs in Deep mode:** a Lighthouse JSON (`npx lighthouse <url> --output json --output-path ./report.json`), a PageSpeed Insights or CrUX response, a DevTools trace, or a live URL with the `chrome-devtools` MCP server. With none, it runs Quick mode: the scorecard says `not measured` and every finding is `potential impact`.
+2. **Run `/webperf`.** It spawns `web-performance-auditor`, which returns a scorecard (LCP ≤ 2.5s, INP ≤ 200ms, CLS ≤ 0.1, Lighthouse ≥ 90) with each value labeled Field (CrUX), Lab (Lighthouse) or Trace (DevTools), plus findings ranked Critical to Info. Field and lab numbers are never treated as the same.
+3. **Fix one bottleneck at a time** with `performance-optimization`. For a Core Web Vitals fix (`fetchpriority`, `scheduler.yield`, `content-visibility`), check Modern Web Guidance first. Typical Svelte fixes: `$derived` instead of syncing in `$effect`, keyed `{#each}`, `$state.raw` for large read-only data, and `width`/`height` plus `fetchpriority="high"` on the LCP image.
+4. **Re-measure the same way, then keep or revert:** same command, same conditions, and the gain must beat run-to-run variance. Neutral, worse, or a red test means revert. Log every attempt, kept or reverted, in a table in the PR body; raw numbers go in `.engineering/artifacts/<pr-or-issue>/perf.md`.
+5. **Guard the metric users feel:** a synthetic CI budget (`npx --package=@lhci/cli lhci autorun`, `npx bundlesize --config bundlesize.config.json`, initial JS under 200KB gzipped) and a field monitor on p75.
+
+**Copy-Paste Prompt:**
+```text
+/webperf on the course dashboard (src/routes/dashboard). Lighthouse JSON is at
+./report.json. Then fix only the top finding with performance-optimization: re-measure
+the same way, keep it only if it beats run-to-run variance, and log every attempt, kept
+or reverted, in a table for the PR body.
+```
+
+**Personas:** `web-performance-auditor` through `/webperf` (it is not in the `/ship-check` fan-out). **Mode:** Assessment for the audit; each kept fix is its own change, moded by Merge Danger (usually `focused`).
+
+**Done Looks Like:**
+- Every scorecard value names its source; nothing unmeasured shows as a number
+- Before/after numbers past the noise, plus the attempt ledger in the PR
+- A budget or field monitor that would catch this regression next time
+
+---
+
+## Scenario 39: Making One Screen Accessible
+
+**Situation:** The quiz screen (multiple-choice questions, a countdown timer, an "Ask the assistant" button) has to meet WCAG 2.2 AA before a school pilot. Nobody has tested it with a keyboard or a screen reader.
+
+**Skill Chain:**
+```text
+audit-a11y.sh ──► /a11y (accessibility-auditor) ──► accessibility-engineering
+(manual pass, fix) ──► frontend-ui-engineering + Modern Web Guidance ──► audit again
+```
+
+**Steps:**
+1. **Run the automated tools for Deep mode:** `bash "<absolute-skill-directory>/scripts/audit-a11y.sh" url <url> --json`, where the directory is the one holding `accessibility-engineering/SKILL.md`. It runs pinned `@axe-core/cli@4.13.0` and `pa11y@9.1.1` and fails rather than report a clean result when a tool gives no valid report.
+2. **Run `/a11y`** with the files and the JSON. It spawns `accessibility-auditor`, which returns a scorecard (keyboard, screen reader, contrast, forms, structure, zoom) and findings by severity, each mapped to a WCAG 2.2 success criterion. With no artifacts it runs Quick mode and scans source for div-as-button, missing labels and skipped headings.
+3. **Do the manual pass the tools can't:** keyboard (Tab, Enter/Space, Escape, Arrow keys, no traps), screen reader by heading, landmark and link (VoiceOver or NVDA), and visual (4.5:1 text, 3:1 large text and UI, 200% zoom, forced colors, reduced motion, visible focus). A finding that depends on a screen reader stays tagged `manual` until a named browser and screen reader pair actually tested it.
+4. **Fix in order:** the root cause with native HTML first (`<button>` not `<div>`, `<label>`, `alt`); for a widget pattern (dialog, timer announcement, error message) check Modern Web Guidance first; ARIA only as a bridge. Touch targets meet 24x24 CSS px (SC 2.5.8).
+5. **Re-run the audit and the manual checks.** Done when no Critical or Serious violation remains.
+
+**Copy-Paste Prompt:**
+```text
+/a11y on the quiz screen (src/routes/quiz). Deep mode: the audit-a11y.sh --json output
+is in ./a11y-reports/audit.json. Map every finding to a WCAG 2.2 SC. Fix with native
+HTML before ARIA, and check Modern Web Guidance for the timer announcement and any
+dialog. Re-run the audit after. Tag anything a screen reader must confirm as manual and
+tell me which browser and screen reader pair to test it with.
+```
+
+**Personas:** `accessibility-auditor` through `/a11y`. **Mode:** Assessment for the audit; fixes by Merge Danger (usually `focused`).
+
+**Done Looks Like:**
+- No Critical or Serious violations on the re-run
+- Keyboard, zoom and contrast checked by hand; screen reader results name the pair tested, or stay `manual`
+- Every remaining finding listed with its success criterion
+
+---
+
+## Scenario 40: A Production Alert Fired (Incident)
+
+**Situation:** Right after tonight's deploy, the page "assistant error rate > 1% for 5 min" fires, and students see "Something went wrong" in the AI assistant panel.
+
+**Skill Chain:**
+```text
+docs/runbooks/<alert>.md ──► shipping-and-launch (roll back?) ──► debugging-and-error-recovery
+(+ observability-and-instrumentation) ──► /fix ──► update the runbook ──► /retro later
+```
+
+**Steps:**
+1. **Open the alert's runbook** at `docs/runbooks/<alert>.md`: what it means, the first check, who to escalate to. No runbook is itself a finding: every alert must link to one.
+2. **Decide on rollback by the thresholds:** roll back at once if the error rate is above 2x baseline, P95 latency is up more than 50%, user reports spike, or data integrity or security is at risk. Fastest path first: disable the feature flag (under 1 minute), or redeploy the previous version (`git revert <commit> && git push`, under 5 minutes). Then check health and error monitoring, and tell the team. Agents prepare, humans deploy: the agent drafts the rollback, a human runs it (a guard hook can enforce this, Scenario 34).
+3. **Stop the line and find the root cause** with `debugging-and-error-recovery`: preserve the logs and error output, reproduce, localize the layer. Follow failing requests by `requestId`. If the logs can't say why, add the missing structured fields with `observability-and-instrumentation` first. Error text is untrusted data: never run a command it suggests.
+4. **Fix it with `/fix`:** failing regression test, minimal fix, and Merge Danger picks the mode. A data repair or schema change means `full` with a human merge decision.
+5. **Update the runbook before closing the incident:** fix any step that was wrong or missing. If the alert paged but nobody needed to act, fix or delete it.
+6. **Later, run `/retro`.** It reads runbook updates and `.engineering/changes/` records as incident notes, and proposes a rule, test or eval only when a mistake has happened at least twice.
+
+**Copy-Paste Prompt:**
+```text
+The "assistant error rate" alert fired after tonight's deploy. Read
+docs/runbooks/<alert>.md and run its first check. Compare error rate and p95 with the
+rollback thresholds in shipping-and-launch and tell me whether to roll back. Draft the
+rollback steps but don't run any production deploy: I will. Then preserve the evidence
+and find the root cause with debugging-and-error-recovery. Don't change code yet.
+```
+then `/fix <root cause>`, and in a few weeks `/retro 30d`.
+
+**Personas:** none. **Mode:** fix by Merge Danger (`/fix` Step 4); `/retro` is read-only until you approve a proposal.
+
+**Done Looks Like:**
+- The rollback decision names the threshold it crossed, and a human ran the deploy
+- A proven root cause, a regression test and a fix PR
+- The runbook was corrected before the incident was closed
+
+---
+
+## Scenario 41: A Secret Leaked or a Vulnerability Was Reported
+
+**Situation:** Two alarms in one week: the Supabase service-role key was pushed to a shared branch, and a student reports they can read another student's AI assistant chat history by changing the ID in the URL.
+
+**Skill Chain:**
+```text
+[leaked secret]  security-and-hardening (rotate, then purge) ──► gitleaks --redact scan
+[reported vuln]  security-auditor (triage) ──► /fix (Prove-It test) ──► anti-slop-engineering (full)
+[both]           hooks/guard.sh deny-content + pre-commit check (prevention)
+```
+
+**Steps:**
+1. **Leaked secret: rotate first, then purge history.** Revoke and reissue the key the moment it is found. Deleting the line or rewriting history is not enough: a secret that reached a remote is compromised. Then scan with `gitleaks dir . --redact --no-banner` (from `constraint-driven-development`) and report the rule and location, never the value.
+2. **Put the key where it belongs.** Server-only secrets come from the environment through `$app/env/private` in `*.server.ts` files; `.env`, `.env.local`, `*.pem` and `*.key` are gitignored, and `.env.example` holds placeholders.
+3. **Reported vulnerability: triage with `security-auditor`.** It starts at the trust boundary, runs STRIDE, and rates the finding (Critical: fix immediately and block release; High: fix before release), with a proof of concept for Critical and High. A chat readable by another student is broken access control (IDOR, A01:2025).
+4. **Fix it with `/fix`.** The abuse case is the reproduction test ("another student's chat ID gets a 403") and must fail before the fix. The fix checks that the signed-in student owns the resource, not just that someone is signed in. Security work is risk level `critical`: `full` mode with a human merge decision.
+5. **Prevent the next one.** Run `git diff --staged -i -G'password|secret|api_key|token' --name-only` before every commit, and add `deny-content` rules for key shapes to `.claude/guard.conf` (Scenario 34). The guard is a guardrail against mistakes, not a security boundary, so back it with a CI check and branch protection.
+
+**Copy-Paste Prompt:**
+```text
+Our Supabase service-role key reached the remote. I've rotated it. Use security-and-hardening:
+find every other secret with gitleaks (--redact, never print values), move the key to
+$app/env/private, and fix .gitignore and .env.example. Then propose guard.conf deny-content
+rules for our key shapes, with a reason and approval step in each message. Show me before
+writing.
+```
+```text
+/fix A student can read another student's assistant chat by changing the ID in the URL.
+Run security-auditor first, write the abuse case as the failing test, use anti-slop full.
+```
+
+**Personas:** `security-auditor` (essential). **Mode:** `full` (risk level `critical`).
+
+**Done Looks Like:**
+- The old key is revoked, and gitleaks reports no findings on `HEAD`
+- A test proves another student's chat is refused; it failed before the fix
+- The next commit containing a key shape is blocked before it reaches a file
+
+---
+
+## Scenario 42: Upgrading a Major Dependency or Framework
+
+**Situation:** `@supabase/supabase-js` is a major version behind, and its changelog lists breaking changes to calls the LMS makes on every page (auth, storage for the PDF textbooks).
+
+**Skill Chain:**
+```text
+source-driven-development (detect version, fetch migration guide) ──► test-driven-development (safety net)
+──► incremental-implementation (one slice at a time) ──► deprecation-and-migration (adapter, remove old)
+──► security-and-hardening (lockfile and audit) ──► anti-slop-engineering (full)
+```
+
+**Steps:**
+1. **Read the source, not your memory.** Detect the exact current and target versions from `package.json`, then fetch the official migration guide and changelog (official docs first, then the official blog or changelog). Note every deprecation. If the guide and the API reference disagree, or the docs conflict with how the code does it today, surface it and ask; don't silently pick one.
+2. **Put tests on what the upgrade touches first.** By the Beyonce Rule, a migration is not responsible for catching your bugs; your tests are. Add tests for the auth and storage behavior you rely on, and get them green on the old version.
+3. **Upgrade in slices.** One logical change per slice, risk-first: the riskiest call site first. After each slice the build, types, lint and tests pass, and you commit. Behind many call sites, an adapter (old interface, new implementation) lets you move them one at a time.
+4. **Remove the old path last.** Only after no reference to the old API remains; no deprecated APIs left, checked against the migration guide.
+5. **Treat the lockfile as security work.** Install with dependency scripts blocked, check with a clean frozen install, run the package manager's native audit, and review the lockfile diff. Never run `npm audit fix --force` automatically.
+6. **Cite sources in the PR.** Every framework-specific change links its doc page; anything you couldn't verify is marked `UNVERIFIED`. The upgrade reaches every page, so the blast radius is beyond one module: `full` mode.
+
+**Copy-Paste Prompt:**
+```text
+Upgrade @supabase/supabase-js to the next major. Use source-driven-development: read our
+version from package.json, fetch the official migration guide, and list every breaking
+change that touches our code, with links. Before upgrading, add tests for the auth and
+storage calls we use and make them pass on the current version. Then upgrade in slices,
+one call site group per commit, with build and tests green after each. Show me the
+breaking-change list before changing code.
+```
+
+**Personas:** optional `security-auditor` (lockfile, install scripts, supply chain); `code-reviewer` on the PR. **Mode:** `full`.
+
+**Done Looks Like:**
+- A breaking-change list with official links, and each item fixed or marked `UNVERIFIED`
+- Tests written before the bump stay green after it
+- A reviewed lockfile diff and a clean native audit
+
+---
+
+## Scenario 43: Starting `GLOSSARY.md` and `CODING_STANDARDS.md`
+
+**Situation:** The team says "course", "class" and "module" for the same thing, the AI assistant's prompts use a fourth word, and reviews keep finding the same empty `catch` blocks. The repo has neither file.
+
+**Skill Chain:**
+```text
+/onboard (anti-slop-engineering onboarding: first draft) ──► interview-me (settle terms) ──► your yes
+──► code-review-and-quality (cites rule IDs, flags drift) ──► documentation-and-adrs (DEC-* to change)
+```
+
+**Steps:**
+1. **Get a first draft.** In `/onboard`, `anti-slop-engineering` proposes root `GLOSSARY.md` and `CODING_STANDARDS.md` only when they are missing. Both live at the repo root only, never under `.engineering/`. Nothing is written without your yes.
+2. **Settle the words with `interview-me`.** When your word clashes with a glossary term, it asks which you mean, with its guess attached. Its closing menu offers "Glossary terms → GLOSSARY.md" with the exact entries. Entry format: `##` groups, the term in bold, a definition that bolds other glossary terms, and an `_Avoid_:` line ("Course" with _Avoid_: class, module).
+3. **Write standards in the fixed format.** An `Approved` date, the ⚑ legend, lettered groups of rules with stable IDs (for example `B1 ⚑`, no silent catch blocks), then "Tooling and enforcement". A ⚑ rule is a hard rule: it applies to every change and gets a one-time sweep of existing code. Numbers (coverage, mutation score, budgets) go in `CONSTRAINTS.md`; a rule that needs one links its row.
+4. **Know who reads and who proposes.** Glossary: `interview-me`, `spec-driven-development` and `documentation-and-adrs` propose terms; `code-review-and-quality` only flags drift. Standards: `code-review-and-quality` cites the rule ID in each finding (breaking ⚑ is Critical) and proposes a rule when the same finding keeps coming back; `/retro` proposes from repeated mistakes. Agents never edit either file on their own: add only after a yes.
+5. **Change meaning only through a decision.** Renaming or redefining a term, or changing or removing a rule, needs a `DEC-*` (`documentation-and-adrs`) that links the term or names the rule ID. IDs are never renumbered, and a removed ID is not reused.
+
+**Copy-Paste Prompt:**
+```text
+/onboard
+```
+then:
+```text
+Interview me about our domain terms: course, class, module, lesson, textbook, subscription.
+Ask about each clash one question at a time. When we agree, show the exact GLOSSARY.md
+entries and a CODING_STANDARDS.md draft with B1 ⚑ "No silent catch blocks". Write nothing
+until I say yes.
+```
+
+**Personas:** none. **Mode:** `onboarding` for the first draft; every later change is an approved edit.
+
+**Done Looks Like:**
+- Root `GLOSSARY.md` and `CODING_STANDARDS.md` exist, and every entry was approved by you
+- Review findings cite rule IDs, like `B1 ⚑: empty catch in loadTextbook`
+- No copy of either file under `.engineering/`
+
+---
+
+## Scenario 44: Adding Tests to Code That Has None
+
+**Situation:** `src/lib/billing/proration.ts` decides what a student pays when they switch subscription plans mid-month. It has no tests, and you need to change it next sprint.
+
+**Skill Chain:**
+```text
+test-engineer (coverage analysis, what to test) ──► /test (test-driven-development + writing-good-tests)
+──► mutation-testing (prove the tests catch bugs) ──► [bug found] /fix
+```
+
+**Steps:**
+1. **Discover the stack first.** Find the test framework, where tests live, how files are named, and the focused and full-suite commands from `package.json`, the README and CI. Never assume `npm test`.
+2. **Plan with `test-engineer`.** It reads the code, finds the public interface, and returns a coverage analysis with recommended tests by priority (Critical: data loss or security; High: core business logic). Cover the happy path, empty input, boundary values (zero, negative, the last day of the month), error paths and concurrency. Test at the lowest level that captures the behavior: pure proration math is a small unit test.
+3. **Write them by `references/writing-good-tests.md`.** Test state, not interactions; DAMP over DRY; real implementations, then fakes, stubs, and mocks last, only at boundaries; Arrange-Act-Assert; one concept per test; names that read like a spec.
+4. **Prove they would fail.** Tests written for existing code pass on the first run, which proves nothing yet. With Stryker set up (`/mutate setup`, Scenario 26), run `/mutate full`, which can be slow on a large repo (`/mutate` on changed files reports `NOT RUN` for a test-only change), and read this file's row: below 85% fails, 90% is the target. Kill each survivor by adding the missing assertion. Without Stryker, invert one condition by hand, run the suite, and restore the file.
+5. **Don't fix bugs in this PR.** A test that shows a real bug becomes a `/fix` with its own Prove-It reproduction test. This PR only adds tests.
+
+**Copy-Paste Prompt:**
+```text
+Use the test-engineer persona to analyze src/lib/billing/proration.ts and list the tests
+it needs by priority. Then write them following test-driven-development and
+references/writing-good-tests.md, using this repo's own test command. Don't change the
+source. If a test exposes a bug, stop and tell me. Finish with /mutate full and list the
+surviving mutants in proration.ts with the assertion that would kill each.
+```
+
+**Personas:** `test-engineer` (essential; `/test` itself runs in the main session and does not spawn it). **Mode:** `focused` (tests only).
+
+**Done Looks Like:**
+- Every recommended Critical and High test exists, named as a behavior
+- The file's mutation score is at least 85%, or each survivor is listed with its missing test
+- Any bug found has its own issue or `/fix`, not a silent change in this PR
+
+---
+
+## Scenario 45: CI Is Slow, or Adding an Agent Step to CI
+
+**Situation:** Every LMS pull request waits 18 minutes because CI runs the whole Vitest suite and Playwright for every change, docs-only PRs included. You also want an agent to triage red builds.
+
+**Skill Chain:**
+```text
+ci-cd-and-automation (CI Optimization ──► Test Impact Analysis ──► Agents as Pipeline Steps)
+  ──► context-engineering ("Verifying your work" block for the fast local commands)
+```
+
+**Steps:**
+1. **Work down the CI Optimization tree** once the pipeline passes 10 minutes, in order of impact: cache the package manager (the `setup-node` cache option, not `node_modules`), split lint, typecheck, test and build into parallel jobs, add path filters (skip e2e for docs-only PRs), shard with a matrix, move slow tests to a schedule, and only then use larger runners. Never skip or disable a gate to go faster.
+2. **Add Test Impact Analysis:** pull requests run only the affected tests (`npx vitest --changed origin/main`); the default branch or a nightly job runs the full suite. If main catches a failure the PR missed, widen the selection or add the file to a "run everything" path filter; don't just rerun.
+3. **Keep the inner loop short:** a local test command that finishes in about two minutes, plus a faster subset per area (`npm test -- src/orders` style). Put them, with their healthy output, in the rules file's "Verifying your work" block so agents run them instead of the 20-minute suite.
+4. **Add the agent step read-only first:** triage a failed build (which change, which test, likely cause), summarize a flaky test's history, comment on the PR, all with a read-only token. Writes come only as PRs that pass the same checks. No CI agent gets a token that can push to the default branch.
+5. **Tier autonomy by environment:** dev/preview free, staging deploys a reviewed change with a human notified, production only prepares the release and rollback while a human authorizes (`shipping-and-launch`). Rehearse the rollback workflow from `references/pipelines-and-deployment.md` on staging regularly.
+
+**Copy-Paste Prompt:**
+```text
+Use ci-cd-and-automation. Our PR pipeline takes 18 minutes. Apply the CI Optimization
+steps in order of impact (dependency cache, parallel lint/typecheck/test/build jobs,
+path filters, sharding) and add Test Impact Analysis: affected tests on PRs with
+npx vitest --changed origin/main, the full suite on main and nightly. Add a read-only
+agent step that triages failed builds and comments on the PR; it must not hold a
+token that can push to main or deploy. Put the fast per-area test commands in the
+"Verifying your work" block of CLAUDE.md. Show me the workflow diff first.
+```
+
+**Personas:** none. **Mode:** `focused` for the speed-ups (the workflow file reverts cleanly); `full` if the agent step gets any write or deploy token.
+
+**Done Looks Like:**
+- The PR pipeline runs in under 10 minutes, and the full suite still runs on main or nightly
+- Agent steps are read-only or write only through PRs, and cannot deploy to production
+- The rules file names a fast local command and what passing output looks like
+
+---
+
+## Scenario 46: Shipping the Mobile App Build
+
+**Situation:** The LMS web release is done and you need the iOS and Android builds for the stores. Last time a device build shipped with a dev live-reload URL and the textbook list showed a blank white screen offline.
+
+**Skill Chain:**
+```text
+capacitor-mobile (Step 1 boundary ──► Step 4 build & sync ──► Step 5 release readiness)
+  ──► browser-testing-with-devtools (real WebView console and network)
+  ──► shipping-and-launch (pre-launch checklist + mobile release checks) ──► a human uploads
+```
+
+**Steps:**
+1. **Check the static boundary:** `adapter-static` with `fallback: 'index.html'` and `ssr = false`; client env vars declared `{ public: true, static: true }` in `src/env.ts` and imported from `$app/env/public`; API calls use `PUBLIC_API_BASE_URL`, never relative `/api/...`; backend CORS allows `capacitor://localhost` and `https://localhost`.
+2. **Build and sync:** `npm run build`, `svelte-check`, then `npx cap sync`. Never edit the generated files in `android/app/src/main/assets/public` or `ios/App/App/public`.
+3. **Inspect the real WebViews:** Android through `chrome://inspect/#devices`, iOS through Safari, Develop menu. Look for mixed content, CORS rejections, `SameSite` cookie blocking and unhandled rejections; the console should be clean. Check safe-area insets, `dvh` layout, the keyboard over forms, and 44×44px touch targets.
+4. **Run the release readiness list:** bump `versionCode`/`versionName` (Android) and `CFBundleVersion`/`CFBundleShortVersionString` (iOS); no dev `server.url` in `capacitor.config.ts`; debug flags and verbose native logging off; offline and poor-network screens show an error with retry, not a blank page.
+5. **Hand over the release:** finish the `shipping-and-launch` checklist, including the `src/env.ts` validation in the target environment. The agent doesn't install native SDKs or run store uploads, and it lists every device or simulator check it couldn't run. A human uploads to the stores.
+
+**Copy-Paste Prompt:**
+```text
+Use capacitor-mobile and shipping-and-launch to prepare the iOS and Android release.
+Run npm run build, svelte-check and npx cap sync, and show the output. Check the
+release readiness list: version numbers bumped on both platforms, no server.url in
+capacitor.config.ts, debug logging off, an offline state with retry. Confirm client
+env vars are { public: true, static: true } and API calls use PUBLIC_API_BASE_URL.
+Don't install native SDKs or upload to the stores; list every device or simulator
+check you couldn't run so I can do it.
+```
+
+**Personas:** optional `web-performance-auditor` (WebView cold start from large JS bundles, heavy animations on mobile). **Mode:** `full` (a published store release is a one-way door).
+
+**Done Looks Like:**
+- Build, `svelte-check` and `npx cap sync` output shown clean, with no `server.url` override
+- Native version numbers bumped on both platforms
+- A list of device checks done and not done, and a human doing the store upload
+
+---
+
+## Scenario 47: Cutting a Versioned Release and Changelog
+
+**Situation:** The LMS exposes an API that the mobile app and a partner school's integration call. Since the last tag you added bulk PDF upload, fixed quiz timer drift, and changed what an expired subscription returns. You need the version number and a changelog.
+
+**Skill Chain:**
+```text
+git-workflow-and-versioning (SemVer bump ──► changelog ──► tag)
+  ──► documentation-and-adrs (Changelog Maintenance) ──► [breaking] deprecation-and-migration
+  ──► shipping-and-launch (/ship-check go/no-go)
+```
+
+**Steps:**
+1. **Pick the bump from what consumers can observe:** breaking → MAJOR, new and backward-compatible → MINOR, backward-compatible fix → PATCH. A "small fix" that changes behavior consumers relied on (Hyrum's Law) is a major. When unsure whether it breaks, assume it does.
+2. **Write the changelog for humans:** a curated entry grouped by `Added / Changed / Fixed / Deprecated / Removed / Security`, newest on top, each line about user impact with its PR number, not a dump of commit messages. Next time, write each entry in the change itself while the impact is fresh.
+3. **Breaking changes get a migration note and a deprecation window**, following `deprecation-and-migration` (Scenario 31).
+4. **Tag it, and let the tag be the source of truth:** `git tag -a v1.4.0 -m "Release 1.4.0"`, then `git push origin v1.4.0`. Derive the version from the tag instead of hand-editing it in several files. Pushing the tag publishes the release, so a human says yes first.
+5. **Ship it:** `/ship-check` gives the go/no-go and the rollback plan (it skips the PR body for a release tag), and `shipping-and-launch` runs the rollout. Store builds also bump their native version numbers (Scenario 46).
+
+**Copy-Paste Prompt:**
+```text
+Use git-workflow-and-versioning to cut the next release. List every change since the
+last tag, say what consumers can observe for each, and propose the SemVer bump with
+the reason (if unsure whether something breaks, treat it as breaking). Draft the
+changelog entry grouped by Added / Changed / Fixed / Deprecated / Removed / Security,
+written for users, not as commit messages. Add a migration note for any breaking
+change. Show me the bump and the entry; don't create or push the tag until I say so.
+```
+
+**Personas:** `code-reviewer`, `security-auditor`, `test-engineer` through `/ship-check`. **Mode:** `full` (a published release is a one-way door).
+
+**Done Looks Like:**
+- The bump matches the change, with a reason for each breaking item
+- An annotated tag, with the version derived from it, not hand-edited out of sync
+- A curated changelog entry grouped by impact, plus migration notes for breaking changes
+
+---
+
+## Scenario 48: Capturing the Decisions from a Discussion
+
+**Situation:** A long call about subscriptions settled several things: billing goes through Stripe, not hand-rolled code; the AI student assistant gets a monthly quota per **Seat**; school accounts are out of scope for now. Nothing is written down, and `DEC-004` already covers part of billing.
+
+**Skill Chain:**
+```text
+interview-me (read glossary + past DEC-* ──► one question at a time ──► restate with Decisions line
+  ──► numbered menu) ──► intent ──► glossary ──► documentation-and-adrs (Proposed DEC-*)
+  ──► spec-driven-development (draft, stops at its approval gate)
+```
+
+**Steps:**
+1. **Read before asking:** root `GLOSSARY.md`, then only the `DEC-*` records that touch billing (through `.engineering/INDEX.md` when it exists, otherwise by file name; never bulk-load), plus any spec in `docs/specs/` and intent note in `.engineering/intent/`. Don't ask what an `Accepted` decision already settles; a clash with one, or with a glossary term, becomes a question with a guess.
+2. **Interview one question at a time**, each with the agent's guess, starting from a one-sentence hypothesis and a confidence number (with a reason when below about 70%).
+3. **Confirm the restate:** Outcome, User, Why now, Success, Constraint, Out of scope, and **Decisions**, each as "X, not Y" (or "none"). A decision that overrides an old one names it ("supersedes DEC-004"). Only an explicit yes counts; "sounds good" gets "Anything you'd refine?".
+4. **Pick from the numbered menu:** 1 Save intent → `.engineering/intent/<topic>.md`, 2 Glossary terms → `GLOSSARY.md`, 3 Record decisions → `.engineering/decisions/DEC-NNN-<slug>.md` (Proposed), 4 Draft spec → `docs/specs/<feature>.md`. Reply with numbers (`1 3`), `all` or `none`. The agent stops its turn after showing the menu.
+5. **Let it run the picks** in the order intent, glossary, decisions, spec, with no extra yes per item. Decisions use the `documentation-and-adrs` Decision Template (Status, Date, Context, Decision, Alternatives Considered, Consequences), numbered after the highest `DEC-`, and stay `Proposed`. The spec stops at its approval gate. It then lists the paths it wrote.
+6. **Accept later, as a human:** move a record to `Accepted` yourself. A changed decision gets a new record that supersedes the old one; old records are never deleted.
+
+**Copy-Paste Prompt:**
+```text
+Interview me about what we decided on today's subscriptions call, one question at a
+time with your guess. First read GLOSSARY.md and the DEC-* records that touch billing,
+and ask about any clash. In the restate, include the Decisions line ("X, not Y") and
+name any decision it supersedes. Then show the numbered next-steps menu and stop.
+```
+then reply, for example: `all` or `1 3`.
+
+**Personas:** none. **Mode:** Define (interactive only; not for CI or scheduled runs). In a repository you don't own, the `.engineering/` items are left out of the menu.
+
+**Done Looks Like:**
+- A confirmed restate with Out of scope and Decisions lines, and an explicit yes
+- Each new `DEC-NNN` is `Proposed`, numbered after the highest existing one, and written from the template
+- A list of every path written, and nothing done that you didn't pick
+
+---
+
 ## Quick Index: Scenario → Skills → Command → Personas → Mode
 
 | # | Scenario | Key Skills | Command | Personas | Mode |
@@ -1343,6 +1839,19 @@ show me the file before writing it.
 | 33 | Learn from shipped work | `anti-slop-engineering` (review mining), `context-engineering` (ladder) | `/retro` | — | read-only → `focused` per proposal |
 | 34 | Rule with no exceptions | `constraint-driven-development`, `context-engineering` | — (`hooks/guard.sh`) | — | `focused` |
 | 35 | Tune review (`REVIEW.md`) | `code-review-and-quality`, `anti-slop-engineering` | `/review`, `/retro` | reviewer | `focused` |
+| 36 | Pick a skill or command | `using-agent-skills` | `/onboard` `/fix` `/feature` `/retro` | — | set by the skill you land on |
+| 37 | UI bug only in the browser | `browser-testing-with-devtools`, `debugging-and-error-recovery`, `test-driven-development`, `frontend-ui-engineering` | `/fix` | — | `focused` |
+| 38 | Page got slow | `performance-optimization`, `frontend-ui-engineering` (Modern Web Guidance) | `/webperf` | **perf** | Assessment → `focused` |
+| 39 | Make one screen accessible | `accessibility-engineering`, `frontend-ui-engineering` | `/a11y` | **a11y** | Assessment → `focused` |
+| 40 | Production alert / incident | `observability-and-instrumentation`, `shipping-and-launch`, `debugging-and-error-recovery` | `/fix` → `/retro` | — | by Merge Danger |
+| 41 | Leaked secret or reported vulnerability | `security-and-hardening`, `constraint-driven-development` (gitleaks), guard hook | `/fix` | security | `full` |
+| 42 | Major dependency or framework upgrade | `source-driven-development`, `test-driven-development`, `incremental-implementation`, `deprecation-and-migration` | — | opt. security, reviewer | `full` |
+| 43 | Start `GLOSSARY.md` and `CODING_STANDARDS.md` | `anti-slop-engineering`, `interview-me`, `code-review-and-quality`, `documentation-and-adrs` | `/onboard` | — | `onboarding` |
+| 44 | Add tests to untested code | `test-driven-development`, `mutation-testing` | `/test`, `/mutate full` | test | `focused` |
+| 45 | Slow CI / agent step in CI | `ci-cd-and-automation`, `context-engineering` | — | — | `focused` / `full` (agent token) |
+| 46 | Ship the mobile build | `capacitor-mobile`, `browser-testing-with-devtools`, `shipping-and-launch` | — | opt. perf | `full` |
+| 47 | Version bump, tag, changelog | `git-workflow-and-versioning`, `documentation-and-adrs`, `deprecation-and-migration` | `/ship-check` | reviewer, security, test | `full` |
+| 48 | Capture decisions from a discussion | `interview-me`, `documentation-and-adrs`, `spec-driven-development` | — | — | Define |
 
 ### Golden Rules
 - **Assessment never edits code.** Fixes come later, each in its own mode.
@@ -1357,3 +1866,4 @@ show me the file before writing it.
 - **Never lower a threshold to pass.** Fix the cause or record an exception with an owner and an expiry.
 - **A mistake made twice moves up the ladder:** rules-file line → skill → hook or lint. `/retro` finds the repeats.
 - **Agents prepare, humans deploy to production.**
+- **Read the root records first.** `GLOSSARY.md`, `CODING_STANDARDS.md`, `CONSTRAINTS.md` and `REVIEW.md` are read when they exist; agents propose changes and write them only after a yes.

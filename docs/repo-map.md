@@ -83,7 +83,7 @@ Each directory holds a `SKILL.md` with `name` and `description` frontmatter. An 
 | Phase | Skill | What it does |
 |---|---|---|
 | Meta | `using-agent-skills` | Router: decides which skill applies to the task at hand (only needed on hosts without native description routing) |
-| Define | `interview-me` | One-question-at-a-time interview until intent is ~95% clear |
+| Define | `interview-me` | One-question-at-a-time interview until intent is ~95% clear. Reads root `GLOSSARY.md` and past `DEC-*` records first; ends with a Decisions line and one numbered next-steps menu (intent, glossary terms, `Proposed` decision records, spec) |
 | | `idea-refine` | Divergent → convergent refinement of a vague idea (`references/examples.md`, `references/frameworks.md`, `references/refinement-criteria.md`, `scripts/idea-refine.sh`) |
 | | `spec-driven-development` | Writes a spec/PRD with objectives, structure, testing, and boundaries before code |
 | | `constraint-driven-development` | Writes `CONSTRAINTS.md` (the project's quality bar with real numbers) and guards against agents weakening it (`references/floor-guard.md`, `scripts/quality-gate.mjs`); rules for writing hooks for rules with no exceptions |
@@ -91,14 +91,14 @@ Each directory holds a `SKILL.md` with `name` and `description` frontmatter. An 
 | Build | `incremental-implementation` | Thin, verified vertical slices, one commit per slice |
 | | `test-driven-development` | Red-green-refactor; Prove-It pattern for bugs (`references/writing-good-tests.md`), with the failing reproduction test committed before the fix |
 | | `context-engineering` | Sets up rules files (about one page, with a "Verifying your work" block) and progressive context loading for agents; escalation ladder for repeated mistakes (rules-file line → skill → hook or lint) |
-| | `source-driven-development` | Grounds decisions in official docs, with citations |
+| | `source-driven-development` | Grounds decisions in official docs, with citations; lists `modern-web-guidance` as a web-standards source |
 | | `doubt-driven-development` | Fresh-context adversarial review of non-trivial decisions |
-| | `frontend-ui-engineering` | Svelte 5 / SvelteKit / Tailwind v4 accessible, responsive UI |
+| | `frontend-ui-engineering` | Svelte 5 / SvelteKit / Tailwind v4 accessible, responsive UI. Uses the Chrome team's external `modern-web-guidance` skill when it is installed (or via `npx`) |
 | | `capacitor-mobile` | Capacitor iOS/Android wrappers around SvelteKit (`adapter-static`, safe areas, native guards) |
 | | `api-and-interface-design` | Stable APIs, contracts, module boundaries, error shapes |
 | Verify | `browser-testing-with-devtools` | Real-browser DOM, console, network, and screenshot evidence via Chrome DevTools MCP |
 | | `debugging-and-error-recovery` | Systematic root-cause debugging before fixing |
-| | `mutation-testing` | StrykerJS kill-rate gate on changed files, HTML + JSON reports (`scripts/mutation-gate.mjs`) |
+| | `mutation-testing` | StrykerJS kill-rate gate on changed files, HTML + JSON reports and `summary.md` that lead with survived and uncovered mutants, worst file first (`scripts/mutation-gate.mjs`) |
 | Review | `code-review-and-quality` | Five-axis review (correctness, readability, architecture, security, performance) with severity labels (`references/review-checklist.md`); follows root `REVIEW.md` when present and checks the diff against its plan task |
 | | `code-simplification` | Reduces complexity without changing behavior |
 | | `security-and-hardening` | Vulnerability hardening, auth, input handling, secrets (`references/hardening-patterns.md`) |
@@ -218,7 +218,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | Path | What it is |
 |---|---|
 | `engineering-playbook-20-scenarios.md` / `.pdf` | Full playbook: 20 real-world scenarios applying skills, personas, and anti-slop |
-| `scenarios-field-guide.md` | Copy-paste field guide of 35 scenarios: the 20 playbook scenarios condensed, plus 15 everyday operations (opening a PR, review comments, issue maps, pruning `AGENTS.md`, moving ADRs into `.engineering/`, mutation testing, `/retro`, guard hooks, `REVIEW.md`, …) |
+| `scenarios-field-guide.md` | Copy-paste field guide of 48 scenarios: the 20 playbook scenarios condensed, plus 28 everyday operations (opening a PR, review comments, issue maps, pruning `AGENTS.md`, mutation testing, `/retro`, guard hooks, `REVIEW.md`, picking a skill, browser UI bugs, slow pages, accessibility, incidents, leaked secrets, major upgrades, glossary and standards, adding tests, CI speed, mobile and versioned releases, capturing decisions, …). Its decision tree and Quick Index map every scenario to skills, commands, personas and mode |
 | `playbook/` | Interactive HTML course built from the playbook (`index.html`, `lessons/`, `reference/`, `assessment.html`) |
 | `agent-factory-design.md` | Proposed design for unattended issue-to-PR agents |
 
@@ -230,11 +230,12 @@ These are not part of this repo. Skills write them into the project you're worki
 |---|---|
 | `docs/specs/<feature>.md` / `docs/specs/<feature>-<change>.md` / `docs/specs/<initiative>/` | `/spec`, `/feature`, `spec-driven-development` |
 | `.engineering/plans/<feature>.md` | `/planer`, `/feature`, `planning-and-task-breakdown` |
-| `.engineering/intent/<topic>.md` | `interview-me` (only when you confirm) |
+| `.engineering/intent/<topic>.md` | `interview-me` (only when you pick it from its menu) |
 | `.engineering/ideas/<idea>.md` | `idea-refine` (only when you confirm) |
 | `docs/runbooks/<alert>.md` | `observability-and-instrumentation`: one runbook per alert |
 | `CONSTRAINTS.md` | `/constraints`, `constraint-driven-development` |
-| `.engineering/decisions/DEC-NNN-<slug>.md` | `documentation-and-adrs`, `anti-slop-engineering` |
+| `GLOSSARY.md` and `CODING_STANDARDS.md` (project root; never copied under `.engineering/`) | Humans approve. `interview-me`, `spec-driven-development`, `documentation-and-adrs` propose glossary terms; `code-review-and-quality`, `documentation-and-adrs` and `/retro` propose standards |
+| `.engineering/decisions/DEC-NNN-<slug>.md` | `documentation-and-adrs`, `anti-slop-engineering`; `interview-me` writes them as `Proposed` when you pick them from its menu |
 | `stryker.config.mjs`, `scripts/mutation-gate.mjs`, `check:mutation` / `check:mutation:full` npm scripts | `/mutate setup`, `mutation-testing` |
 | `reports/mutation/` (`gate.html`, `mutation.html`, `mutation.json`, `summary.md`; gitignored) | `/mutate`, `check:mutation`: the kill-rate gate's reports, written even when the gate fails |
 | `.engineering/` vault foundations (`INDEX.md`, `ARCHITECTURE.md`, `OWNERSHIP.md`, `invariants/registry.md`, `changes/CHG-*`) | `anti-slop-engineering` (or `/onboard`), only when the repo opts in through `onboarding` |
