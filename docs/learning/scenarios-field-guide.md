@@ -1,6 +1,6 @@
-# 32 Scenarios: Field Guide
+# 35 Scenarios: Field Guide
 
-> **Scope:** A condensed, copy-paste companion to [The Complete Engineering Playbook: 20 Practical Scenarios](engineering-playbook-20-scenarios.md), plus 12 everyday operations (scenarios 21–32, Part G) that the full playbook doesn't cover. Each scenario is mapped to the **29 workflow skills**, the **14 command skills**, the **5 personas**, and the `anti-slop-engineering` modes (`full` / `focused` / `onboarding` / `audit`). Where this guide and a skill disagree, the skill wins.
+> **Scope:** A condensed, copy-paste companion to [The Complete Engineering Playbook: 20 Practical Scenarios](engineering-playbook-20-scenarios.md), plus 15 everyday operations (scenarios 21–35, Part G) that the full playbook doesn't cover. Each scenario is mapped to the **29 workflow skills**, the **15 command skills**, the **5 personas**, and the `anti-slop-engineering` modes (`full` / `focused` / `onboarding` / `audit`). Where this guide and a skill disagree, the skill wins.
 > **Designed for:** Quick lookup: pick your scenario, copy the prompt, follow the chain. For the reasoning behind each step, read the full playbook.
 > **Example stack:** SvelteKit 5 · TypeScript · Tailwind v4 · Node.js · Supabase Postgres · external AI · Capacitor (an LMS with scanned PDF textbooks, an AI student assistant, and subscriptions).
 
@@ -55,7 +55,10 @@ What are you facing?
     ├── "Docs no longer match the code"        → S29 Doc drift           (focused)
     ├── "Works but hard to read"               → S30 Simplify            (focused)
     ├── "Remove an old feature / API"          → S31 Deprecation         (focused → full)
-    └── "30 mixed changes, uncommitted"        → S32 Split commits       (per concern)
+    ├── "30 mixed changes, uncommitted"        → S32 Split commits       (per concern)
+    ├── "Same mistakes keep shipping"          → S33 Retro               (read-only)
+    ├── "This rule must never be broken"       → S34 Guard hook          (focused)
+    └── "Tune how reviews work here"           → S35 REVIEW.md           (focused)
 ```
 
 ---
@@ -66,6 +69,7 @@ What are you facing?
 - *Two-way door:* cheap to revert. *One-way door:* destructive migration, data deletion, public contract removal, published release.
 - *Blast radius:* `isolated` · `module` · `cross-service` · `all-users` · `consumers`.
 - A one-way door, or a blast radius beyond the changed module, always means **`full`** with a human merge decision.
+- *Risk level* follows from Merge Danger and says what the human reviews: `exploration` (prototype or off-by-default flag: skims intent), `routine` (two-way door inside one module: reads the tests and the evidence), `critical` (one-way door, wider blast radius, or auth, payments, data or security: reads every line). State it next to Merge Danger; when unsure, pick the higher level. A root `REVIEW.md` can redefine the levels (Scenario 35).
 
 | Mode | Use For | What It Does |
 |---|---|---|
@@ -75,7 +79,7 @@ What are you facing?
 | **`audit`** / Assessment | Audits, reviews, evaluations | Read-only. Pinned SHA. **Zero code edits.** `anti-slop-engineering` `audit` mode separates confirmed defects from inferred risks. Fixes come later in `full` or `focused` mode. |
 
 **Command shortcuts** (user-invoked command skills; use `/agent-skills:<name>` where a host has a built-in with the same name, e.g. `/review`):
-`/spec` → `spec-driven-development` · `/planer` → `planning-and-task-breakdown` · `/build` → `incremental-implementation` + `test-driven-development` · `/test` → TDD / Prove-It · `/review` → `code-review-and-quality` · `/code-simplify` → `code-simplification` · `/constraints` → `constraint-driven-development` · `/ship-check` → persona fan-out + go/no-go + anti-slop PR body · `/a11y` → `accessibility-auditor` · `/webperf` → `web-performance-auditor` · `/mutate` → `mutation-testing` (`setup` / changed files / `full`) · `/onboard` → read-only first session · `/fix` → bug end to end · `/feature` → spec to PR body
+`/spec` → `spec-driven-development` · `/planer` → `planning-and-task-breakdown` · `/build` → `incremental-implementation` + `test-driven-development` · `/test` → TDD / Prove-It · `/review` → `code-review-and-quality` · `/code-simplify` → `code-simplification` · `/constraints` → `constraint-driven-development` · `/ship-check` → persona fan-out + go/no-go + anti-slop PR body · `/a11y` → `accessibility-auditor` · `/webperf` → `web-performance-auditor` · `/mutate` → `mutation-testing` (`setup` / changed files / `full`) · `/onboard` → read-only first session · `/fix` → bug end to end · `/feature` → spec to PR body · `/retro` → look back at what shipped and propose a rule, check or eval for each repeated mistake (read-only)
 
 **The 7 steps (`full`):**
 ```text
@@ -526,6 +530,7 @@ debugging-and-error-recovery + observability-and-instrumentation
 **Steps:**
 1. **Evidence first:** server logs, proxy/hosting timeouts, SSE termination, and the AI `finish_reason`. If the logs can't show this, **add `requestId`, `finish_reason`, and chunk count first.**
 2. **Falsifiable hypothesis → deterministic repro:** for example, a mocked SSE event split across packets (`data: {"delta":"Hel` + `lo"}\n\n`), as a failing test.
+   **Commit that failing test on its own before the fix.** From then on the fix must not change it, and any change shows in the diff. With a guard hook, protect the test file until the fix is verified (Scenario 34).
 3. **Minimal fix:** for example, buffer partial lines with `TextDecoder({ stream: true })` and flush at the end. Don't touch unrelated prompt code.
 4. **Prove it:** the test fails without the fix and passes with it on clean `HEAD`, and the logs record `stream_completed`.
 
@@ -747,7 +752,7 @@ anti-slop-engineering (onboarding) + ci-cd-and-automation + git-workflow-and-ver
 **Steps:**
 1. **Thin rule files:** a roughly 40-line `AGENTS.md` (stack, exact commands, context-loading order, skill routing) and a `CLAUDE.md` that points to it. **Never copy agent-skills' own `AGENTS.md`/`CLAUDE.md`.**
 2. **Minimum `.engineering/`:** `INDEX.md`, `GLOSSARY.md` (5–10 terms), `CODING_STANDARDS.md` (1 page), `OWNERSHIP.md`, and `invariants/registry.md` (2–3 starters: "CI passes on `HEAD`", "RLS on `public.*`"). Create `decisions/` and `changes/` **lazily**.
-3. **GitHub:** a 7-section `.github/pull_request_template.md`, labels (`epic`, `bug`, `security`, `p0-blocker`), and `ci.yml` running type-check, lint, unit tests, and a secret scan.
+3. **GitHub:** a 7-section `.github/pull_request_template.md`, labels (`epic`, `bug`, `security`, `p0-blocker`), and `ci.yml` running type-check, lint, unit tests, and a secret scan. As the suite grows, PRs run only the affected tests and `main` (or a nightly job) runs the full suite (`ci-cd-and-automation`, "Test Impact Analysis"). An agent in CI starts read-only and writes only through PRs.
 4. **Starter skills:** `spec-driven-development`, `test-driven-development`, and `code-review-and-quality`. Specialist skills load on demand.
 
 **Copy-Paste Prompt:**
@@ -793,6 +798,7 @@ planning-and-task-breakdown ──► anti-slop-engineering (full P0 / focused P
    ```
 3. **Disjoint ownership:** Claude Code = Track A (backend/RLS/API), Antigravity = Track B (UI/a11y/browser proof). Every PR proves on clean `HEAD`.
 4. **Go/No-Go gate:** 0 open P0s, all 8 Issues closed with evidence, rollback tested, migrations verified on a staging clone, alerts active, and a **human release owner signs off**.
+5. **Agents prepare, humans deploy.** The agent builds, tests and stages the release and its rollback; a human runs the production deploy. A guard hook can block the deploy commands and MCP deploy tools so this holds even when an agent forgets (Scenario 34).
 
 **Copy-Paste Prompt:**
 ```text
@@ -815,7 +821,7 @@ and assign disjoint file ownership per track.
 
 # PART G — EVERYDAY OPERATIONS
 
-Scenarios 21–32 are the routine moves between the big scenarios above. They aren't in the full playbook; each one points to the skill that owns the rule.
+Scenarios 21–35 are the routine moves between the big scenarios above. They aren't in the full playbook; each one points to the skill that owns the rule.
 
 ## Scenario 21: Opening a Pull Request
 
@@ -829,7 +835,7 @@ Scenarios 21–32 are the routine moves between the big scenarios above. They ar
 **Steps:**
 1. **Finish the change first.** Anti-slop writes **one** PR body for the finished branch, not one per task. Bodies written mid-branch go stale at the next commit.
 2. **Run `/ship-check`** on the branch. It fans out `code-reviewer`, plus `security-auditor` and `test-engineer` when the change touches their area, then gives GO or NO-GO.
-3. **On GO**, anti-slop picks the mode from **Merge Danger**: `focused` (3 parts) for an isolated, easy-to-revert change; `full` (7 sections, human merge decision) for a one-way door or a wide blast radius.
+3. **On GO**, anti-slop picks the mode from **Merge Danger**: `focused` (3 parts) for an isolated, easy-to-revert change; `full` (7 sections, human merge decision) for a one-way door or a wide blast radius. It also states the **risk level** (`exploration`, `routine`, `critical`), which tells the reviewer how closely to read.
 4. **Evidence names the PR head commit.** Tests, build and `/mutate` results are from the commit being merged, on clean `HEAD`.
 5. **Push and open the PR** with that body. Agents never merge.
 
@@ -845,7 +851,7 @@ open the PR. Do not merge.
 
 **Done Looks Like:**
 - A PR body whose Evidence line names the head commit
-- Merge Danger stated (door + blast radius), and the mode follows from it
+- Merge Danger stated (door + blast radius + risk level), and the mode follows from it
 - NO-GO means no PR body: blockers listed instead
 
 ---
@@ -863,7 +869,7 @@ code-review-and-quality (triage) ──► test-driven-development (fix) ──�
 1. **Triage each comment:** must-fix, question, or preference. Answer questions in the thread; don't change code to end a debate.
 2. **Fix in new commits** on the same branch, each with a test when behavior changes.
 3. **Re-run the checks on the new head** and update the PR body's Evidence line to the new commit. Evidence from an earlier commit doesn't cover later pushes.
-4. **If the same comment keeps coming back** across PRs, turn it into a rule (Scenario 16).
+4. **If the same comment keeps coming back** across PRs, turn it into a rule (Scenario 16), or run `/retro` to find every repeat at once (Scenario 33).
 
 **Copy-Paste Prompt:**
 ```text
@@ -923,19 +929,23 @@ context-engineering (what belongs in a rules file) ──► documentation-and-a
 
 **Steps:**
 1. **Inventory every rules file** the agents load: `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/`, `.github/copilot-instructions.md`, nested ones in subfolders.
-2. **Sort every section into keep / link / delete:**
-   - **Keep:** stack, the commands that build and test, conventions an agent would get wrong, and boundaries ("ask before changing the schema").
+2. **Budget about one page.** Every line is loaded into every session. Keep only what the repository can't show; for the stack and versions, point to `package.json` instead of listing them. On a new repo, let the host draft the file (`/init` in Claude Code), then cut it down.
+3. **Sort every section into keep / link / move up / delete:**
+   - **Keep:** the commands that build and test, a **"Verifying your work"** block (each check command and what healthy output looks like, plus "fix the code, not the test"), conventions an agent would get wrong, mistakes agents keep making, and boundaries ("ask before changing the schema").
    - **Link:** long reference material (architecture, API details, style guide) moves to its own doc and the rules file keeps a one-line pointer, loaded only when the task needs it.
+   - **Move up the ladder:** a procedure becomes a skill; a rule that must always hold becomes a hook or lint rule (Scenario 34). Then delete its line here.
    - **Delete:** text that repeats another file (keep one source and link it), rules the code no longer follows (drift check), and generic advice the agent already follows without being told.
-3. **Check every command it lists still runs.** A wrong command in a rules file costs every session.
-4. **Give the reason instead of shouting.** "Ask before migrations: they can't be rolled back on prod" works better than "NEVER EVER". *(From the agent-harness guidance this repo follows, not from a skill.)*
-5. **Prove it in a fresh session:** ask it how to run the tests, where auth lives, and what it must never do. All three answers should come from the pruned file.
+4. **Check every command it lists still runs.** A wrong command in a rules file costs every session.
+5. **Give the reason instead of shouting.** "Ask before migrations: they can't be rolled back on prod" works better than "NEVER EVER". *(From the agent-harness guidance this repo follows, not from a skill.)*
+6. **Prove it in a fresh session:** ask it how to run the tests, where auth lives, and what it must never do. All three answers should come from the pruned file.
 
 **Copy-Paste Prompt:**
 ```text
-Use context-engineering to prune AGENTS.md and CLAUDE.md. List every section as keep,
-link, or delete with a reason. Check each listed command actually runs, and use the
-documentation-and-adrs drift check on any rule that names code. Move long reference
+Use context-engineering to prune AGENTS.md and CLAUDE.md to about one page. List every
+section as keep, link, move up (skill, hook or lint), or delete with a reason, and make
+sure a "Verifying your work" block lists each check command and its healthy output.
+Check each listed command actually runs, and use the documentation-and-adrs drift check
+on any rule that names code. Move long reference
 material into docs/ with one-line pointers. Show me the plan before editing, then open
 a focused PR.
 ```
@@ -943,7 +953,8 @@ a focused PR.
 **Personas:** none. **Mode:** `focused` (docs only, easy to revert).
 
 **Done Looks Like:**
-- A shorter rules file where every line is true today and appears in one place
+- A rules file of about one page where every line is true today and appears in one place
+- A "Verifying your work" block the agent can check itself against
 - A fresh session answers the three test questions correctly
 
 ---
@@ -1186,6 +1197,113 @@ tests on its own. Put the unfinished feature on its own branch.
 
 ---
 
+## Scenario 33: Learning from What Already Shipped (`/retro`)
+
+**Situation:** The last month had two reverts, a handful of fix-forwards, and the same review comment ("missing auth check") on three PRs. Nobody turned any of it into a rule.
+
+**Skill Chain:**
+```text
+/retro ──► anti-slop-engineering (review mining, steps 1–5) ──► the owning skill for each approved proposal
+```
+
+**Steps:**
+1. **Run `/retro`** with a window and an optional path: `/retro 30d`, `/retro since v2.3.0`, `/retro 90d src/billing`. With no argument it looks back 30 days over the whole repo.
+2. **It collects the history** read-only: reverts, fix commits, fix-forwards, hotspot files, merged PR review comments, bug issues and incident notes. A source it can't reach (no `gh` login, no tracker) is reported as `NOT RUN`, never guessed.
+3. **Only repeats count.** A finding seen at least twice becomes a proposal; a one-off goes to the appendix. A repeat that an existing rule already covers is reported as that rule failing, not as a new rule.
+4. **Each proposal gets one target and one rung** of the escalation ladder (rules-file line → skill → hook or lint), the lowest that works: a rule in `CODING_STANDARDS.md`, a change to `REVIEW.md`, a row in `CONSTRAINTS.md`, an invariant, a regression test or eval, a `DEC-*`, or, last, a line in the rules file.
+5. **It rates past AI review comments** (acted on vs dismissed) and flags noisy categories.
+6. **You approve proposals one by one.** It writes only the ones you say yes to, each through its owning skill.
+
+**Copy-Paste Prompt:**
+```text
+/retro 30d
+```
+or, for one area:
+```text
+/retro 90d src/billing
+```
+
+**Personas:** none. **Mode:** read-only until you approve; each approved proposal is its own `focused` change.
+
+**Done Looks Like:**
+- A report naming the window and the commit it ran on, with every finding linked to a commit, PR or issue
+- One proposal per repeated mistake, with exact text, target file and rung, each marked `human-review-required`
+- Nothing written until you said yes to a specific proposal
+
+---
+
+## Scenario 34: A Rule That Must Never Be Broken (Guard Hook)
+
+**Situation:** An agent "fixed" a bug by editing the reproduction test, and another one nearly ran the production deploy. A line in `AGENTS.md` didn't stop either.
+
+**Skill Chain:**
+```text
+context-engineering (escalation ladder: rung 3) ──► constraint-driven-development ("Hooks for rules with no exceptions") ──► hooks/guard.sh
+```
+
+**Steps:**
+1. **Check it belongs in a hook.** Only rules with no exceptions: a reproduction test stays fixed during a fix, production deploys need a human, generated paths are edited at their source, credentials never reach a file. Everything else stays in the rules file, a skill or CI; a hook that blocks too much gets switched off.
+2. **Copy the hook** into the project: `hooks/guard.sh` → `.claude/hooks/guard.sh` (it needs `jq`).
+3. **Write `.claude/guard.conf`**, one rule per line, fields split by ` :: `. The last field is what the agent sees, so say why and how to get approval:
+   ```text
+   protect      :: tests/regression/issue-42.test.ts    :: reproduction test for #42; ask the user before changing it
+   deny-bash    :: (^|[;&| ])npm run deploy             :: deploys need a human: ask the user to run it
+   deny-tool    :: ^mcp__.*deploy                       :: deploys need a human: ask the user to run it
+   deny-content :: AKIA[0-9A-Z]{16}                     :: looks like an AWS access key; read it from an env var
+   ```
+4. **Register it** as a `PreToolUse` hook in `.claude/settings.json` with the matcher `Edit|Write|MultiEdit|NotebookEdit|Bash|mcp__.*` (the full snippet is in `hooks/GUARD.md`).
+5. **Lift a rule by editing `guard.conf` yourself**, for example deleting the `protect` line once the fix is verified. The agent can't edit the guard or its config through Edit/Write; it can through a shell command, so treat the hook as a guardrail against mistakes, not a security boundary. Must-hold gates also go in managed settings, CI and branch protection.
+
+**Copy-Paste Prompt:**
+```text
+Following hooks/GUARD.md, add the guard hook to this project. Propose a guard.conf
+with only rules that have no exceptions: protect <repro test path>, block our production
+deploy command and any MCP deploy tool, and block AWS keys and private keys in files.
+Every rule's message must say how to get approval. Show me guard.conf and the
+settings.json change before writing them.
+```
+
+**Personas:** none. **Mode:** `focused`.
+
+**Done Looks Like:**
+- A blocked call shows the reason and the human step
+- Only a handful of rules, each one with no exceptions
+- `bash hooks/guard-test.sh` passes in this repo (20 cases); in your project, one test call per rule is blocked as expected
+
+---
+
+## Scenario 35: Tuning How Reviews Work Here (`REVIEW.md`)
+
+**Situation:** Reviews post 20 nits each, re-check formatting CI already enforces, and review generated code. The tech lead wants one place to tune this for the repo.
+
+**Skill Chain:**
+```text
+code-review-and-quality (reads REVIEW.md) ──► anti-slop-engineering (risk levels) ──► /retro (tuning from past reviews)
+```
+
+**Steps:**
+1. **Create root `REVIEW.md`** from the format in `references/knowledge-map.md` ("Review guide"): an owner and `Approved` date, the review passes, what counts as Important vs Nit, a nit cap, paths to skip, and what a human reviews at each risk level.
+2. **Keep it to how review is done.** It cites rule IDs from `CODING_STANDARDS.md` and rows from `CONSTRAINTS.md`; it never restates a rule or a number.
+3. **`/review` and the `code-reviewer` persona follow it:** they run its passes, skip its paths, keep to the nit cap (and say how many nits they dropped), and check the diff against the plan task in `.engineering/plans/<feature>.md`. Work beyond the task is a required finding. A ⚑ rule or a security finding is never skipped.
+4. **Agents only propose changes.** `/review` or `/retro` show the exact edit; it lands after a human yes. Without a `REVIEW.md`, review works as before.
+
+**Copy-Paste Prompt:**
+```text
+Draft a root REVIEW.md for this repo using the "Review guide" format in the knowledge
+map: passes, Important vs Nit, a nit cap of 5, paths to skip (generated code, lockfiles,
+anything CI enforces), and what a human reviews at each risk level. Cite
+CODING_STANDARDS.md and CONSTRAINTS.md instead of restating them. Name me as owner and
+show me the file before writing it.
+```
+
+**Personas:** none (the `code-reviewer` persona follows the file once it exists). **Mode:** `focused`.
+
+**Done Looks Like:**
+- One root `REVIEW.md` with an owner and an `Approved` date
+- The next `/review` keeps to its passes, skip list and nit cap, and checks the plan task
+
+---
+
 ## Quick Index: Scenario → Skills → Command → Personas → Mode
 
 | # | Scenario | Key Skills | Command | Personas | Mode |
@@ -1222,6 +1340,9 @@ tests on its own. Put the unfinished feature on its own branch.
 | 30 | Simplify | `code-simplification` | `/code-simplify` | opt. reviewer | `focused` |
 | 31 | Remove a feature / API | `deprecation-and-migration`, `api-and-interface-design` | — | opt. security | `focused` → `full` |
 | 32 | Split messy changes | `git-workflow-and-versioning` | — | — | per concern |
+| 33 | Learn from shipped work | `anti-slop-engineering` (review mining), `context-engineering` (ladder) | `/retro` | — | read-only → `focused` per proposal |
+| 34 | Rule with no exceptions | `constraint-driven-development`, `context-engineering` | — (`hooks/guard.sh`) | — | `focused` |
+| 35 | Tune review (`REVIEW.md`) | `code-review-and-quality`, `anti-slop-engineering` | `/review`, `/retro` | reviewer | `focused` |
 
 ### Golden Rules
 - **Assessment never edits code.** Fixes come later, each in its own mode.
@@ -1234,3 +1355,5 @@ tests on its own. Put the unfinished feature on its own branch.
 - **One PR body per PR, written when the branch is done.** Evidence names the head commit; re-run it after every push.
 - **Link existing docs, don't copy them.** One glossary, one decision log, one source per rule.
 - **Never lower a threshold to pass.** Fix the cause or record an exception with an owner and an expiry.
+- **A mistake made twice moves up the ladder:** rules-file line → skill → hook or lint. `/retro` finds the repeats.
+- **Agents prepare, humans deploy to production.**
