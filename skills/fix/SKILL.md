@@ -22,6 +22,8 @@ Invoke the agent-skills:debugging-and-error-recovery skill.
 
 Invoke the agent-skills:test-driven-development skill using its Prove-It pattern: write a test that reproduces the bug and confirm it **fails** for the reason found in Step 1.
 
+Commit the failing test on its own before Step 3 (or stage it, if the user has not authorized commits). From here on, the fix must not change it. If the project uses a guard hook, offer to add a `protect` rule for the test now and to remove it after the fix is verified; the user makes both edits.
+
 ## Step 3 — Minimal fix
 
 Fix only the proven root cause. Then run the full test suite, type-check, lint, and build.
@@ -62,7 +64,7 @@ Open the pull request only if the user asked for it, and never merge it.
 ## Rules
 
 1. No code edits before the bug is reproduced and the root cause is proven.
-2. The regression test must fail before the fix and pass after it.
+2. The regression test must fail before the fix and pass after it, unchanged after Step 2.
 3. Fix the root cause only; refactors go in a separate change.
 4. Merge danger picks the mode, not line count.
 5. `/fix` never merges.

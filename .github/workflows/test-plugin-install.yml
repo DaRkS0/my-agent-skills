@@ -160,6 +160,9 @@ jobs:
       - name: Test simplify-ignore hook
         run: PATH="${BASH_PATH_PREFIX}$PATH" bash hooks/simplify-ignore-test.sh
 
+      - name: Test guard hook
+        run: PATH="${BASH_PATH_PREFIX}$PATH" bash hooks/guard-test.sh
+
   validate:
     name: Validate plugin structure
     needs: [validate-skills, validate-commands, validate-platforms]
