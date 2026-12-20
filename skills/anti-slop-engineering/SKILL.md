@@ -49,7 +49,7 @@ Pick the lightest mode that matches the change's blast radius:
   | `routine` | Two-way door, blast radius within the changed module | The tests and the Evidence; spot-checks the diff |
   | `critical` | One-way door, blast radius beyond the module, or auth, payments, data, or security | Every line, plus the decision briefs; `human-review-required` |
 
-  State the risk level next to Merge Danger in the PR body. When unsure between two levels, pick the higher one.
+  State the risk level next to Merge Danger in the PR body. When unsure between two levels, pick the higher one. The risk level does not pick the mode: a small two-way fix in auth, payments, data, or security can stay `focused` (Template 3A) and is still `critical`, so its PR body routes the merge to a human (`human-review-required`) and the human reads every line.
 - **`onboarding` — Opt-In Vault Bootstrap:** Inspect stack boundaries, existing governance docs, and accessible PR review history to propose `.engineering/` foundations (`Proposed` invariants and `Proposed` decisions) for explicit human sign-off. See `references/workflow-protocols.md#7-onboarding--bootstrap-an-opt-in-engineering-vault`.
 - **`audit` — Read-Only Findings Report:** No change is packaged, so skip Steps 1–6 and follow `references/audit-protocol.md`: label the mechanism and the impact separately, sweep documented known gaps, compare decisions across layers, give every finding its trigger conditions, and keep governance commentary out of the report.
 

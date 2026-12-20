@@ -185,10 +185,11 @@ Use for `focused` mode (small bugfixes ≤ ~30 lines and isolated improvements w
 - **Invariants:** <applicable rule IDs or standards> → **PASS** *(omit when no repository invariant applies)*
 
 ## Merge Danger
-**Door:** two-way · **Blast Radius:** <one word, e.g. `isolated`> · **Risk level:** <`exploration` or `routine`>
+**Door:** two-way · **Blast Radius:** <one word, e.g. `isolated`> · **Risk level:** <`exploration`, `routine`, or `critical` (a small fix in auth, payments, data, or security)>
 
 ## Decisions / Risks
-*(Include only when an accepted risk, deferred item, or human decision exists; omit this heading entirely when none exist.)*
+*(Include only when an accepted risk, deferred item, or human decision exists, or the risk level is `critical`; omit this heading entirely when none apply.)*
+- *(Risk level `critical`)* **Merge decision:** a human reads every line and decides the merge (Decided By: `human-review-required`).
 - **Needs human sign-off:** <trade-off or residual risk> (Decided By: `human-review-required`, or the approving `@human-owner` once signed off)
   *(Follow with a collapsed decision brief, as in Template 3B.)*
 ```
