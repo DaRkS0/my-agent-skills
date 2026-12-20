@@ -11,6 +11,7 @@ repo-root/
 ├── GLOSSARY.md                        # canonical domain terms (root only)
 ├── CODING_STANDARDS.md                # conventions (root only)
 ├── CONSTRAINTS.md                     # quality bar (constraint-driven-development)
+├── REVIEW.md                          # how review is done (root only)
 ├── reports/mutation/                  # gitignored mutation-testing output (path fixed by the Stryker config)
 ├── docs/
 │   ├── runbooks/<alert>.md            # on-call runbooks, one per alert (observability)
@@ -54,6 +55,7 @@ repo-root/
 | Glossary | root `GLOSSARY.md` | humans approve; `interview-me`, `spec-driven-development`, `documentation-and-adrs` propose (see [Glossary](#glossary)) |
 | Coding standards | root `CODING_STANDARDS.md` | humans approve; `code-review-and-quality`, `documentation-and-adrs` propose (see [Coding standards](#coding-standards)) |
 | Quality bar | root `CONSTRAINTS.md` | `constraint-driven-development` |
+| Review guide | root `REVIEW.md` | humans approve (the tech lead owns it); `code-review-and-quality` proposes (see [Review guide](#review-guide)) |
 
 ## Rules
 
@@ -142,6 +144,44 @@ Rules marked **⚑** are hard correctness rules: they apply to every change and 
 
 - **Linting:** <tool and config>, enforcing **B1**.
 - **Pre-commit:** <hook> runs <checks> on staged files.
+```
+
+## Review guide
+
+Root `REVIEW.md` says how review is done in this repository. It cites rule IDs from `CODING_STANDARDS.md` and rows from `CONSTRAINTS.md`; it never restates a rule or a number.
+
+| Skill | Reads | Proposes changes |
+|---|---|---|
+| `code-review-and-quality` | yes: before every review | yes: a pass, skip path or cap change when the review shows one is wrong |
+
+1. **Read only the root file, only when it exists.** Without it, review follows `code-review-and-quality` as written.
+2. **Change it only after a yes.** Agents never edit the file on their own. Show the exact change, ask, then write it and update the `Approved` date. If `REVIEW.md` does not exist, offer to create it at the root.
+3. **External repositories: read, never write.** Follow its review guide and propose changes in the PR body instead.
+
+**File format.** An owner and `Approved` date, the passes, the severity mapping, the nit cap, the paths to skip, and what a human reviews at each risk level:
+
+```markdown
+# Review Guide
+
+Owner: @tech-lead. Approved <YYYY-MM-DD>. Rules: [CODING_STANDARDS.md](./CODING_STANDARDS.md); thresholds: [CONSTRAINTS.md](./CONSTRAINTS.md).
+
+## Passes
+1. Bugs: correctness against the spec and the plan task the change implements.
+2. Security: input, auth, secrets (`security-and-hardening`).
+3. Compliance: the diff does what `.engineering/plans/<feature>.md` says, and nothing else.
+
+## Severity
+- **Important:** Critical and required findings, and every ⚑ rule.
+- **Nit:** style and optional suggestions. At most 5 per review; drop the rest.
+
+## Skip
+- Generated code: `src/gen/**`, lockfiles.
+- Anything CI already enforces: formatting (Prettier), lint rule set, type errors.
+
+## Risk levels
+- **Exploration:** behind a flag or in a prototype; a human skims intent.
+- **Routine:** a human reads the tests and the evidence.
+- **Critical:** auth, payments, data, public contracts; a human reads every line.
 ```
 
 ## Publishing evidence images
