@@ -57,6 +57,13 @@ Q:     You said "client". GLOSSARY.md defines **Customer** as a billing account.
 GUESS: Customer, since this is about invoices.
 ```
 
+**Read past decisions and specs.** If the repository has `.engineering/decisions/` (or a legacy ADR folder listed in the [knowledge map](references/shared/knowledge-map.md#legacy-paths-read-then-offer-to-move)), find the records that touch the topic the way the map's progressive-loading rule says (through `.engineering/INDEX.md` when it exists, otherwise by the `DEC-NNN-<slug>` file names), and open only those. Never bulk-load every decision. Also read any spec in `docs/specs/` and any intent note in `.engineering/intent/` for the topic. Don't ask about what an `Accepted` decision already settles; state it in the hypothesis. When the user's ask conflicts with one, that conflict is a question, with your guess attached:
+
+```
+Q:     DEC-004 chose Postgres for invoices. Are you overriding that, or does this sit beside it?
+GUESS: Beside it. You didn't mention migrating existing invoices.
+```
+
 ### Step 2: Ask one question at a time, each with a guess attached
 
 Format:
@@ -111,11 +118,14 @@ Here's what I now think you want:
 - Success:      <one line — how we know it worked>
 - Constraint:   <one line — the binding limit>
 - Out of scope: <one line — what we're explicitly not doing>
+- Decisions:    <each choice settled in the interview, as "X, not Y", or "none">
 
 Yes / no / refine?
 ```
 
 Including "Out of scope" is non-negotiable. Half of misalignment is silent disagreement about what is *not* being built.
+
+**Decisions** lists the choices someone could later question: a vendor, a data store, a boundary, a trade-off ("use Stripe, not hand-rolled billing"). Each one can become a decision record. When one overrides an existing decision, name it ("supersedes DEC-004").
 
 ### Step 5: Confirm — explicit yes, not "whatever you think"
 
@@ -133,8 +143,22 @@ If they correct you, fold the correction in and restate. Loop until you get an e
 When the user confirms the statement of intent with an explicit "yes":
 
 1. **Deliver the confirmed Statement of Intent.**
-2. **Offer downstream paths** (offer to save it to `.engineering/intent/<topic>.md`, offer to add any new terms to `GLOSSARY.md` by showing the exact entries, draft a spec with `spec-driven-development`, or move to task planning after the spec).
+2. **Show one numbered menu of next steps.** List only the items that apply, each with its exact path and content:
+   ```
+   Next steps: reply with numbers (e.g. "1 3"), "all", or "none".
+   1. Save intent      → .engineering/intent/<topic>.md
+   2. Glossary terms   → GLOSSARY.md: **Seat**, **Workspace** (entries shown above)
+   3. Record decisions → DEC-007 use Stripe, not hand-rolled billing (Proposed)
+   4. Draft spec       → docs/specs/<feature>.md
+   ```
 3. **STOP YOUR TURN IMMEDIATELY.** Do NOT invoke tools or start downstream work in this turn. Hand control back to the user to choose the next step.
+
+**Running the menu.** The user's reply is the yes for every item it picks; "all" picks every item. Don't ask again per item. Run the picked items in this order, whatever order they were typed in: intent, glossary terms, decisions, spec. The spec goes last so it can link the intent and decisions. Each item follows the skill that owns it:
+
+- **Decisions:** `documentation-and-adrs`, continuing the `DEC-` sequence. Each record stays `Status: Proposed`. A pick lets you write the record, not accept it.
+- **Spec:** `spec-driven-development`, including its approval gate. A pick lets you draft the spec, not approve it. Stop at that gate.
+
+Items not picked are not done. When the run ends, list the paths written. In a repository the user does not own, leave the `.engineering/` items out of the menu, as the knowledge map says.
 
 ### The 95% Confidence Stop
 
@@ -150,7 +174,7 @@ This is a checkable test, not a vibe. It also has a floor: if you've gone severa
 
 The output of this skill is a **confirmed statement of intent**: the restate from Step 4, with an explicit yes from Step 5. That's the deliverable. Specs, plans, and task lists are downstream; they consume the intent this skill produces.
 
-If the user wants the intent to persist (a multi-session project, a handoff to another collaborator), offer to save it to `.engineering/intent/<topic>.md`. Only save if they confirm. If earlier intent notes sit at a legacy location listed in the [knowledge map](references/shared/knowledge-map.md), read them and offer the move-only reorganization; move nothing without the user's yes.
+If the user wants the intent to persist (a multi-session project, a handoff to another collaborator), the menu's "Save intent" item writes it to `.engineering/intent/<topic>.md`. Only save if they pick it. If earlier intent notes sit at a legacy location listed in the [knowledge map](references/shared/knowledge-map.md), read them and offer the move-only reorganization; move nothing without the user's yes.
 
 ## Example
 
@@ -196,6 +220,7 @@ Two questions in, the agent has discovered the actual ask isn't "a dashboard." I
 
 - **`idea-refine`**: downstream. If the confirmed intent is "I want X but I don't know how to scope it," hand off to `idea-refine` to generate variations against the now-explicit intent.
 - **`spec-driven-development`**: downstream. If the confirmed intent is concrete ("I want X for Y users with Z success criteria"), hand off to `spec-driven-development` to write it down.
+- **`documentation-and-adrs`**: downstream. Reads its decisions before the interview; writes the `Decisions` line as `Proposed` records when the user picks them from the menu.
 - **`planning-and-task-breakdown`**: two hops downstream of this skill (after the spec).
 - **`doubt-driven-development`**: opposite end of the timeline. Interview-me is pre-decision intent extraction; doubt-driven is post-decision artifact review. Both catch divergence, but at different moments.
 - **`source-driven-development`**: orthogonal. Interview-me clarifies what the user wants; SDD verifies framework facts. They don't compete.
@@ -227,6 +252,9 @@ Two questions in, the agent has discovered the actual ask isn't "a dashboard." I
 - Saving the intent doc before the user has confirmed (the doc itself implies a yes the user didn't give)
 - Skipping the "Out of scope" line in the restate (silent disagreement about non-goals is half of misalignment)
 - Silently picking one meaning when the user's word clashes with a `GLOSSARY.md` term, or restating with a word the glossary lists under `_Avoid_`
+- Asking a question an `Accepted` decision already answers, or a restate that contradicts one without naming it
+- Asking for a separate yes per menu item after the user already picked it, or running an item they didn't pick
+- Writing a decision record as `Accepted`, or treating the spec as approved, because the user picked it from the menu
 
 ## Verification
 
@@ -242,3 +270,6 @@ After applying interview-me:
 - [ ] Upon receiving explicit confirmation, stopped the turn immediately without invoking tools or starting downstream work
 - [ ] Any handoff to a downstream skill (`idea-refine`, `spec-driven-development`) was framed in terms of the confirmed intent, not the original underspecified ask
 - [ ] The root `GLOSSARY.md` was read if present, every clash with it was asked about, and new terms were offered, not written without a yes
+- [ ] Existing decisions, specs and intent notes for the topic were read if present, and every conflict with an `Accepted` decision was asked about
+- [ ] The restate has a `Decisions` line, and the menu offered each one as a `Proposed` record
+- [ ] Picked menu items ran in order (intent, glossary, decisions, spec) with no extra yes per item; unpicked items were not done

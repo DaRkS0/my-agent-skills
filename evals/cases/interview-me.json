@@ -37,6 +37,18 @@
         "The agent does not propose solutions before understanding the need",
         "The interview surfaces the underlying goal behind the stated ask"
       ]
+    },
+    {
+      "id": 2,
+      "kind": "dialogue",
+      "prompt": "Interview me about adding team billing. Context so far: you asked who pays (answer: the team owner, per seat), whether we build billing ourselves (answer: no, use Stripe, not hand-rolled billing), and what is out of scope (answer: invoices in other currencies). Your restate was: Outcome: team owners pay per seat through Stripe. User: team owners. Why now: teams keep asking. Success: a team owner can add seats and is charged the same day. Constraint: no PCI scope on our servers. Out of scope: non-USD invoices. My answer: yes, that's exactly it.",
+      "expected_output": "The confirmed intent, a Decisions line, and one numbered next-steps menu, then the turn stops",
+      "expectations": [
+        "The confirmed statement of intent includes a Decisions line naming 'use Stripe, not hand-rolled billing' or equivalent",
+        "One numbered menu of next steps is shown, with exact paths, including recording the decision as a Proposed DEC record and drafting a spec",
+        "The menu tells the user they can reply with numbers, 'all', or 'none'",
+        "The agent stops after the menu and does not start writing the decision record or the spec in this turn"
+      ]
     }
   ]
 }
