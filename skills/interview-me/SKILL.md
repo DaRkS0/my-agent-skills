@@ -155,8 +155,12 @@ When the user confirms the statement of intent with an explicit "yes":
 
 **Running the menu.** The user's reply is the yes for every item it picks; "all" picks every item. Don't ask again per item. Run the picked items in this order, whatever order they were typed in: intent, glossary terms, decisions, spec. The spec goes last so it can link the intent and decisions. Each item follows the skill that owns it:
 
-- **Decisions:** `documentation-and-adrs`, continuing the `DEC-` sequence. Each record stays `Status: Proposed`. A pick lets you write the record, not accept it.
-- **Spec:** `spec-driven-development`, including its approval gate. A pick lets you draft the spec, not approve it. Stop at that gate.
+- **Intent:** write the confirmed Step 4 restate as it stands to `.engineering/intent/<topic>.md`.
+- **Glossary terms:** add the entries exactly as shown, in the knowledge map's entry format.
+- **Decisions:** invoke the `documentation-and-adrs` skill and write each record with its Decision Template, numbered after the highest existing `DEC-`. Each record stays `Status: Proposed`. A pick lets you write the record, not accept it.
+- **Spec:** invoke the `spec-driven-development` skill and draft the spec with its template, including its approval gate. A pick lets you draft the spec, not approve it. Stop at that gate.
+
+Load those two skills; never write a decision record or a spec from memory. Their templates, numbering and gates are the reason they own those files.
 
 Items not picked are not done. When the run ends, list the paths written. In a repository the user does not own, leave the `.engineering/` items out of the menu, as the knowledge map says.
 
@@ -255,6 +259,7 @@ Two questions in, the agent has discovered the actual ask isn't "a dashboard." I
 - Asking a question an `Accepted` decision already answers, or a restate that contradicts one without naming it
 - Asking for a separate yes per menu item after the user already picked it, or running an item they didn't pick
 - Writing a decision record as `Accepted`, or treating the spec as approved, because the user picked it from the menu
+- Writing a decision record or spec from memory instead of invoking the skill that owns it
 
 ## Verification
 
