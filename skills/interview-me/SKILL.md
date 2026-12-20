@@ -143,12 +143,12 @@ If they correct you, fold the correction in and restate. Loop until you get an e
 When the user confirms the statement of intent with an explicit "yes":
 
 1. **Deliver the confirmed Statement of Intent.**
-2. **Show one numbered menu of next steps.** List only the items that apply, each with its exact path and content:
+2. **Show one numbered menu of next steps.** List only the items that apply, each with its exact path and content. Number new decisions from the existing `DEC-` sequence, or from `DEC-001` when there is none:
    ```
    Next steps: reply with numbers (e.g. "1 3"), "all", or "none".
    1. Save intent      → .engineering/intent/<topic>.md
    2. Glossary terms   → GLOSSARY.md: **Seat**, **Workspace** (entries shown above)
-   3. Record decisions → DEC-007 use Stripe, not hand-rolled billing (Proposed)
+   3. Record decisions → .engineering/decisions/DEC-007-use-stripe.md: use Stripe, not hand-rolled billing (Proposed)
    4. Draft spec       → docs/specs/<feature>.md
    ```
 3. **STOP YOUR TURN IMMEDIATELY.** Do NOT invoke tools or start downstream work in this turn. Hand control back to the user to choose the next step.
