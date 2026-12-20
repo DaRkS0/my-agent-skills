@@ -153,6 +153,7 @@ Root `REVIEW.md` says how review is done in this repository. It cites rule IDs f
 | Skill | Reads | Proposes changes |
 |---|---|---|
 | `code-review-and-quality` | yes: before every review | yes: a pass, skip path or cap change when the review shows one is wrong |
+| `anti-slop-engineering` | yes: its risk levels set what a human reviews | no |
 
 1. **Read only the root file, only when it exists.** Without it, review follows `code-review-and-quality` as written.
 2. **Change it only after a yes.** Agents never edit the file on their own. Show the exact change, ask, then write it and update the `Approved` date. If `REVIEW.md` does not exist, offer to create it at the root.

@@ -185,7 +185,7 @@ Use for `focused` mode (small bugfixes ≤ ~30 lines and isolated improvements w
 - **Invariants:** <applicable rule IDs or standards> → **PASS** *(omit when no repository invariant applies)*
 
 ## Merge Danger
-**Door:** two-way · **Blast Radius:** <one word, e.g. `isolated`>
+**Door:** two-way · **Blast Radius:** <one word, e.g. `isolated`> · **Risk level:** <`exploration` or `routine`>
 
 ## Decisions / Risks
 *(Include only when an accepted risk, deferred item, or human decision exists; omit this heading entirely when none exist.)*
@@ -243,12 +243,14 @@ Use for `full` mode (new features, multi-file changes, schema/auth/security/arch
 ## 6. Merge Danger
 **Door:** <one-way or two-way> — <how to roll back, or why it cannot be rolled back>
 **Blast Radius:** <one word, e.g. `isolated`, `module`, `cross-service`, `all-users`, `consumers`>
+**Risk level:** <`exploration`, `routine`, or `critical`> — <what the human reviews at this level>
 <Optional: what could break if this is wrong: data loss, consumer breakage, layout shift, mobile regressions, cost spikes.>
 *(Migration or multi-deploy change: add the migration safety card and rollout timeline from `references/visual-evidence.md`.)*
 
 ## 7. Audit Trail
 - **Verified Commit:** `<short-sha>` (`<branch>` → `<base>`)
 - **Accountable Owner:** `<@human-owner or human-review-required>`
+- *(Optional)* **Regression rate:** <reverted> ÷ <merged> PRs into `<base>` over <window> = <percent>. Count reverts as commits whose subject starts with `Revert "` (`git log <base> --since=<window> --grep='^Revert "' --oneline`) and merges as `git log <base> --since=<window> --merges --first-parent --oneline`; for how reverts are made, see the `git-workflow-and-versioning` skill. Include it when the team tracks it; a rising rate is a reason to raise risk levels, not a verdict on this PR.
 - *(Include only when tracked in Git)* **Change Record:** [`.engineering/changes/CHG-<id>.md`](.engineering/changes/CHG-<id>.md)
 ```
 

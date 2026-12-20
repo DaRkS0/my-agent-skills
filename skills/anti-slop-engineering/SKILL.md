@@ -41,6 +41,15 @@ Pick the lightest mode that matches the change's blast radius:
 - **`focused` — Compact Proof (≤ ~30 lines, isolated bugfixes, small improvements with no architectural or product trade-off):** Skip committing `changes/CHG-*.md` and skip multi-table ceremony. Check applicable repository invariants, verify behavior on clean `HEAD`, and emit the compact PR summary (`Intent`, `Evidence` on `<short-sha>`, `Merge Danger`, and `Decisions / Risks` — omitting `Decisions / Risks` entirely when none exist). See `references/record-templates.md#template-3a-compact-focused-pr-body`.
 - **`full` — Complete Accountability (new features, multi-file changes, schema/auth/security/architecture work):** Run Steps 0–6 (`Reconcile → Capture → Argue → Codify → Prove → Debate → Own`). Omit empty optional sections (`Requirement Changes`, `Unresolved Questions`, empty dispute tables) so every line in `CHG-*.md` (when tracked) and the PR body carries real signal. See `references/record-templates.md#template-3b-full-pr-body`.
 - **Merge Danger decides the mode:** Classify every PR before choosing. A **two-way door** can be reverted cheaply (revert the commit, flip a flag). A **one-way door** cannot: destructive migrations, data deletion, public API or contract removals, published releases, irreversible external calls. **Blast radius** names who or what breaks if the change is wrong. A one-way door, or a blast radius beyond the changed module, always uses `full` mode and routes the merge decision to a human (`human-review-required`), whatever the line count. A `focused` PR is by definition a two-way door with an isolated blast radius.
+- **Merge Danger sets the risk level, and the risk level sets what the human reviews.** When root `REVIEW.md` defines risk levels, use its definitions ([knowledge map](references/shared/knowledge-map.md#review-guide)); otherwise:
+
+  | Risk level | Merge Danger | What the human reviews |
+  |---|---|---|
+  | `exploration` | Two-way door, isolated; prototype or behind an off-by-default flag | Intent and Merge Danger; skims the diff |
+  | `routine` | Two-way door, blast radius within the changed module | The tests and the Evidence; spot-checks the diff |
+  | `critical` | One-way door, blast radius beyond the module, or auth, payments, data, or security | Every line, plus the decision briefs; `human-review-required` |
+
+  State the risk level next to Merge Danger in the PR body. When unsure between two levels, pick the higher one.
 - **`onboarding` — Opt-In Vault Bootstrap:** Inspect stack boundaries, existing governance docs, and accessible PR review history to propose `.engineering/` foundations (`Proposed` invariants and `Proposed` decisions) for explicit human sign-off. See `references/workflow-protocols.md#7-onboarding--bootstrap-an-opt-in-engineering-vault`.
 - **`audit` — Read-Only Findings Report:** No change is packaged, so skip Steps 1–6 and follow `references/audit-protocol.md`: label the mechanism and the impact separately, sweep documented known gaps, compare decisions across layers, give every finding its trigger conditions, and keep governance commentary out of the report.
 
@@ -101,7 +110,7 @@ See `references/workflow-protocols.md#6-debate--own--human-decisions--stewardshi
 ### Step 6: Own & Publish Proportional PR Body
 
 1. **Vault hygiene (only when `.engineering/` is active):** Confirm every `Active` invariant and `Accepted Risk` names a human owner in `.engineering/OWNERSHIP.md`, update `INDEX.md` or `ARCHITECTURE.md` only when structural boundaries, active invariants, or durable decisions changed, and keep individual `CHG-*` entries out of `INDEX.md`.
-2. **Publish PR body:** State `Merge Danger` (door + blast radius) in every PR body, then emit `Template 3A` (`focused` mode) or `Template 3B` (`full` mode) from `references/record-templates.md`, converting any internal `[[wikilinks]]` into clickable relative Markdown links to tracked repository files.
+2. **Publish PR body:** State `Merge Danger` (door + blast radius) and the risk level in every PR body, then emit `Template 3A` (`focused` mode) or `Template 3B` (`full` mode) from `references/record-templates.md`, converting any internal `[[wikilinks]]` into clickable relative Markdown links to tracked repository files.
 
 ## See Also
 
@@ -146,7 +155,7 @@ See `references/workflow-protocols.md#6-debate--own--human-decisions--stewardshi
 Before requesting human review on the pull request, confirm (`audit` mode uses the checks in `references/audit-protocol.md` instead):
 
 - [ ] Existing repository conventions (`CONSTRAINTS.md`, `.engineering/decisions/`, root `GLOSSARY.md` and `CODING_STANDARDS.md`, and the vault foundations if present) were inspected and reused, with no vault foundations committed unasked
-- [ ] Mode matches blast radius (`focused` compact `Template 3A` vs. `full` 7-section `Template 3B`), with both stating `Merge Danger` (door + blast radius), and empty optional subsections omitted
+- [ ] Mode matches blast radius (`focused` compact `Template 3A` vs. `full` 7-section `Template 3B`), with both stating `Merge Danger` (door + blast radius) and the risk level, and empty optional subsections omitted
 - [ ] Non-trivial changes ran a fresh-context Challenger subagent (or an explicitly labeled `degraded single-agent self-check`) per the `doubt-driven-development` skill
 - [ ] Every `Accepted Risk`, `Deferred` item, invariant exception, and architectural/product trade-off is marked `human-review-required` or names the approving `@human-owner` in `Decided By`
 - [ ] Every `human-review-required` item in the PR body has a decision brief with options and a recommendation
