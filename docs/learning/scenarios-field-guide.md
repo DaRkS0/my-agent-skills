@@ -1,6 +1,6 @@
-# 48 Scenarios: Field Guide
+# 52 Scenarios: Field Guide
 
-> **Scope:** A condensed, copy-paste companion to [The Complete Engineering Playbook: 20 Practical Scenarios](engineering-playbook-20-scenarios.md), plus 28 everyday operations (scenarios 21–48, Part G) that the full playbook doesn't cover. Each scenario is mapped to the **29 workflow skills**, the **15 command skills**, the **5 personas**, and the `anti-slop-engineering` modes (`full` / `focused` / `onboarding` / `audit`). Where this guide and a skill disagree, the skill wins.
+> **Scope:** A condensed, copy-paste companion to [The Complete Engineering Playbook: 20 Practical Scenarios](engineering-playbook-20-scenarios.md), plus 32 everyday operations (scenarios 21–52, Part G) that the full playbook doesn't cover. Each scenario is mapped to the **29 workflow skills**, the **15 command skills**, the **5 personas**, and the `anti-slop-engineering` modes (`full` / `focused` / `onboarding` / `audit`). Where this guide and a skill disagree, the skill wins.
 > **Designed for:** Quick lookup: pick your scenario, copy the prompt, follow the chain. For the reasoning behind each step, read the full playbook.
 > **Example stack:** SvelteKit 5 · TypeScript · Tailwind v4 · Node.js · Supabase Postgres · external AI · Capacitor (an LMS with scanned PDF textbooks, an AI student assistant, and subscriptions).
 
@@ -71,7 +71,11 @@ What are you facing?
     ├── "CI is slow / add an agent to CI"      → S45 CI speed + agents   (focused / full)
     ├── "Ship the iOS / Android build"         → S46 Mobile release      (full)
     ├── "Cut a release: version + changelog"   → S47 Versioned release   (full)
-    └── "We decided things, write them down"   → S48 Capture decisions   (Define)
+    ├── "We decided things, write them down"   → S48 Capture decisions   (Define)
+    ├── "Old SPEC.md, tasks/, docs/intent"     → S49 Legacy layout       (focused)
+    ├── "We updated the skills, now what?"     → S50 New skill version   (onboarding → focused)
+    ├── "Make old code follow the new rules"   → S51 Unify the codebase  (focused / full)
+    └── "Adopt the skills on a legacy repo"    → S52 Brownfield rollout  (read-only → by Merge Danger)
 ```
 
 ---
@@ -834,7 +838,7 @@ and assign disjoint file ownership per track.
 
 # PART G — EVERYDAY OPERATIONS
 
-Scenarios 21–48 are the routine moves between the big scenarios above. They aren't in the full playbook; each one points to the skill that owns the rule.
+Scenarios 21–52 are the routine moves between the big scenarios above. They aren't in the full playbook; each one points to the skill that owns the rule.
 
 ## Scenario 21: Opening a Pull Request
 
@@ -1802,6 +1806,154 @@ then reply, for example: `all` or `1 3`.
 
 ---
 
+## Scenario 49: Moving Records from the Old Skill Layout to the Current One
+
+**Situation:** The LMS adopted an earlier version of the skills. It still has a root `SPEC.md`, `tasks/plan.md` with a separate `tasks/todo.md`, notes in `docs/intent/` and `docs/ideas/`, a `.engineering/GLOSSARY.md`, and screenshots on a `pr-assets` branch. The current skills write elsewhere, so the project is drifting into two layouts.
+
+**Skill Chain:**
+```text
+/onboard (lists records at legacy paths) ──► your yes ──► move-only PR (git-workflow-and-versioning)
+  ──► /spec, /planer, /build read the new paths
+```
+
+**What the skills say** (the [knowledge map](../../references/knowledge-map.md), "Legacy paths", is the source of truth):
+- **Strict writes.** New records go only to the current paths; skills never fall back to "wherever this repo keeps them".
+- **Legacy reads, move offer.** Old records are read where they are, then a move-only reorganization is offered: `git mv` to the new path and name, contents unchanged. Nothing moves without your yes.
+- **Never two copies.** `/build` and `/spec` read a legacy spec or plan and offer the move; they never write a second one beside it.
+
+**Steps:**
+1. **Run `/onboard`.** Among its read-only findings it lists every record at a legacy path, with its move target.
+2. **Map each one:** `SPEC.md` → `docs/specs/<feature>.md`; `tasks/plan.md` + `tasks/todo.md` → `.engineering/plans/<feature>.md`; `docs/intent/` and `docs/ideas/` → `.engineering/intent/` and `.engineering/ideas/`; `.engineering/GLOSSARY.md` and `.engineering/CODING_STANDARDS.md` → the repo root; the `pr-assets` branch → `engineering-artifacts`. Old ADRs follow Scenario 25. A root `PERF.md` has no target: leave it and log new experiments in the PR body.
+3. **The plan and todo are the one join:** `git mv` the plan, paste the todo text under `## Task List`, delete `tasks/todo.md`. If both files hold a checklist, you pick which one is the task list. If `AGENTS.md` names an issue tracker, that section lists tracker links instead; never keep both.
+4. **Move in one PR with no other changes**, so `git log --follow` keeps history. Don't restyle old records into today's templates: only paths and names change. New work uses the new templates.
+5. **Fix every link** in `AGENTS.md`, `CLAUDE.md`, the README and other records, and replace any old `/plan` mention with `/planer`.
+
+**Copy-Paste Prompt:**
+```text
+/onboard
+```
+then:
+```text
+List every record at a legacy path from the knowledge map with its move target, and every
+file that links to one. Propose one move-only PR: git mv, contents unchanged, plan and
+todo joined under ## Task List. Ask me which checklist wins if both have one. Don't move
+anything until I say yes.
+```
+
+**Personas:** none. **Mode:** `focused` (a move-only PR is a two-way door); `full` if outside links would break.
+
+**Done Looks Like:**
+- One layout: specs in `docs/specs/`, plans, intent, ideas and decisions under `.engineering/`, glossary and standards at the root
+- No record's content changed, and every old link updated
+- The next `/spec` or `/build` finds the moved files without offering a move
+
+---
+
+## Scenario 50: Bringing a Project Up to a New Skill Version
+
+**Situation:** You updated the agent-skills pack. It now reads `GLOSSARY.md`, `CODING_STANDARDS.md` and `REVIEW.md`, states a risk level next to Merge Danger, ships `/retro` and a guard hook, and wants a one-page rules file. The LMS was set up for the old version.
+
+**Skill Chain:**
+```text
+reinstall (README, your host's section) ──► /onboard (read-only: what's missing, what's legacy)
+  ──► move legacy records (S49, S25) ──► prune the rules file (S24) ──► adopt the new pieces one at a time
+```
+
+**Steps:**
+1. **Update the install** the way the README's section for your host describes, then check that the new command (`/retro`) shows up.
+2. **Run `/onboard` before changing anything.** It baselines tests, type-check, lint and build (`PASS` / `FAIL` / `NOT RUN`), lists records at legacy paths, and proposes missing foundations such as a first `GLOSSARY.md` or `CODING_STANDARDS.md` draft. It writes nothing without your yes.
+3. **Move legacy records first** (Scenarios 49 and 25), in their own PR, so later skills read one layout.
+4. **Refresh the rules file** (Scenario 24): about one page, a "Verifying your work" block, `/planer` in place of an old `/plan`, and a line moved up the ladder wherever a hook or lint rule now holds it.
+5. **Adopt the new pieces one at a time**, each in its own PR and each a gate that stays on: risk level in the PR body (anti-slop templates), `REVIEW.md` (Scenario 35), a guard hook for one or two rules with no exceptions (Scenario 34), affected-tests-only CI (Scenario 45), and a monthly `/retro` (Scenario 33). Loading everything at once is the "big bang" the adoption guide warns against.
+
+**Copy-Paste Prompt:**
+```text
+We just updated agent-skills. Run /onboard read-only and give me: the command baseline,
+records at legacy paths with move targets, rules-file lines the new context-engineering
+budget would cut, and which new pieces (risk level, REVIEW.md, guard hook, test impact
+analysis, /retro) this repo lacks. Order them as separate small PRs. Change nothing yet.
+```
+
+**Personas:** none. **Mode:** `onboarding` for the read-only pass; each follow-up PR is `focused`.
+
+**Done Looks Like:**
+- A written list of what changed for this repo, ordered into small PRs
+- Legacy records moved and the rules file refreshed before any new gate goes in
+- Each new piece adopted on its own, with something enforced afterwards that wasn't before
+
+---
+
+## Scenario 51: Unifying the Codebase After Adopting Standards and a Glossary
+
+**Situation:** The LMS now has a root `CODING_STANDARDS.md` with `B1 ⚑` "no silent catch blocks" and a `GLOSSARY.md` that settles **Course** (_Avoid_: class, module). The old code has 14 empty `catch` blocks and still says `classId` and `ModuleCard` in places.
+
+**Skill Chain:**
+```text
+code-review-and-quality (find what breaks each rule) ──► test-driven-development (characterization tests)
+  ──► code-simplification (behavior-preserving) ──► [public names] deprecation-and-migration ──► /constraints ratchet
+```
+
+**Steps:**
+1. **Sweep only the ⚑ rules.** A ⚑ rule applies to every change and gets a one-time sweep across existing code; breaking it is **Critical**. Every other rule applies to new changes only, so don't open a codebase-wide PR for it.
+2. **One PR per rule**, with characterization tests first where the code has none. Behavior changes (an empty `catch` that now logs or rethrows) go in a separate PR from pure renames.
+3. **Rename to glossary terms as a refactor:** `code-simplification`, no behavior change, one concern per PR. A `CODING_STANDARDS.md` rule wins over a shorter form. Names other people depend on (API fields, database columns, events) are a contract: change them with `deprecation-and-migration`, never a silent rename.
+4. **Keep it from drifting back.** `code-review-and-quality` flags glossary drift and cites rule IDs in findings (`B1 ⚑: empty catch in loadTextbook`). Where a metric improved, `/constraints ratchet` records the new floor.
+5. **Check it held:** a `/retro` a month later shows whether the same finding still recurs. If it does, move the rule up the ladder to a lint rule or hook.
+
+**Copy-Paste Prompt:**
+```text
+Use code-review-and-quality to list every place that breaks a ⚑ rule in
+CODING_STANDARDS.md, and every name that uses a word GLOSSARY.md lists under _Avoid_.
+Group them into PRs: one per ⚑ rule, renames kept separate from behavior changes, and
+public names (API, DB, events) flagged for deprecation-and-migration. Add
+characterization tests before touching untested code. Show me the PR list first.
+```
+
+**Personas:** optional `code-reviewer` on each sweep PR. **Mode:** `focused` per rule or rename PR; `full` when a rename crosses a public contract or the database.
+
+**Done Looks Like:**
+- Zero breaks of each ⚑ rule, each sweep in its own PR
+- Internal names match the glossary; public names follow a deprecation plan
+- Review findings cite rule IDs, and the same finding stops coming back
+
+---
+
+## Scenario 52: Rolling the Skills Out on an Old Codebase
+
+**Situation:** A five-year-old LMS module (`legacy/billing`) has no tests, three known workarounds and no rules file. You want the team on the skills without stopping feature work.
+
+**Skill Chain:**
+```text
+Phase 1 context-engineering + code-review-and-quality (read-only value)
+  ──► Phase 2 test-driven-development (characterization tests where change is planned)
+  ──► Phase 3 new work: /spec → /planer → /build → /review
+  ──► Phase 4 deprecation-and-migration + observability-and-instrumentation
+```
+
+**Steps** (from `docs/adoption-guide.md`, Path B):
+1. **Context first.** Write the rules file from the real conventions, including landmines ("don't touch `legacy/billing`"). Start reviewing incoming PRs with `code-review-and-quality`; it works on any codebase. Use `debugging-and-error-recovery` on the bugs you were fixing anyway.
+2. **Tests before change.** Characterization tests pin down what the code does today, right or wrong, only where change is planned. No characterization tests, no refactor.
+3. **New work gets the full lifecycle.** The spec's boundaries section says which legacy surface the feature may touch; new-to-old seams are designed contract-first (`api-and-interface-design`).
+4. **Pay down, deprecate, observe.** Shrink the old surface with `deprecation-and-migration`; add structured logs and metrics on the paths you actually debug.
+5. **Ratchet every phase.** Each phase adds a gate that never comes back off. If a month in you can't name what's enforced now that wasn't before, the rollout has stalled.
+
+**Copy-Paste Prompt:**
+```text
+Plan a Path B rollout of agent-skills on this repo, following docs/adoption-guide.md.
+Phase 1: draft the rules file from the conventions the code actually follows (list the
+landmines you find). Phase 2: list the areas we plan to change next quarter and the
+characterization tests each needs. Say which gate each phase adds. Don't refactor yet.
+```
+
+**Personas:** `code-reviewer` from Phase 1; add `security-auditor` for the one-off audit in Phase 3. **Mode:** read-only first; then per change by Merge Danger.
+
+**Done Looks Like:**
+- A rules file of the real conventions, and reviews running on every PR
+- Characterization tests in each area before any refactor there
+- A named gate added per phase that stays on
+
+---
+
 ## Quick Index: Scenario → Skills → Command → Personas → Mode
 
 | # | Scenario | Key Skills | Command | Personas | Mode |
@@ -1854,6 +2006,10 @@ then reply, for example: `all` or `1 3`.
 | 46 | Ship the mobile build | `capacitor-mobile`, `browser-testing-with-devtools`, `shipping-and-launch` | — | opt. perf | `full` |
 | 47 | Version bump, tag, changelog | `git-workflow-and-versioning`, `documentation-and-adrs`, `deprecation-and-migration` | `/ship-check` | reviewer, security, test | `full` |
 | 48 | Capture decisions from a discussion | `interview-me`, `documentation-and-adrs`, `spec-driven-development` | — | — | Define |
+| 49 | Old skill layout → current layout | knowledge map, `anti-slop-engineering`, `git-workflow-and-versioning` | `/onboard` | — | `focused` (move-only) |
+| 50 | Bring a project up to a new skill version | `context-engineering`, `anti-slop-engineering`, the new pieces one at a time | `/onboard`, then `/retro` | — | `onboarding` → `focused` |
+| 51 | Unify the codebase to standards and glossary | `code-review-and-quality`, `code-simplification`, `deprecation-and-migration`, `constraint-driven-development` | `/constraints ratchet` | opt. reviewer | `focused` / `full` |
+| 52 | Roll the skills out on an old codebase | `context-engineering`, `test-driven-development`, `deprecation-and-migration` | `/spec` → `/planer` → `/build` | reviewer (+ security) | read-only → by Merge Danger |
 
 ### Golden Rules
 - **Assessment never edits code.** Fixes come later, each in its own mode.
