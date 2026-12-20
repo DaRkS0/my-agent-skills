@@ -170,7 +170,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | `session-start.sh` | Injects `using-agent-skills` at session start (only for hosts that don't route skills natively; not wired by default) |
 | `sdd-cache-pre.sh` / `sdd-cache-post.sh` | WebFetch cache for `source-driven-development`, revalidated with HTTP ETag / Last-Modified (`SDD-CACHE.md` explains it) |
 | `simplify-ignore.sh` | Hides marked code blocks from the agent during simplification and restores them afterwards (`SIMPLIFY-IGNORE.md` explains it) |
-| `guard.sh` | Reference `PreToolUse` guard for rules with no exceptions: protected paths, deploy commands and tools, credentials (`GUARD.md` explains it) |
+| `guard.sh` | Reference `PreToolUse` guard for rules with no exceptions: protected paths, deploy commands and tools, credentials. Protects its own config and the settings that register it, and blocks every call while a rule line is broken (`GUARD.md` explains it) |
 | `*-test.sh` | Tests for each hook |
 
 ## `scripts/` — validation and evals

@@ -64,7 +64,7 @@ What are you facing?
     ├── "This page got slow"                   → S38 Slow page           (Assessment → focused)
     ├── "Make this screen accessible"          → S39 One screen a11y     (Assessment → focused)
     ├── "Production alert just fired"          → S40 Incident            (by Merge Danger)
-    ├── "A key leaked / vuln reported"         → S41 Secret or vuln      (full)
+    ├── "A key leaked / vuln reported"         → S41 Secret or vuln      (critical)
     ├── "Upgrade a major dependency"           → S42 Major upgrade       (full)
     ├── "Start a glossary / standards"         → S43 Terms + standards   (onboarding)
     ├── "This code has no tests"               → S44 Add tests           (focused)
@@ -82,7 +82,7 @@ What are you facing?
 - *Two-way door:* cheap to revert. *One-way door:* destructive migration, data deletion, public contract removal, published release.
 - *Blast radius:* `isolated` · `module` · `cross-service` · `all-users` · `consumers`.
 - A one-way door, or a blast radius beyond the changed module, always means **`full`** with a human merge decision.
-- *Risk level* follows from Merge Danger and says what the human reviews: `exploration` (prototype or off-by-default flag: skims intent), `routine` (two-way door inside one module: reads the tests and the evidence), `critical` (one-way door, wider blast radius, or auth, payments, data or security: reads every line). State it next to Merge Danger; when unsure, pick the higher level. A root `REVIEW.md` can redefine the levels (Scenario 35).
+- *Risk level* follows from Merge Danger and says what the human reviews: `exploration` (prototype or off-by-default flag: skims intent), `routine` (two-way door inside one module: reads the tests and the evidence), `critical` (one-way door, wider blast radius, or auth, payments, data or security: reads every line). State it next to Merge Danger; when unsure, pick the higher level. The level doesn't pick the mode: a small two-way fix in auth, payments, data or security can stay `focused` and is still `critical`, so a human reads every line and decides the merge. A root `REVIEW.md` can redefine the levels (Scenario 35).
 
 | Mode | Use For | What It Does |
 |---|---|---|
@@ -1266,8 +1266,9 @@ context-engineering (escalation ladder: rung 3) ──► constraint-driven-deve
    deny-tool    :: ^mcp__.*deploy                       :: deploys need a human: ask the user to run it
    deny-content :: AKIA[0-9A-Z]{16}                     :: looks like an AWS access key; read it from an env var
    ```
+   A line the hook can't read (a typo in the kind, a missing ` :: `, a broken regex) blocks every call and names the line, so a mistake never quietly turns a rule off.
 4. **Register it** as a `PreToolUse` hook in `.claude/settings.json` with the matcher `Edit|Write|MultiEdit|NotebookEdit|Bash|mcp__.*` (the full snippet is in `hooks/GUARD.md`).
-5. **Lift a rule by editing `guard.conf` yourself**, for example deleting the `protect` line once the fix is verified. The agent can't edit the guard or its config through Edit/Write; it can through a shell command, so treat the hook as a guardrail against mistakes, not a security boundary. Must-hold gates also go in managed settings, CI and branch protection.
+5. **Lift a rule by editing `guard.conf` yourself**, for example deleting the `protect` line once the fix is verified. The agent can't edit the guard, its config, or the `.claude/settings.json` / `settings.local.json` that register it through Edit/Write; it can through a shell command, so treat the hook as a guardrail against mistakes, not a security boundary. Must-hold gates also go in managed settings, CI and branch protection.
 
 **Copy-Paste Prompt:**
 ```text
@@ -1283,7 +1284,7 @@ settings.json change before writing them.
 **Done Looks Like:**
 - A blocked call shows the reason and the human step
 - Only a handful of rules, each one with no exceptions
-- `bash hooks/guard-test.sh` passes in this repo (20 cases); in your project, one test call per rule is blocked as expected
+- `bash hooks/guard-test.sh` passes in this repo (31 cases); in your project, one test call per rule is blocked as expected
 
 ---
 
@@ -1515,7 +1516,7 @@ then `/fix <root cause>`, and in a few weeks `/retro 30d`.
 1. **Leaked secret: rotate first, then purge history.** Revoke and reissue the key the moment it is found. Deleting the line or rewriting history is not enough: a secret that reached a remote is compromised. Then scan with `gitleaks dir . --redact --no-banner` (from `constraint-driven-development`) and report the rule and location, never the value.
 2. **Put the key where it belongs.** Server-only secrets come from the environment through `$app/env/private` in `*.server.ts` files; `.env`, `.env.local`, `*.pem` and `*.key` are gitignored, and `.env.example` holds placeholders.
 3. **Reported vulnerability: triage with `security-auditor`.** It starts at the trust boundary, runs STRIDE, and rates the finding (Critical: fix immediately and block release; High: fix before release), with a proof of concept for Critical and High. A chat readable by another student is broken access control (IDOR, A01:2025).
-4. **Fix it with `/fix`.** The abuse case is the reproduction test ("another student's chat ID gets a 403") and must fail before the fix. The fix checks that the signed-in student owns the resource, not just that someone is signed in. Security work is risk level `critical`: `full` mode with a human merge decision.
+4. **Fix it with `/fix`.** The abuse case is the reproduction test ("another student's chat ID gets a 403") and must fail before the fix. The fix checks that the signed-in student owns the resource, not just that someone is signed in. Security work is risk level `critical`: a human reads every line and decides the merge. A small, isolated fix like this one can stay `focused`; use `full` if it changes the data model or reaches beyond one module.
 5. **Prevent the next one.** Run `git diff --staged -i -G'password|secret|api_key|token' --name-only` before every commit, and add `deny-content` rules for key shapes to `.claude/guard.conf` (Scenario 34). The guard is a guardrail against mistakes, not a security boundary, so back it with a CI check and branch protection.
 
 **Copy-Paste Prompt:**
@@ -1528,10 +1529,11 @@ writing.
 ```
 ```text
 /fix A student can read another student's assistant chat by changing the ID in the URL.
-Run security-auditor first, write the abuse case as the failing test, use anti-slop full.
+Run security-auditor first, write the abuse case as the failing test, and mark the
+PR risk level critical.
 ```
 
-**Personas:** `security-auditor` (essential). **Mode:** `full` (risk level `critical`).
+**Personas:** `security-auditor` (essential). **Mode:** `focused` for a small isolated fix, `full` otherwise; risk level `critical` either way.
 
 **Done Looks Like:**
 - The old key is revoked, and gitleaks reports no findings on `HEAD`
@@ -1844,7 +1846,7 @@ then reply, for example: `all` or `1 3`.
 | 38 | Page got slow | `performance-optimization`, `frontend-ui-engineering` (Modern Web Guidance) | `/webperf` | **perf** | Assessment → `focused` |
 | 39 | Make one screen accessible | `accessibility-engineering`, `frontend-ui-engineering` | `/a11y` | **a11y** | Assessment → `focused` |
 | 40 | Production alert / incident | `observability-and-instrumentation`, `shipping-and-launch`, `debugging-and-error-recovery` | `/fix` → `/retro` | — | by Merge Danger |
-| 41 | Leaked secret or reported vulnerability | `security-and-hardening`, `constraint-driven-development` (gitleaks), guard hook | `/fix` | security | `full` |
+| 41 | Leaked secret or reported vulnerability | `security-and-hardening`, `constraint-driven-development` (gitleaks), guard hook | `/fix` | security | `focused` / `full`, risk `critical` |
 | 42 | Major dependency or framework upgrade | `source-driven-development`, `test-driven-development`, `incremental-implementation`, `deprecation-and-migration` | — | opt. security, reviewer | `full` |
 | 43 | Start `GLOSSARY.md` and `CODING_STANDARDS.md` | `anti-slop-engineering`, `interview-me`, `code-review-and-quality`, `documentation-and-adrs` | `/onboard` | — | `onboarding` |
 | 44 | Add tests to untested code | `test-driven-development`, `mutation-testing` | `/test`, `/mutate full` | test | `focused` |
