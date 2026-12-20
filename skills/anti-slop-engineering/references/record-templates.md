@@ -251,7 +251,7 @@ Use for `full` mode (new features, multi-file changes, schema/auth/security/arch
 ## 7. Audit Trail
 - **Verified Commit:** `<short-sha>` (`<branch>` → `<base>`)
 - **Accountable Owner:** `<@human-owner or human-review-required>`
-- *(Optional)* **Regression rate:** <reverted> ÷ <merged> PRs into `<base>` over <window> = <percent>. Count reverts as commits whose subject starts with `Revert "` (`git log <base> --since=<window> --grep='^Revert "' --oneline`) and merges as `git log <base> --since=<window> --merges --first-parent --oneline`; for how reverts are made, see the `git-workflow-and-versioning` skill. Include it when the team tracks it; a rising rate is a reason to raise risk levels, not a verdict on this PR.
+- *(Optional)* **Regression rate:** <reverted> ÷ <merged> PRs into `<base>` over <window> = <percent>. Count reverts as commits whose subject starts with `Revert "` (`git log <base> --since=<window> --grep='^Revert "' --oneline`). Count merged PRs from the host, not from merge commits, which squash and rebase merges never create and upstream syncs inflate: `gh api "repos/<owner>/<repo>/pulls?state=closed&base=<base>&per_page=100&page=<n>" --jq '[.[] | select(.merged_at != null and .merged_at >= "<window-start>")] | length'`, summed page by page until a page returns fewer than 100. Without host access, fall back to `git log <base> --since=<window> --first-parent --oneline` and say so, since it also counts direct pushes. For how reverts are made, see the `git-workflow-and-versioning` skill. Include it when the team tracks it; a rising rate is a reason to raise risk levels, not a verdict on this PR.
 - *(Include only when tracked in Git)* **Change Record:** [`.engineering/changes/CHG-<id>.md`](.engineering/changes/CHG-<id>.md)
 ```
 
