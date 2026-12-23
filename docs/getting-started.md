@@ -139,7 +139,7 @@ The 14 lifecycle commands ship under `skills/` as user-invoked skills (`disable-
 | `/ship-check` | shipping-and-launch |
 | `/webperf` | web-performance-auditor (specialist agent, web apps only) |
 | `/a11y` | accessibility-engineering + accessibility-auditor (specialist audit, interfaces only) |
-| `/mutate` | mutation-testing (kill-rate gate with HTML + JSON reports; `full`, `setup`) |
+| `/mutate` | mutation-testing (kill-rate gate with HTML + JSON reports; `files`, `full`, `setup`) |
 | `/onboard` | context-engineering → anti-slop-engineering `onboarding` mode (read-only first session in an unfamiliar repo) |
 | `/fix` | debugging-and-error-recovery → test-driven-development (Prove-It) → anti-slop-engineering (bug → review-ready PR) |
 | `/feature` | `/spec` → `CONSTRAINTS.md` → `/planer` → `/build` → `/ship-check` → anti-slop-engineering (idea → review-ready PR) |
