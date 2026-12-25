@@ -1,6 +1,6 @@
 # 53 Scenarios: Field Guide
 
-> **Scope:** A condensed, copy-paste companion to [The Complete Engineering Playbook: 20 Practical Scenarios](engineering-playbook-20-scenarios.md), plus 33 everyday operations (scenarios 21–53, Part G) that the full playbook doesn't cover. Each scenario is mapped to the **29 workflow skills**, the **16 command skills**, the **5 personas**, and the `anti-slop-engineering` modes (`full` / `focused` / `onboarding` / `audit` / `issue`). Where this guide and a skill disagree, the skill wins.
+> **Scope:** A condensed, copy-paste companion to [The Complete Engineering Playbook: 20 Practical Scenarios](engineering-playbook-20-scenarios.md), plus 33 everyday operations (scenarios 21–53, Part G) that the full playbook doesn't cover. Each scenario is mapped to the **29 workflow skills**, the **17 command skills**, the **5 personas**, and the `anti-slop-engineering` modes (`full` / `focused` / `onboarding` / `audit` / `issue`). Where this guide and a skill disagree, the skill wins.
 > **Designed for:** Quick lookup: pick your scenario, copy the prompt, follow the chain. For the reasoning behind each step, read the full playbook.
 > **Example stack:** SvelteKit 5 · TypeScript · Tailwind v4 · Node.js · Supabase Postgres · external AI · Capacitor (an LMS with scanned PDF textbooks, an AI student assistant, and subscriptions).
 
@@ -76,7 +76,7 @@ What are you facing?
     ├── "We updated the skills, now what?"     → S50 New skill version   (onboarding → focused)
     ├── "Make old code follow the new rules"   → S51 Unify the codebase  (focused / full)
     ├── "Adopt the skills on a legacy repo"    → S52 Brownfield rollout  (read-only → by Merge Danger)
-    └── "Write an issue / need a decision"     → S53 Issue + decisions   (issue)
+    └── "Write an issue / need a decision"     → S53 Issue + decisions   (short / issue)
 ```
 
 ---
@@ -98,7 +98,7 @@ What are you facing?
 | **`issue`** | Reporting a problem, asking for a decision | Plain summary, the problem shown with real evidence, then each decision with ups, downs and a recommendation. No code edits. |
 
 **Command shortcuts** (user-invoked command skills; use `/agent-skills:<name>` where a host has a built-in with the same name, e.g. `/review`):
-`/spec` → `spec-driven-development` · `/planer` → `planning-and-task-breakdown` · `/build` → `incremental-implementation` + `test-driven-development` · `/test` → TDD / Prove-It · `/review` → `code-review-and-quality` · `/code-simplify` → `code-simplification` · `/constraints` → `constraint-driven-development` · `/ship-check` → persona fan-out + go/no-go + anti-slop PR body · `/pr` → open or update the PR (short body for a small change, anti-slop when it needs evidence or a decision) · `/a11y` → `accessibility-auditor` · `/webperf` → `web-performance-auditor` · `/mutate` → `mutation-testing` (changed lines by default / `files` / `full` / `setup`) · `/onboard` → read-only first session · `/fix` → bug end to end · `/feature` → spec to PR body · `/retro` → look back at what shipped and propose a rule, check or eval for each repeated mistake (read-only)
+`/spec` → `spec-driven-development` · `/planer` → `planning-and-task-breakdown` · `/build` → `incremental-implementation` + `test-driven-development` · `/test` → TDD / Prove-It · `/review` → `code-review-and-quality` · `/code-simplify` → `code-simplification` · `/constraints` → `constraint-driven-development` · `/ship-check` → persona fan-out + go/no-go + anti-slop PR body · `/pr` → open or update the PR (short body for a small change, anti-slop when it needs evidence or a decision) · `/issue` → write an issue (short, or full briefs when someone has to choose); `short` on either one skips anti-slop · `/a11y` → `accessibility-auditor` · `/webperf` → `web-performance-auditor` · `/mutate` → `mutation-testing` (changed lines by default / `files` / `full` / `setup`) · `/onboard` → read-only first session · `/fix` → bug end to end · `/feature` → spec to PR body · `/retro` → look back at what shipped and propose a rule, check or eval for each repeated mistake (read-only)
 
 **The 7 steps (`full`):**
 ```text
@@ -855,7 +855,7 @@ Scenarios 21–53 are the routine moves between the big scenarios above. They ar
 
 **Steps:**
 1. **Finish the change first.** Write **one** PR body for the finished branch, not one per task. Bodies written mid-branch go stale at the next commit.
-2. **A small change** (docs, a rename, tests only, or a fix of about 30 lines in one module that is easy to undo and leaves nothing to decide) goes straight to `/pr`. It writes a short body and doesn't load anti-slop.
+2. **A small change** (docs, a rename, tests only, or a fix of about 30 lines in one module that is easy to undo and leaves nothing to decide) goes straight to `/pr`. It writes a short body and doesn't load anti-slop. **Want it short anyway?** `/pr short` skips anti-slop for any change; on a risky one it warns you and leaves a one-line `Risk` note for the reviewer.
 3. **For anything else, run `/ship-check` first.** It fans out `code-reviewer`, plus `security-auditor` and `test-engineer` when the change touches their area, then gives GO or NO-GO.
 4. **On GO, run `/pr`.** It publishes the body anti-slop wrote. Anti-slop picks the mode from **Merge Danger**: `focused` (3 parts) for an isolated, easy-to-revert change; `full` (7 sections, human merge decision) for a one-way door or a wide blast radius. It also states the **risk level** (`exploration`, `routine`, `critical`), which tells the reviewer how closely to read.
 5. **Decisions are questions, not jargon.** Each one shows the question and the recommended option; opening it shows the ups and downs of every option.
@@ -864,7 +864,9 @@ Scenarios 21–53 are the routine moves between the big scenarios above. They ar
 
 **Copy-Paste Prompt:**
 ```text
-/pr
+/pr              (it decides: short, or with evidence)
+/pr short        (always short, no anti-slop)
+/pr text         (show me the text, don't open anything)
 ```
 
 For a risky or production-bound change:
@@ -1361,7 +1363,7 @@ using-agent-skills (find the phase) ──► one skill, or one end-to-end comma
    - **`/fix`**: bug → reproduction → proven root cause → regression test → minimal fix → PR body (the quiz timer).
    - **`/feature`**: idea or spec → spec → quality bar → plan → build → ship gate → PR body, with a human checkpoint after the spec and the plan (the highlight sharing).
    - **`/retro`**: read-only look back that proposes a rule, check or eval for each repeated mistake.
-4. **Single-step commands map to one skill** (`/spec`, `/planer`, `/build`, `/test`, `/review`, `/code-simplify`, `/constraints`, `/ship-check`, `/pr`, `/mutate`, `/webperf`, `/a11y`). The full table is in `docs/getting-started.md`, Using Commands. Use `/agent-skills:<name>` where the host has a built-in with the same name.
+4. **Single-step commands map to one skill** (`/spec`, `/planer`, `/build`, `/test`, `/review`, `/code-simplify`, `/constraints`, `/ship-check`, `/pr`, `/issue`, `/mutate`, `/webperf`, `/a11y`). The full table is in `docs/getting-started.md`, Using Commands. Use `/agent-skills:<name>` where the host has a built-in with the same name.
 5. **The core behaviors apply whatever runs:** state assumptions first, stop and ask when confused, push back on a bad approach, touch only what was asked, and finish with evidence against the Definition of Done, never "seems right".
 
 **Copy-Paste Prompt:**
@@ -1979,11 +1981,22 @@ characterization tests each needs. Say which gate each phase adds. Don't refacto
 
 **Skill Chain:**
 ```text
-[cause unknown] debugging-and-error-recovery ──► anti-slop-engineering (issue mode)
+[cause unknown] debugging-and-error-recovery
+──► /issue ──► small, nothing to choose: short body, no anti-slop
+           └─► someone has to choose: anti-slop-engineering (issue mode)
 ──► a person picks an option ──► [lasting choice] documentation-and-adrs (DEC-*) ──► /fix or /feature #N
 ```
 
-**Which skill writes the issue?** `anti-slop-engineering` in `issue` mode, for a problem report or a question someone must answer. It loads when you ask for an issue in plain words; there is no command to type. Issues that are only the tasks of a plan come from `planning-and-task-breakdown` (Scenario 7).
+**Which skill writes the issue?** You type `/issue`; it picks the size.
+
+| You type | You get | Anti-slop |
+|---|---|---|
+| `/issue <problem>` | Short for a small issue, full briefs when someone has to choose | Only when needed |
+| `/issue short <problem>` | Always short. A choice still gets one line per option with its up and down | Never |
+| `/issue full <problem>` | Always the full briefs | Always |
+| `/issue text <problem>` | The text only, nothing is created | As above |
+
+Asking in plain words ("write an issue about…") can load `anti-slop-engineering` directly. Issues that are only the tasks of a plan come from `planning-and-task-breakdown` (Scenario 7).
 
 **Steps:**
 1. **Search first.** If an open issue covers it, add the evidence there.
@@ -1995,12 +2008,10 @@ characterization tests each needs. Say which gate each phase adds. Don't refacto
 
 **Copy-Paste Prompt:**
 ```text
-Write a GitHub issue for this problem: <describe it>. Reproduce it first and show it with
-a screenshot or real output. Explain each decision we need in very simple words, with the
-ups and downs of every option and your recommendation. Show me the text before you post it.
+/issue text <describe the problem>
 ```
 
-**Personas:** none. **Mode:** `issue` (no code edits).
+**Personas:** none. **Mode:** short, or `issue` (no code edits either way).
 
 **Done Looks Like:**
 - Someone who has never seen the code can answer by replying `1A` or `1B`
@@ -2065,7 +2076,7 @@ ups and downs of every option and your recommendation. Show me the text before y
 | 50 | Bring a project up to a new skill version | `context-engineering`, `anti-slop-engineering`, the new pieces one at a time | `/onboard`, then `/retro` | — | `onboarding` → `focused` |
 | 51 | Unify the codebase to standards and glossary | `code-review-and-quality`, `code-simplification`, `deprecation-and-migration`, `constraint-driven-development` | `/constraints ratchet` | opt. reviewer | `focused` / `full` |
 | 52 | Roll the skills out on an old codebase | `context-engineering`, `test-driven-development`, `deprecation-and-migration` | `/spec` → `/planer` → `/build` | reviewer (+ security) | read-only → by Merge Danger |
-| 53 | Write an issue that needs a decision | `anti-slop-engineering` (`issue` mode), `debugging-and-error-recovery` | — (ask in plain words) | — | `issue` |
+| 53 | Write an issue that needs a decision | `anti-slop-engineering` (`issue` mode, when someone has to choose), `debugging-and-error-recovery` | `/issue` | — | short / `issue` |
 
 ### Golden Rules
 - **Assessment never edits code.** Fixes come later, each in its own mode.

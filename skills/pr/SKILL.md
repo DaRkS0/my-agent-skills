@@ -1,13 +1,14 @@
 ---
 name: pr
-description: Open or update the pull request for this branch with a short, plain body, and bring in the full evidence package only when the change needs it. Add "draft" to open it as a draft, "text" to get the body without publishing, or "full" to force the evidence package.
+description: Open or update the pull request for this branch with a short, plain body, and bring in the full evidence package only when the change needs it. Add "short" to always keep it brief, "draft" to open it as a draft, "text" to get the body without publishing, or "full" to force the evidence package.
 disable-model-invocation: true
 ---
 
 Turn the finished branch into a pull request a reviewer can understand without reading the code first. Typing `/pr` is the go-ahead to push this branch and open or update its PR. It is never a go-ahead to merge.
 
-`$ARGUMENTS` may hold a base branch, an issue to close (`#42`), and one of:
+`$ARGUMENTS` may hold a base branch, an issue to close (`#42`), and any of these (`short` and `full` don't combine):
 
+- **`short`**: write the short body and don't load `anti-slop-engineering`, whatever the change is.
 - **`draft`**: open it as a draft.
 - **`text`**: print the title and body, and publish nothing.
 - **`full`**: use the evidence package whatever the size.
@@ -27,6 +28,7 @@ Turn the finished branch into a pull request a reviewer can understand without r
 |---|---|
 | **Small:** docs, comments, formatting, a rename, tests only, or a fix of about 30 lines or fewer inside one module. Easy to undo, and nobody has to decide anything | Write the short body below. Don't load `anti-slop-engineering` |
 | **Everything else,** and always: auth, payments, data or schema, security, a public contract, CI or deploy settings, anything hard to undo, or an open decision | Invoke the agent-skills:anti-slop-engineering skill. It picks `focused` or `full` and writes the body |
+| **`short` was given** | Write the short body. If the change would normally get the package, tell the user in one line what makes it risky, and keep the `Risk` line in the body so the reviewer knows too |
 
 When unsure, use the package. Tell the user in one line which way it went and why. If `/ship-check`, `/fix` or `/feature` already wrote a body for the current `HEAD`, publish that one instead of writing a second.
 
@@ -47,10 +49,12 @@ Reuse a check result from this session only when it ran on the current `HEAD` wi
 - `<command>` → **PASS** (<result>)
 - <anything not run> → **NOT RUN** (<reason>)
 
+**Risk:** <only with `short` on a risky change: what it touches, and that the full evidence was skipped on request.>
+
 Closes #<issue>
 ```
 
-Write for someone who has not seen the code: short sentences, no unexplained terms. If a question for the reviewer comes up while writing, the change is no longer small: go back to Step 2, which gives the question ups, downs and a recommendation.
+Write for someone who has not seen the code: short sentences, no unexplained terms. If a question for the reviewer comes up while writing, the change is no longer small: go back to Step 2, which gives the question ups, downs and a recommendation. With `short`, stay here and add the question as a `Decision` block, in the format of the `/issue` command's short body: one line per option with its up and down, then the recommendation.
 
 ## Step 5 — Publish and look at the result
 
@@ -66,7 +70,7 @@ Write for someone who has not seen the code: short sentences, no unexplained ter
 
 ```markdown
 **PR:** <link> — <opened | updated>, into `<base>`
-**Body:** short | anti-slop `focused` | anti-slop `full` — <one-line reason>
+**Body:** short | short (requested) | anti-slop `focused` | anti-slop `full` — <one-line reason>
 **Checks:** <passed> passed, <not run, with reason>
 **Merge state:** clean | conflicts in <files> — <overlap with other open PRs, or "no overlap">
 **Needs you:** <decisions with the recommended option, or "nothing">
@@ -76,5 +80,5 @@ Write for someone who has not seen the code: short sentences, no unexplained ter
 
 1. `/pr` never merges, never approves a decision for a person, and never force-pushes a branch someone else may be using.
 2. One PR per branch: update the open one, don't open a second.
-3. Size alone never makes a change small: a one-line auth fix still gets the evidence package.
+3. Size alone never makes a change small: a one-line auth fix still gets the evidence package, unless the user typed `short`.
 4. No result goes in the body unless it ran on the commit being reviewed.
