@@ -55,7 +55,8 @@ Open the pull request only if the user asked for it, and never merge it.
 **Spec:** <path> (approved)
 **Plan:** <n> tasks — <n> done, <n> skipped or blocked
 **Ship decision:** GO | NO-GO
-**Acceptance criteria:** <AC-1 … AC-n, each PASS / FAIL / NOT RUN>
+**Acceptance criteria:** <AC-1 … AC-n, each PASS / FAIL / NOT RUN; the same ones ticked in the spec>
+**Open boxes:** <plan and spec boxes still open, with the reason, or "none">
 
 <PR body from anti-slop-engineering, on GO>
 ```
@@ -64,6 +65,6 @@ Open the pull request only if the user asked for it, and never merge it.
 
 1. No plan without an approved spec, and no build without an approved plan.
 2. Each step defers to its command or skill. `/feature` adds the order and the checkpoints, not new rules.
-3. Every acceptance criterion needs evidence on clean `HEAD` before the PR body is written.
+3. Every acceptance criterion needs evidence on clean `HEAD` before the PR body is written, and its box in the spec is ticked only when it passed.
 4. On NO-GO, report the blockers and stop. Do not write a PR body.
 5. `/feature` never merges.

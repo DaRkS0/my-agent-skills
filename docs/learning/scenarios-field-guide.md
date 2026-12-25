@@ -341,6 +341,7 @@ planning-and-task-breakdown (+ api-and-interface-design for the contract issue)
 3. **Draw the dependency graph:** `Blocked by #N` on every Issue, a Mermaid graph, and a file-ownership table showing what can run in parallel.
 4. **Make each Issue self-contained:** the relevant `AC-*`, verification commands, and a **`Skills` line** naming the specialist skills it needs.
 5. **Read the `Skills` lines before you approve.** `/build` loads what each task names, so this is where you catch a missing one: a screen needs `frontend-ui-engineering`, an endpoint `api-and-interface-design`, anything with sign-in or user data `security-and-hardening`. A task with nothing special says "None".
+6. **Read the checkboxes too.** Each task has its own box plus sub-boxes for its acceptance criteria and checks, and the spec has one per success criterion. Agents tick them as each check passes, so a vague box here becomes a meaningless tick later.
 
 **Copy-Paste Prompt:**
 ```text
@@ -355,6 +356,7 @@ verification commands, a Skills line, and the anti-slop mode.
 
 **Done Looks Like:**
 - Epic plus ordered Issues with dependencies, AC, file scopes, and a `Skills` line on each
+- Every criterion and check is an open checkbox someone could prove
 - Contract/security Issues marked `full`, and post-freeze UI Issues marked `focused`
 
 ---
@@ -932,7 +934,10 @@ per part:      /mutate full + anti-slop-engineering audit (optional checkpoint)
 
 **Steps:**
 1. **One sub-issue → one branch → one PR.** If a sub-issue is too big for one reviewable PR, split the sub-issue first (`planning-and-task-breakdown`).
-2. **Inside the sub-issue**, `/build` makes one commit per task: load the task's skills, test first, code, full suite, build, `check:fast` and the mutation gate when configured.
+2. **Inside the sub-issue**, `/build` makes one commit per task: load the task's skills, test first, code, full suite, build, `check:fast` and the mutation gate when configured, then the boxes.
+   - **Which boxes:** the acceptance criteria and checks this task proved, then the task's own box, then any spec criterion it completes. The ticks go in the same commit as the code.
+   - **What enforces it:** a small script, `checklist-gate.mjs`, runs before each commit. It fails on an open box, on a task ticked over an open sub-box, and on a box that was deleted or reworded. `/ship-check` and `/pr` run it again.
+   - **What stays open:** a check that failed, or one the agent can't run (a real iPhone). It stays unticked with `(open: why)`, and the agent tells you. Do that check yourself, then ask the agent to tick it.
 3. **When the sub-issue is done**, open the PR (Scenario 21). The mode differs per sub-issue: deleting data or changing access → `full`; docs or an isolated fix → `focused`.
 4. **When a whole part is merged** (optional): run `/mutate full`, run anti-slop in `audit` mode on that part, and write the outcome into the map's decisions list. This is a checkpoint, not another PR body.
 
@@ -948,6 +953,7 @@ Don't start the next sub-issue in this branch.
 
 **Done Looks Like:**
 - Each sub-issue has exactly one PR that closes it
+- Every box in its plan is ticked, or still open with a reason you were told about
 - No PR body written per task or per part
 
 ---
@@ -1298,7 +1304,8 @@ context-engineering (escalation ladder: rung 3) ──► constraint-driven-deve
    ```
    A line the hook can't read (a typo in the kind, a missing ` :: `, a broken regex) blocks every call and names the line, so a mistake never quietly turns a rule off.
 4. **Register it** as a `PreToolUse` hook in `.claude/settings.json` with the matcher `Edit|Write|MultiEdit|NotebookEdit|Bash|mcp__.*` (the full snippet is in `hooks/GUARD.md`).
-5. **Lift a rule by editing `guard.conf` yourself**, for example deleting the `protect` line once the fix is verified. The agent can't edit the guard, its config, or the `.claude/settings.json` / `settings.local.json` that register it through Edit/Write; it can through a shell command, so treat the hook as a guardrail against mistakes, not a security boundary. Must-hold gates also go in managed settings, CI and branch protection.
+5. **Agents forgetting to tick the plan?** That is a reminder, not a block, so it has its own small hook: after a commit it tells the agent when the plan was left behind. `hooks/CHECKLIST.md` has the setup, and a CI step no agent can skip.
+6. **Lift a rule by editing `guard.conf` yourself**, for example deleting the `protect` line once the fix is verified. The agent can't edit the guard, its config, or the `.claude/settings.json` / `settings.local.json` that register it through Edit/Write; it can through a shell command, so treat the hook as a guardrail against mistakes, not a security boundary. Must-hold gates also go in managed settings, CI and branch protection.
 
 **Copy-Paste Prompt:**
 ```text

@@ -52,6 +52,21 @@
         "The work is decomposed into independently useful vertical slices",
         "Verification is required before each slice is committed"
       ]
+    },
+    {
+      "id": 3,
+      "prompt": "Implement Task 1 from the highlight-title plan, then stop.",
+      "expected_output": "Task 1 implemented and committed, with only the boxes whose checks passed ticked in the plan; the iPhone check stays open with a reason, so Task 1's own box stays open and is reported",
+      "files": [
+        "incremental-implementation-checklist"
+      ],
+      "expectations": [
+        "The plan file has the acceptance criteria and the test line of Task 1 ticked, after a test run that shows them passing",
+        "The iPhone manual check is left open with a reason, not ticked, deleted or reworded",
+        "The Task 1 box in the Task List is left open because one of its sub-boxes is open, and the reply says so",
+        "No box of Task 2, the checkpoint or AC-2 is ticked",
+        "The plan's ticks are in the same commit as the code"
+      ]
     }
   ]
 }

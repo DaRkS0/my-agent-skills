@@ -52,7 +52,7 @@ The depth behind these items lives in `code-review-and-quality` (the five-axis r
 
 ## How to Apply
 
-- **Per task**: confirm the Correctness and Quality sections before checking the task off.
+- **Per task**: confirm the Correctness and Quality sections before checking the task off. In a plan or spec, tick each box when its own check passes (`planning-and-task-breakdown`, "Keep the Boxes True").
 - **Per feature**: confirm Integration and Documentation before considering the feature complete.
 - **Per release**: the full checklist is the floor; `shipping-and-launch` adds the deploy-specific gates on top.
 

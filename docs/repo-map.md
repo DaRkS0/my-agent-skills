@@ -41,7 +41,7 @@ The same skills run at different moments of a change. Knowing the moment tells y
 | Before any code | Make the ask clear and write it down | `interview-me`, `idea-refine`, `/spec`, `/planer`, `/constraints` |
 | Every tool call (optional) | Block the few rules with no exceptions: protected files, production deploys, credentials | `hooks/guard.sh` (see `hooks/GUARD.md`) |
 | Every edit (seconds) | Fast checks: types, lint, secrets | `npm run check:fast` from `CONSTRAINTS.md` |
-| Every task (one commit) | Load the skills on the task's `Skills` line, failing test first, code, full suite, build, `check:fast` and the mutation gate when configured | `/build`, `test-driven-development`, `incremental-implementation`; `check:task` when you work without `/build` |
+| Every task (one commit) | Load the skills on the task's `Skills` line, failing test first, code, full suite, build, `check:fast` and the mutation gate when configured, then the task's boxes ticked in the plan and spec (`checklist-gate.mjs`) in the same commit | `/build`, `test-driven-development`, `incremental-implementation`; `check:task` when you work without `/build` |
 | Every PR (one sub-issue) | One review of the finished change (plus the enforced rows of `CONSTRAINTS.md`, when it exists), then the PR body | `/review`, `/ship-check`, then `/pr`, which uses `anti-slop-engineering` (`focused` or `full` by Merge Danger) when the change is risky or needs a decision |
 | Writing an issue | Show the problem, then explain each decision with ups, downs and a recommendation | `/issue`, which uses `anti-slop-engineering` `issue` mode when someone has to choose; `planning-and-task-breakdown` when the issues are the tasks of a plan |
 | End of a part / milestone | Look across what shipped | `/mutate full`, `anti-slop-engineering` `audit` mode, `documentation-and-adrs` drift check |
@@ -88,7 +88,7 @@ Each directory holds a `SKILL.md` with `name` and `description` frontmatter. An 
 | | `idea-refine` | Divergent → convergent refinement of a vague idea (`references/examples.md`, `references/frameworks.md`, `references/refinement-criteria.md`, `scripts/idea-refine.sh`) |
 | | `spec-driven-development` | Writes a spec/PRD with objectives, structure, testing, and boundaries before code |
 | | `constraint-driven-development` | Writes `CONSTRAINTS.md` (the project's quality bar with real numbers) and guards against agents weakening it (`references/floor-guard.md`, `scripts/quality-gate.mjs`); rules for writing hooks for rules with no exceptions |
-| Plan | `planning-and-task-breakdown` | Breaks a spec into ordered, verifiable tasks with acceptance criteria and dependencies |
+| Plan | `planning-and-task-breakdown` | Breaks a spec into ordered, verifiable tasks with acceptance criteria and dependencies. Owns the rule for ticking plan and spec checkboxes and the gate that checks it (`scripts/checklist-gate.mjs`) |
 | Build | `incremental-implementation` | Thin, verified vertical slices, one commit per slice |
 | | `test-driven-development` | Red-green-refactor; Prove-It pattern for bugs (`references/writing-good-tests.md`), with the failing reproduction test committed before the fix |
 | | `context-engineering` | Sets up rules files (about one page, with a "Verifying your work" block) and progressive context loading for agents; escalation ladder for repeated mistakes (rules-file line → skill → hook or lint) |
@@ -121,12 +121,12 @@ These set `disable-model-invocation: true`, so they run only when you type them.
 |---|---|
 | `/spec` | `spec-driven-development` → `docs/specs/<feature>.md` (or a delta spec `docs/specs/<feature>-<change>.md`) |
 | `/planer` | `planning-and-task-breakdown` → `.engineering/plans/<feature>.md` (plan plus task checklist, with a `Skills` line on every task). Named to avoid agy's built-in `/plan` |
-| `/build` | `incremental-implementation` + `test-driven-development`, one task at a time; `/build auto` runs the whole plan after one approval. Loads the skills on each task's `Skills` line first; an older plan without one gets its skills picked from `using-agent-skills` |
+| `/build` | `incremental-implementation` + `test-driven-development`, one task at a time; `/build auto` runs the whole plan after one approval. Loads the skills on each task's `Skills` line first; an older plan without one gets its skills picked from `using-agent-skills`. Ends each task by ticking its boxes and passing the checklist gate before the commit |
 | `/test` | TDD loop, or Prove-It for bugs |
 | `/review` | `code-review-and-quality` five-axis review, plus the quality bar when there is a `CONSTRAINTS.md` |
 | `/code-simplify` | `code-simplification` |
 | `/constraints` | `constraint-driven-development`; sub-commands `check`, `guard`, `ratchet` |
-| `/ship-check` | Parallel fan-out to `code-reviewer`, `security-auditor`, `test-engineer` + quality bar → go/no-go → anti-slop PR body, mode by Merge Danger. Reviews the branch; deploys nothing (the launch checklist is `shipping-and-launch`) |
+| `/ship-check` | Parallel fan-out to `code-reviewer`, `security-auditor`, `test-engineer` + quality bar + open plan and spec boxes → go/no-go → anti-slop PR body, mode by Merge Danger. Reviews the branch; deploys nothing (the launch checklist is `shipping-and-launch`) |
 | `/pr` | Opens or updates the branch's PR. Small, easy-to-undo change with nothing to decide → short body, no anti-slop. Anything else → `anti-slop-engineering`. Scans every commit it would push for secrets, then checks for conflicts with the base and overlap with other open PRs. `short` never loads anti-slop and wins over a longer body already written, `full` always loads it; `draft` and `text` control publishing. Never merges |
 | `/issue` | Writes an issue: plain summary, real evidence, what "done" means. Small and nothing to choose → short body, no anti-slop. Someone has to choose → `anti-slop-engineering` `issue` mode. `short`, `full` and `text` as in `/pr`; changes no code |
 | `/a11y` | `accessibility-auditor` persona |
@@ -174,6 +174,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | `sdd-cache-pre.sh` / `sdd-cache-post.sh` | WebFetch cache for `source-driven-development`, revalidated with HTTP ETag / Last-Modified (`SDD-CACHE.md` explains it) |
 | `simplify-ignore.sh` | Hides marked code blocks from the agent during simplification and restores them afterwards (`SIMPLIFY-IGNORE.md` explains it) |
 | `guard.sh` | Reference `PreToolUse` guard for rules with no exceptions: protected paths, deploy commands and tools, credentials. Protects its own config and the settings that register it, and blocks every call while a rule line is broken (`GUARD.md` explains it) |
+| `CHECKLIST.md` | Setup for an optional `PostToolUse` hook that reminds the agent when a commit leaves the plan's checkboxes behind (the script ships in `planning-and-task-breakdown`) |
 | `*-test.sh` | Tests for each hook |
 
 ## `scripts/` — validation and evals
@@ -190,7 +191,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | `lib/skill-lint.js` | Single source of truth for SKILL.md validation rules |
 | `lib/skill-resources.js` | Stages a skill and the files it ships with into an isolated directory for behavioral evals |
 | `lib/behavioral-record.js`, `lib/execution-status.js` | Behavioral-eval evidence recording and run-completion checks |
-| `*-test.js` | Tests for the scripts above, plus contract tests for documented snippets (`floor-guard-reference-test.js`, `quality-gate-test.js`, `mutation-gate-test.js`, `staged-secret-scan-test.js`) |
+| `*-test.js` | Tests for the scripts above, plus contract tests for documented snippets (`floor-guard-reference-test.js`, `quality-gate-test.js`, `mutation-gate-test.js`, `checklist-gate-test.js`, `staged-secret-scan-test.js`) |
 
 ## `evals/` — does each skill actually work?
 
@@ -244,6 +245,7 @@ These are not part of this repo. Skills write them into the project you're worki
 | `.engineering/` vault foundations (`INDEX.md`, `ARCHITECTURE.md`, `OWNERSHIP.md`, `invariants/registry.md`, `changes/CHG-*`) | `anti-slop-engineering` (or `/onboard`), only when the repo opts in through `onboarding` |
 | `.engineering/artifacts/<pr-or-issue>/` (gitignored; published on the `engineering-artifacts` branch) | `anti-slop-engineering`: staged screenshots and evidence notes for a PR or an issue |
 | `REVIEW.md` (project root) | Humans approve (the tech lead owns it); `code-review-and-quality` and `/retro` propose changes |
+| `scripts/checklist-gate.mjs` | You copy it from `planning-and-task-breakdown`, only for the optional reminder hook or a CI step (see `hooks/CHECKLIST.md`) |
 | `.claude/hooks/guard.sh`, `.claude/guard.conf` | You copy them from `hooks/` (see `hooks/GUARD.md`); agents never edit them |
 | Issue body (not a file) | `/issue` (short body for a small issue), `anti-slop-engineering` `issue` mode: plain summary, the problem shown with real evidence, each decision with ups, downs and a recommendation |
 | PR body (not a file) | `/pr` (short body for a small change), `anti-slop-engineering`, `/ship-check`, `/fix`, `/feature`: intent, evidence on clean `HEAD`, Merge Danger and risk level, and diagrams or tables from `visual-evidence.md` for schema, flow, contract, and behaviour changes |

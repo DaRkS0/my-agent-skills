@@ -45,7 +45,7 @@ Skills encode the workflows, quality gates, and best practices that senior engin
 
 These ship inside `skills/` as user-invoked skills (`disable-model-invocation: true`), so Claude Code, Antigravity CLI, Codex, and other skill-capable hosts discover them natively on install. Where a built-in command has the same name, as `/review` does, use the namespaced form: `/agent-skills:review`.
 
-Want fewer manual steps once the spec exists? **`/build auto`** generates the plan and implements every task in a single approved pass — you approve the plan once, then it runs autonomously. It removes the human stepping *between* tasks, not the verification: every task loads the skills the plan names for it, is still test-driven and committed individually, and it pauses on failures or risky steps.
+Want fewer manual steps once the spec exists? **`/build auto`** generates the plan and implements every task in a single approved pass — you approve the plan once, then it runs autonomously. It removes the human stepping *between* tasks, not the verification: every task loads the skills the plan names for it, is still test-driven and committed individually, ticks its boxes in the plan and spec only for checks that passed, and it pauses on failures or risky steps.
 
 Skills also activate automatically based on what you're doing — designing an API triggers `api-and-interface-design`, building UI triggers `frontend-ui-engineering`, and so on.
 

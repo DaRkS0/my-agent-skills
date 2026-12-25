@@ -42,6 +42,8 @@ When unsure, use the package. Tell the user in one line which way it went and wh
 
 Reuse a check result from this session only when it ran on the current `HEAD` with a clean tree. Run the rest: the project's own tests, lint, type check and build, as far as the change can affect them (a docs-only change needs the docs checks, not the full suite). A failing check stops the PR: report it, and offer a draft that says what fails.
 
+When the branch implements a plan or spec, also run the gate from "Keep the Boxes True" in agent-skills:planning-and-task-breakdown: `--task <n>` for each task the branch covers, or `<plan> <spec>` when it finishes them. A task ticked over an open box, or a removed box, stops the PR until the file is right. A box that is honestly open goes in the body as **NOT DONE** with its reason, and you offer a draft.
+
 ## Step 4 — The short body
 
 ```markdown
@@ -54,6 +56,7 @@ Reuse a check result from this session only when it ran on the current `HEAD` wi
 ## Checked on `<short-sha>`
 - `<command>` → **PASS** (<result>)
 - <anything not run> → **NOT RUN** (<reason>)
+- <any plan or spec box still open> → **NOT DONE** (<reason>)
 
 **Risk:** <only with `short` on a risky change: what it touches, and that the full evidence was skipped on request.>
 

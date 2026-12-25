@@ -38,6 +38,7 @@ Once all three reports are back, the main agent (not a sub-persona) synthesizes 
 5. **Infrastructure** — Env vars, migrations, monitoring, feature flags. Verify directly.
 6. **Documentation** — README, ADRs, changelog. Verify directly.
 7. **Quality bar** — when the repository has a root `CONSTRAINTS.md`, run the commands its enforced rows name (`check:full` when that script exists), compare the measured rows with their recorded values, and check the diff for the five moves in "Guard the bar itself" of agent-skills:constraint-driven-development. A failing row, a measured value that got worse beyond the recorded tolerance, or a bar loosened without a recorded exception is a blocker.
+8. **Plan and spec boxes** — when the change implements a plan or spec, run the gate from "Keep the Boxes True" in agent-skills:planning-and-task-breakdown: `<plan> <spec>` when this branch finishes them, otherwise `--task <n>` for each task it covers. A box that is open, or ticked without evidence, is a blocker. Fix it by doing the check, never by ticking; the user can accept an open box, which then goes under Acknowledged risks.
 
 ## Phase C — Decision and rollback
 

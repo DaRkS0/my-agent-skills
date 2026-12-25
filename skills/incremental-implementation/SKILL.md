@@ -39,8 +39,8 @@ For each slice:
 
 1. **Implement** the smallest complete piece of functionality
 2. **Test** — run the test suite (or write a test if none exists)
-3. **Verify** — confirm the slice works as expected (tests pass, build succeeds, manual check)
-4. **Commit** -- save your progress with a descriptive message (see `git-workflow-and-versioning` for atomic commit guidance)
+3. **Verify** — confirm the slice works as expected (tests pass, build succeeds, manual check). When the slice comes from a plan, tick the boxes it just proved, in the plan and the spec
+4. **Commit** -- save your progress, ticked boxes included, with a descriptive message (see `git-workflow-and-versioning` for atomic commit guidance)
 5. **Move to the next slice** — carry forward, don't restart
 
 ## Slicing Strategies
@@ -234,6 +234,7 @@ After each increment, verify with the repository's own commands (see the test-dr
 - Building abstractions before the third use case demands it
 - Touching files outside the task scope "while I'm here"
 - Creating new utility files for one-time operations
+- A plan task called done while its boxes are still open
 - Running the same build/test command twice in a row without any intervening code change
 
 ## Verification
@@ -244,6 +245,7 @@ After completing all increments for a task:
 - [ ] The full test suite passes
 - [ ] The build is clean
 - [ ] The feature works end-to-end as specified
+- [ ] When the task comes from a plan: every box of the task is ticked, or left open with its reason and reported ("Keep the Boxes True" in `planning-and-task-breakdown`, whose gate checks it)
 - [ ] No uncommitted changes remain
 - [ ] The code follows the `CODING_STANDARDS.md` rules for what it touches (when the repository has one)
 

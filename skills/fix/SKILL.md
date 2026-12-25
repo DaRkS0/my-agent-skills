@@ -45,6 +45,7 @@ Invoke the agent-skills:anti-slop-engineering skill in the mode chosen in Step 4
 
 - Evidence comes from a clean `HEAD`: the regression test failing without the fix and passing with it, the full suite, and for UI bugs before/after screenshots with no console errors.
 - Report any check that did not run as `NOT RUN (<reason>)`.
+- When the bug's issue has checkboxes, say which ones the evidence proves and which stay open. Tick them in the issue only when the user says yes.
 
 Open the pull request only if the user asked for it, and never merge it.
 

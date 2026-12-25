@@ -169,6 +169,7 @@ The `/spec` and `/planer` commands create working artifacts (`docs/specs/<featur
 
 - Keep them in version control during development so the human and the agent have a shared source of truth.
 - Update them when scope or decisions change.
+- Their checkboxes show what is proven. Agents tick each one when its check passes, in the same commit as the code, and `/build`, `/ship-check` and `/pr` run a gate that fails on a missed box. A check the agent couldn't run stays open with its reason. An optional hook and CI step are in [hooks/CHECKLIST.md](../hooks/CHECKLIST.md)
 - If your repo doesn’t want these files long‑term, delete them before merge or add the folder to `.gitignore` — the workflow doesn’t require them to be permanent.
 
 ### Working across sessions

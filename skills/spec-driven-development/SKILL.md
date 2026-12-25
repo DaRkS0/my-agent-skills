@@ -143,7 +143,9 @@ Don't silently fill in ambiguous requirements. The spec's entire purpose is to s
 - Never: [...]
 
 ## Success Criteria
-[How we'll know this is done — specific, testable conditions]
+[How we'll know this is done — one checkbox per specific, testable condition, open until it is proven]
+- [ ] AC-1: [condition]
+- [ ] AC-2: [condition]
 
 ## Out of Scope (Deferred)
 [Ideas explicitly excluded from this version — the V2 backlog. One line each: what, and why it's deferred.]
@@ -209,8 +211,8 @@ Break the plan into discrete, implementable tasks:
 **Task template:**
 ```markdown
 - [ ] Task: [Description]
-  - Acceptance: [What must be true when done]
-  - Verify: [How to confirm — test command, build, manual check]
+  - [ ] Acceptance: [What must be true when done]
+  - [ ] Verify: [How to confirm — test command, build, manual check]
   - Files: [Which files will be touched]
 ```
 
@@ -224,6 +226,7 @@ The spec is a living document, not a one-time artifact:
 
 - **Update when decisions change** — If you discover the data model needs to change, update the spec first, then implement.
 - **Update when scope changes** — Features added or cut should be reflected in the spec.
+- **Tick a success criterion when it is proven** — In the commit of the last task that covers it, never before its check passed. Follow "Keep the Boxes True" in `planning-and-task-breakdown`; its gate reads specs too.
 - **Commit the spec** — The spec belongs in version control alongside the code.
 - **Reference the spec in PRs** — Link back to the spec section that each PR implements.
 
@@ -258,6 +261,7 @@ Delta of: docs/specs/[feature].md
 
 ## Success Criteria
 [Specific, testable conditions — including what must NOT change.]
+- [ ] AC-1: [condition]
 
 ## Boundaries
 [Only deltas from the original spec's boundaries; everything else inherits.]
@@ -265,7 +269,7 @@ Delta of: docs/specs/[feature].md
 
 Save it alongside the original (e.g. `docs/specs/invoices-postgres-migration.md` next to `docs/specs/invoices.md`), with a `Delta of: docs/specs/<feature>.md` line under `Status:`, and run it through the same gated workflow: human review, then plan, tasks, implement. Downstream commands know this convention — `/build auto` accepts `docs/specs/<feature>-<change>.md` as the spec for a follow-up change and treats it as a planning artifact in its clean-baseline check. Keep one change per delta spec — that keeps each plan/build cycle small and reviewable.
 
-After the change ships, fold the outcome into the original spec (per Keeping the Spec Alive) so it stays the source of truth for what exists, and mark the delta implemented by changing its `Status:` line to `Status: implemented`. The original spec always describes the current system; delta specs describe transitions.
+After the change ships and every criterion in the delta is ticked, fold the outcome into the original spec (per Keeping the Spec Alive) so it stays the source of truth for what exists, and mark the delta implemented by changing its `Status:` line to `Status: implemented`. The original spec always describes the current system; delta specs describe transitions.
 
 ## Common Rationalizations
 
@@ -301,7 +305,7 @@ Before proceeding to implementation, confirm:
 - [ ] The spec covers all six core areas (a full spec; a delta spec covers only the areas the change affects — at minimum objective, success criteria, and boundary deltas — and inherits the rest from the original)
 - [ ] The human has reviewed and approved the spec
 - [ ] The turn ended after saving the spec; approval came in a later turn
-- [ ] Success criteria are specific and testable
+- [ ] Success criteria are specific and testable, one open checkbox each
 - [ ] Boundaries (Always/Ask First/Never) are defined
 - [ ] The spec is saved to a file in the repository
 - [ ] Ideas cut from this version are captured under Out of Scope (Deferred), not silently dropped or silently included

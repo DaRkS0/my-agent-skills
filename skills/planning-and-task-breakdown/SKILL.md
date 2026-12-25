@@ -86,7 +86,7 @@ Each task follows this structure, whether it lands in the markdown task list or 
 **Description:** One paragraph explaining what this task accomplishes.
 
 **Acceptance criteria:**
-- [ ] [Specific, testable condition]
+- [ ] [Specific, testable condition, with the spec criterion it proves, e.g. (AC-2)]
 - [ ] [Specific, testable condition]
 
 **Verification:**
@@ -125,6 +125,35 @@ Add explicit checkpoints to the task list target:
 - [ ] Core user flow works end-to-end
 - [ ] Review with human before proceeding (under `/build auto`, approving the plan covers this line)
 ```
+
+### Step 6: Keep the Boxes True
+
+The boxes are the record of what is proven, so the next session, the reviewer and the user can trust them. This applies to whoever builds from the plan:
+
+1. **Tick a box right after its own check passes** on the current code, not from memory at the end. Tick the sub-boxes (acceptance criteria, verification) first and the task's own box in the Task List last.
+2. **Leave a box open when its check failed or could not run,** and say why at the end of the line: `- [ ] Works on a real iPhone (open: no device here)`. The task's own box then stays open too, and you report it.
+3. **Checkpoint boxes** are ticked when that checkpoint's checks pass. "Review with human" is ticked only after a person approved; under `/build auto`, add `(plan approval)`.
+4. **Spec success criteria** are ticked in `docs/specs/<feature>.md` when the last task that covers them passes.
+5. **Never delete, reword or tick a box to get past the gate.** When the scope really changes, ask the user, then commit the plan or spec change on its own before the work continues.
+6. **Untick a box** when a later change breaks what it claimed.
+7. **Commit the ticks with the work they describe,** in the same commit.
+
+Run the gate before each task's commit. Resolve [scripts/checklist-gate.mjs](scripts/checklist-gate.mjs) relative to this skill's directory:
+
+```bash
+node "<absolute-skill-directory>/scripts/checklist-gate.mjs" .engineering/plans/<feature>.md --task 3
+```
+
+| Use | Arguments |
+|---|---|
+| Before a task's commit | `<plan> --task <n>` |
+| At a checkpoint | `<plan> --section "<checkpoint heading>"` |
+| Plan finished | `<plan> <spec>` |
+| Work still in progress, or a PR that covers part of a plan | `<plan> --progress` |
+
+It exits `1` on an open box, on a ticked task with an open sub-box, and on a box that was removed or reworded since the last commit; it exits `2` when there are no boxes to check. It cannot tell whether a ticked box is true: that rests on rule 1 and on the review. Without Node, list the open boxes with `grep -nE '^ *[-*] \[ \]' <plan>`. To have the host remind the agent after every commit, see `hooks/CHECKLIST.md` in the agent-skills repository.
+
+**External tracker:** the same rules apply to the boxes in the item's body. Read the body again just before you edit it, change only the boxes, and pipe it through the gate (`gh issue view <n> --json body -q .body | node …/checklist-gate.mjs -`). Close an item only when all its boxes are ticked. This covers items the plan's Task List names; for any other issue, ask before you edit it.
 
 ## Task Sizing Guidelines
 
@@ -204,6 +233,9 @@ Source spec: [path to the spec this plan was generated from, e.g. docs/specs/<fe
 - [ ] All acceptance criteria met
 - [ ] Ready for review
 
+## Task Details
+[One `### Task N: <title>` entry per line above, in the Step 4 structure. Its boxes belong to that line's box]
+
 ## Risks and Mitigations
 | Risk | Impact | Mitigation |
 |------|--------|------------|
@@ -231,6 +263,7 @@ When multiple agents or sessions are available:
 | "The tasks are obvious" | Write them down anyway. Explicit tasks surface hidden dependencies and forgotten edge cases. |
 | "Planning is overhead" | Planning is the task. Implementation without a plan is just typing. |
 | "I can hold it all in my head" | Context windows are finite. Written plans survive session boundaries and compaction. |
+| "The tests pass, I'll tick the plan at the end" | By then nobody knows which box was really checked. Tick each one when its check passes; the gate runs before the commit. |
 | "The old plan file is stale, I'll just replace it" | Unchecked tasks may be mid-build in another session. Overwriting them destroys work state that exists nowhere else. Stop and ask. |
 
 ## Red Flags
@@ -238,6 +271,8 @@ When multiple agents or sessions are available:
 - Starting implementation without a written task list
 - Overwriting a plan file that still has unchecked tasks for different work, without asking
 - Writing a checklist when the project has designated an external tracker (or scattering tasks across both)
+- A finished task with open sub-boxes, or boxes ticked in one batch at the end
+- A box deleted or reworded after the plan was approved, without asking
 - Tasks that say "implement the feature" without acceptance criteria
 - No verification steps in the plan
 - All tasks are XL-sized
