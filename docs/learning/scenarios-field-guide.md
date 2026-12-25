@@ -349,7 +349,7 @@ Use planning-and-task-breakdown on docs/specs/student-book-ai-assistant.md.
 Produce: one Epic, Features, and ordered Issues as vertical slices (~100-line PRs),
 Issue #1 freezing contracts + schema/RLS, "Blocked by #N" on every Issue, a Mermaid
 dependency graph, a file-ownership table for parallel tracks, and per-Issue AC,
-verification commands, a Skills line, and the evidence mode.
+verification commands, a Skills line, and the evidence-and-decisions mode.
 ```
 
 **Personas:** none (optionally `test-engineer` to check that every AC is testable).
