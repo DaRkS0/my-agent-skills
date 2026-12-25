@@ -30,7 +30,7 @@ repo-root/
     ├── invariants/registry.md         # + optional INV-NNN-<slug>.md
     ├── ideas/<idea>.md                # idea-refine one-pagers (before a spec)
     ├── intent/<topic>.md              # confirmed statements of intent
-    ├── plans/<feature>.md             # plan + task checklist in one file
+    ├── plans/<feature>.md             # plan, task checklist and task details in one file
     ├── changes/CHG-YYYYMMDD-<slug>.md # per-change record (Intent, AC, Evidence)
     └── artifacts/<pr-or-issue>/       # screenshots, logs, evidence notes (pr-42/, issue-17/)
 ```
@@ -39,10 +39,10 @@ repo-root/
 
 | Record | Path | Written by |
 |---|---|---|
-| Spec | `docs/specs/<feature>.md` | `spec-driven-development`, `/spec` |
-| Delta spec | `docs/specs/<feature>-<change>.md` | `spec-driven-development` |
+| Spec | `docs/specs/<feature>.md` | `spec-driven-development`, `/spec`; whoever builds it ticks the success criteria (`/build`, `incremental-implementation`) |
+| Delta spec | `docs/specs/<feature>-<change>.md` | `spec-driven-development`, `/spec`; criteria ticked as above |
 | Capability map | `docs/specs/<initiative>/capability-map.md` | `spec-driven-development` |
-| Plan and task checklist | `.engineering/plans/<feature>.md` | `planning-and-task-breakdown`, `/planer`, `/build` |
+| Plan and task checklist | `.engineering/plans/<feature>.md` | `planning-and-task-breakdown`, `/planer`; whoever builds it ticks the boxes (`/build`, `incremental-implementation`) |
 | Idea one-pager | `.engineering/ideas/<idea>.md` | `idea-refine` |
 | Intent | `.engineering/intent/<topic>.md` | `interview-me` |
 | Decision (ADR) | `.engineering/decisions/DEC-NNN-<slug>.md` | `documentation-and-adrs` |
@@ -64,7 +64,7 @@ repo-root/
 3. **Opt-in split.** Per-work records (`ideas/`, `intent/`, `plans/`, `decisions/`, `artifacts/`, specs) are written in any repository the user owns. The first write to `.engineering/artifacts/` makes sure `.engineering/.gitignore` lists `artifacts/`, creating the file if needed, and commits that file with the change, so evidence never shows up as untracked files. Vault foundations (`INDEX.md`, `ARCHITECTURE.md`, `OWNERSHIP.md`, `invariants/`, `changes/`) appear only after the repository opts in through `/onboard`.
 4. **External OSS: leave no trace.** When contributing to a repository the user does not own, keep notes in session scratch, publish a self-contained PR body, and commit no `.engineering/` files.
 5. **Progressive loading.** Read `.engineering/INDEX.md` → `GLOSSARY.md` → `CODING_STANDARDS.md` → only the affected `DEC-*` / `INV-*`. Never bulk-load.
-6. **Task state.** The plan file's `## Task List` checklist is the task list. If `AGENTS.md` names an issue tracker, that section lists tracker links instead; never keep both.
+6. **Task state.** The plan file's `## Task List` checklist is the task list. If `AGENTS.md` names an issue tracker, that section lists tracker links instead; never keep both. A ticked box means its check passed: tick plan and spec boxes only by "Keep the Boxes True" in `planning-and-task-breakdown`, which also covers boxes in a tracker item.
 
 ## Glossary
 
@@ -189,13 +189,13 @@ Owner: @tech-lead. Approved <YYYY-MM-DD>. Rules: [CODING_STANDARDS.md](./CODING_
 
 ## Publishing evidence images
 
-Stage screenshots and a companion `evidence.md` in gitignored `.engineering/artifacts/<pr-or-issue>/`. To embed them in a PR, push them to the orphan branch `engineering-artifacts` at the same path and link:
+Stage screenshots and a companion `evidence.md` in gitignored `.engineering/artifacts/<pr-or-issue>/`. To embed them in a PR or an issue, push them to the orphan branch `engineering-artifacts` at the same path and link:
 
 ```markdown
 ![after](https://github.com/<owner>/<repo>/blob/engineering-artifacts/.engineering/artifacts/pr-42/after.png?raw=true)
 ```
 
-PR attachment uploads are an alternative. Binaries never go on the feature branch unless the repository already versions visual snapshots.
+Attachment uploads are an alternative. Binaries never go on the feature branch unless the repository already versions visual snapshots.
 
 ## Legacy paths (read, then offer to move)
 

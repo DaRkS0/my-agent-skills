@@ -75,6 +75,7 @@ See [agents.md](agents.md) and [references/orchestration-patterns.md](../referen
 | `.github/workflows/test-plugin-install.yml` | CI: validates skill content, reference links, artifact paths, evals, and plugin install |
 | `.github/ISSUE_TEMPLATE/skill-gap.yml` | Issue form for proposing a missing skill |
 | `.engineering/decisions/` | This repo's own decision records (for example `DEC-001`, adding root `REVIEW.md` to the knowledge map). Not shipped to users |
+| `.engineering/plans/`, `docs/specs/` | This repo's own plans and specs. Not shipped to users |
 | `.gitattributes`, `.gitignore` | Git housekeeping |
 
 ## `skills/` — workflow skills (29, auto-routed)
@@ -86,10 +87,10 @@ Each directory holds a `SKILL.md` with `name` and `description` frontmatter. An 
 | Meta | `using-agent-skills` | Router: decides which skill applies to the task at hand (only needed on hosts without native description routing) |
 | Define | `interview-me` | One-question-at-a-time interview until intent is ~95% clear. Reads root `GLOSSARY.md` and past `DEC-*` records first; ends with a Decisions line and one numbered next-steps menu (intent, glossary terms, `Proposed` decision records, spec) |
 | | `idea-refine` | Divergent → convergent refinement of a vague idea (`references/examples.md`, `references/frameworks.md`, `references/refinement-criteria.md`, `scripts/idea-refine.sh`) |
-| | `spec-driven-development` | Writes a spec/PRD with objectives, structure, testing, and boundaries before code |
+| | `spec-driven-development` | Writes a spec/PRD with objectives, structure, testing, and boundaries before code. Success criteria are checkboxes, ticked when proven |
 | | `constraint-driven-development` | Writes `CONSTRAINTS.md` (the project's quality bar with real numbers) and guards against agents weakening it (`references/floor-guard.md`, `scripts/quality-gate.mjs`); rules for writing hooks for rules with no exceptions |
 | Plan | `planning-and-task-breakdown` | Breaks a spec into ordered, verifiable tasks with acceptance criteria and dependencies. Owns the rule for ticking plan and spec checkboxes and the gate that checks it (`scripts/checklist-gate.mjs`) |
-| Build | `incremental-implementation` | Thin, verified vertical slices, one commit per slice |
+| Build | `incremental-implementation` | Thin, verified vertical slices, one commit per slice; ticks the plan and spec boxes each slice proved |
 | | `test-driven-development` | Red-green-refactor; Prove-It pattern for bugs (`references/writing-good-tests.md`), with the failing reproduction test committed before the fix |
 | | `context-engineering` | Sets up rules files (about one page, with a "Verifying your work" block) and progressive context loading for agents; escalation ladder for repeated mistakes (rules-file line → skill → hook or lint) |
 | | `source-driven-development` | Grounds decisions in official docs, with citations; lists `modern-web-guidance` as a web-standards source |
@@ -100,7 +101,7 @@ Each directory holds a `SKILL.md` with `name` and `description` frontmatter. An 
 | Verify | `browser-testing-with-devtools` | Real-browser DOM, console, network, and screenshot evidence via Chrome DevTools MCP |
 | | `debugging-and-error-recovery` | Systematic root-cause debugging before fixing |
 | | `mutation-testing` | StrykerJS kill-rate gate on changed lines (default) or whole changed files, HTML + JSON reports and `summary.md` that lead with survived and uncovered mutants, worst file first (`scripts/mutation-gate.mjs`) |
-| Review | `code-review-and-quality` | Five-axis review (correctness, readability, architecture, security, performance) with severity labels (`references/review-checklist.md`); follows root `REVIEW.md` when present and checks the diff against its plan task |
+| Review | `code-review-and-quality` | Five-axis review (correctness, readability, architecture, security, performance) with severity labels (`references/review-checklist.md`); follows root `REVIEW.md` and runs the `CONSTRAINTS.md` checks when present, and checks the diff and the ticked boxes against its plan task |
 | | `code-simplification` | Reduces complexity without changing behavior |
 | | `security-and-hardening` | Vulnerability hardening, auth, input handling, secrets (`references/hardening-patterns.md`) |
 | | `performance-optimization` | Measure-first optimization, Core Web Vitals (`references/optimization-patterns.md`) |
@@ -122,12 +123,12 @@ These set `disable-model-invocation: true`, so they run only when you type them.
 | `/spec` | `spec-driven-development` → `docs/specs/<feature>.md` (or a delta spec `docs/specs/<feature>-<change>.md`) |
 | `/planer` | `planning-and-task-breakdown` → `.engineering/plans/<feature>.md` (plan plus task checklist, with a `Skills` line on every task). Named to avoid agy's built-in `/plan` |
 | `/build` | `incremental-implementation` + `test-driven-development`, one task at a time; `/build auto` runs the whole plan after one approval. Loads the skills on each task's `Skills` line first; an older plan without one gets its skills picked from `using-agent-skills`. Ends each task by ticking its boxes and passing the checklist gate before the commit |
-| `/test` | TDD loop, or Prove-It for bugs |
+| `/test` | TDD loop, or Prove-It for bugs, plus the coverage rule when there is a `CONSTRAINTS.md` |
 | `/review` | `code-review-and-quality` five-axis review, plus the quality bar when there is a `CONSTRAINTS.md` |
 | `/code-simplify` | `code-simplification` |
 | `/constraints` | `constraint-driven-development`; sub-commands `check`, `guard`, `ratchet` |
 | `/ship-check` | Parallel fan-out to `code-reviewer`, `security-auditor`, `test-engineer` + quality bar + open plan and spec boxes → go/no-go → anti-slop PR body, mode by Merge Danger. Reviews the branch; deploys nothing (the launch checklist is `shipping-and-launch`) |
-| `/pr` | Opens or updates the branch's PR. Small, easy-to-undo change with nothing to decide → short body, no anti-slop. Anything else → `anti-slop-engineering`. Scans every commit it would push for secrets, then checks for conflicts with the base and overlap with other open PRs. `short` never loads anti-slop and wins over a longer body already written, `full` always loads it; `draft` and `text` control publishing. Never merges |
+| `/pr` | Opens or updates the branch's PR. Small, easy-to-undo change with nothing to decide → short body, no anti-slop. Anything else → `anti-slop-engineering`. Scans every commit it would push for secrets, lists plan and spec boxes that are still open, then checks for conflicts with the base and overlap with other open PRs. `short` never loads anti-slop and wins over a longer body already written, `full` always loads it; `draft` and `text` control publishing. Never merges |
 | `/issue` | Writes an issue: plain summary, real evidence, what "done" means. Small and nothing to choose → short body, no anti-slop. Someone has to choose → `anti-slop-engineering` `issue` mode. `short`, `full` and `text` as in `/pr`; changes no code |
 | `/a11y` | `accessibility-auditor` persona |
 | `/webperf` | `web-performance-auditor` persona |
@@ -200,7 +201,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | `README.md` | Eval framework: trigger, distinctness, and behavioral tiers |
 | `cases/<skill>.json` | Should-trigger / should-not-trigger prompts per workflow skill |
 | `fixtures/<skill>/` | Sample repos and inputs for behavioral evals |
-| `plugin/` | End-to-end plugin evals: skill fires on the right request and stays quiet on the wrong one, and `/pr` and `/issue` load anti-slop only when they should |
+| `plugin/` | End-to-end plugin evals: skill fires on the right request and stays quiet on the wrong one, `/pr` and `/issue` load anti-slop only when they should, `/build` loads the skills a task names, and `/feature` reads the command files it chains |
 | `audit-keys/` | Answer keys for graded audit evals (used by `grade-audit.js`) |
 | `skill-impact.md` | Append-only ledger of changes rejected on eval evidence |
 
@@ -232,8 +233,8 @@ These are not part of this repo. Skills write them into the project you're worki
 
 | File | Created by |
 |---|---|
-| `docs/specs/<feature>.md` / `docs/specs/<feature>-<change>.md` / `docs/specs/<initiative>/` | `/spec`, `/feature`, `spec-driven-development` |
-| `.engineering/plans/<feature>.md` | `/planer`, `/feature`, `planning-and-task-breakdown` |
+| `docs/specs/<feature>.md` / `docs/specs/<feature>-<change>.md` / `docs/specs/<initiative>/` | `/spec`, `/feature`, `spec-driven-development`; `/build` ticks the success criteria |
+| `.engineering/plans/<feature>.md` | `/planer`, `/feature`, `planning-and-task-breakdown`; `/build` ticks the boxes |
 | `.engineering/intent/<topic>.md` | `interview-me` (only when you pick it from its menu) |
 | `.engineering/ideas/<idea>.md` | `idea-refine` (only when you confirm) |
 | `docs/runbooks/<alert>.md` | `observability-and-instrumentation`: one runbook per alert |
