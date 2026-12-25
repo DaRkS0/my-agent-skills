@@ -62,33 +62,40 @@ rollout in an established codebase, follow the [Adoption Guide](adoption-guide.m
 
 | Old name | New name | Why |
 |---|---|---|
-| `anti-slop-engineering` | `evidence-and-decisions` | It writes PR evidence and decision issues, onboards repos, runs audits and mines past reviews. "Anti-slop" usually means cleaning up AI-sounding writing |
-| `/planer` | `/planner` | It read as a typo. It isn't `/plan` because some hosts have a built-in `/plan` |
+| `anti-slop-engineering` | `evidence-and-decisions` | "Anti-slop" usually means cleaning up AI-sounding writing. This skill writes PR evidence and decision issues, onboards repos, runs audits, and finds repeated problems in past reviews |
+| `/planer` | `/planner` | It looked like a spelling mistake. It isn't `/plan` because some hosts have a built-in `/plan` |
 
-Nothing the skills write into your project changed: file paths, templates and modes are the same. Older plans whose `Skills` lines say `anti-slop-engineering` keep working, because `/build` looks the new name up.
+The skills still write the same files to the same paths, with the same modes. An older plan whose `Skills` line says `anti-slop-engineering` still works: `/build` finds the new name in `using-agent-skills`.
 
-A project that installed the skills with `npx skills` keeps the old folders until you remove them. A plain `npx skills update` is not enough: it updates `/pr`, `/fix` and the others to call `evidence-and-decisions` but doesn't install it. Commit first, because an update overwrites local edits to a skill. Then, from the project root:
+If you installed the skills with `npx skills`, a plain `npx skills update` is not enough. It updates `/pr`, `/fix` and the others, which then call `evidence-and-decisions`, but it doesn't install that skill or remove the old one. From the project root:
 
-- **The whole pack is installed:** replace the old names and pick up any new skill in one step.
+1. **Commit your work.** An update overwrites your own edits to the skills it updates.
+2. **Check that your source has the new names.** The `source` is in `skills-lock.json`. If the list doesn't show `evidence-and-decisions`, stop here: that source still has the old pack, and your install still works.
 
-  ```bash
-  npx skills update -p --prune --discover
-  ```
+   ```bash
+   npx skills add <source> --list
+   ```
 
-- **Only some skills are installed:** `--discover` would install the whole pack, so swap by name, using the `source` your `skills-lock.json` shows. Leave out a name you never had.
+3. **Replace the old skills.** If you installed the whole pack, one command does it, and also adds any other new skill:
 
-  ```bash
-  npx skills remove anti-slop-engineering planer
-  npx skills add <source> --skill evidence-and-decisions --skill planner
-  npx skills update -p
-  ```
+   ```bash
+   npx skills update -p --prune --discover
+   ```
 
-Afterwards, check two things:
+   If you installed only some skills, replace them by name, because `--discover` would add the whole pack. Leave out a skill you never had:
 
-1. `npx skills list` shows neither old name. An old skill you had edited is kept: move your edits to the new one, then run `npx skills remove` on it. Two copies would compete for the same requests.
-2. Your own rules files (`AGENTS.md`, `CLAUDE.md`) and saved prompts use the new names. Finished plans and decision records can keep the old ones.
+   ```bash
+   npx skills add <source> --skill evidence-and-decisions --skill planner
+   npx skills remove anti-slop-engineering planer
+   npx skills update -p
+   ```
 
-With a plugin install (Claude Code, Antigravity, Codex) there are no per-project copies: update or reinstall the plugin, then start a new session.
+4. **Check that the old names are gone** with `npx skills list`. The update keeps an old skill if you had edited it. Copy your edits to the new skill, then remove the old one with `npx skills remove`, or both will compete for the same requests.
+5. **Update your own files.** Put the new names in `AGENTS.md`, `CLAUDE.md` and saved prompts. Finished plans and decision records can keep the old ones.
+
+For a global install, add every skill you use again with `npx skills add <source> -g --skill <name>` (repeat `--skill`), including the two new names, then run `npx skills remove -g anti-slop-engineering planer`.
+
+A plugin install (Claude Code, Antigravity, Codex) has no copies in your project: reinstall the plugin once its source has the new names, then start a new session.
 
 ## Recommended Setup
 

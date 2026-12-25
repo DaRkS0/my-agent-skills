@@ -1,6 +1,6 @@
 # The Complete Engineering Playbook: 20 Practical Scenarios
 
-> **Names:** `evidence-and-decisions` was called `anti-slop-engineering`, and `/planner` was `/planer`, until December 2026. The PDF edition still uses the older names.
+> **Names:** `evidence-and-decisions` was called `anti-slop-engineering` until December 2026. The PDF is an older edition: it says `anti-slop-engineering`, and `/plan` for `/planner`.
 >
 > **Purpose:** A practical, self-contained educational playbook teaching how to apply the repository's existing engineering skills, personas, planning discipline, and evidence-and-decisions method across 20 real-world software engineering situations — using **Claude Code**, **Google Antigravity**, or both.
 >
@@ -446,7 +446,7 @@ You use **Claude Code** for backend/API architecture work and **Google Antigravi
 | Concern | Universal Principle | Claude Code Specifics | Antigravity Specifics |
 |---|---|---|---|
 | **Repo instructions** | Thin pointers to shared docs | Reads `CLAUDE.md` | Reads `AGENTS.md` |
-| **Skill invocation** | Match intent → workflow | Auto-discovers plugin skills; `.claude/commands/` (`/spec`, `/plan`, `/ship-check`) | Auto-discovers plugin skills; direct `/agent-skills:<skill>` (avoid relying on legacy `commands/*.toml` in `agy` 1.1.x) |
+| **Skill invocation** | Match intent → workflow | Auto-discovers plugin skills; `.claude/commands/` (`/spec`, `/planner`, `/ship-check`) | Auto-discovers plugin skills; direct `/agent-skills:<skill>` (avoid relying on legacy `commands/*.toml` in `agy` 1.1.x) |
 | **Subagents / Personas** | Single role; no persona-to-persona calls | `Agent` tool (`subagent_type`) or experimental Agent Teams | `/agents` personas or `invoke_subagent` (`research`, `self`) |
 | **Shared state** | Git commits, Markdown specs/ADRs, GitHub Issues | Never rely on Claude chat history for Antigravity | Never rely on Antigravity conversation history for Claude |
 
@@ -628,7 +628,7 @@ flowchart LR
 
 ### F. Agent Responsibilities
 - **Universal:** Produce the breakdown plan and dependency graph; create GitHub Issues only after human approves the plan; do not store live task status inside Markdown.
-- **Claude Code:** Run `/plan` (maps to `planning-and-task-breakdown`).
+- **Claude Code:** Run `/planner` (maps to `planning-and-task-breakdown`).
 - **Antigravity:** Run `/agent-skills:planning-and-task-breakdown`.
 
 ### G. Mode Selection
@@ -1920,7 +1920,7 @@ flowchart LR
 |---|---|---|
 | **Primary repo rule file** | `CLAUDE.md` | `AGENTS.md` |
 | **Plugin / skill installation** | Plugin system auto-discovers `skills/` & `agents/` | `agy plugin install` → `~/.gemini/config/plugins/agent-skills/` |
-| **Workflow invocation** | `.claude/commands/*.md` (`/spec`, `/plan`, `/build`, `/review`, `/ship-check`) | Direct `/agent-skills:<skill-name>` (avoid legacy `commands/*.toml` in affected `agy` 1.1.x) |
+| **Workflow invocation** | `.claude/commands/*.md` (`/spec`, `/planner`, `/build`, `/review`, `/ship-check`) | Direct `/agent-skills:<skill-name>` (avoid legacy `commands/*.toml` in affected `agy` 1.1.x) |
 | **Multi-agent / Personas** | `Agent` tool (`subagent_type`) or experimental Agent Teams (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`); plugin agents ignore `hooks`/`mcpServers`/`permissionMode` frontmatter | `/agents` personas + `invoke_subagent` (`research`, `self`); invoke personas explicitly for multi-persona audits |
 
 ---
