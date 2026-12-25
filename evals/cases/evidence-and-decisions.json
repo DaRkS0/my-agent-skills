@@ -57,6 +57,10 @@
         "owner": "documentation-and-adrs"
       },
       {
+        "prompt": "Record our decision to use Postgres instead of MySQL",
+        "owner": "documentation-and-adrs"
+      },
+      {
         "prompt": "Push my branch and open a pull request against main with a short commit summary",
         "owner": "git-workflow-and-versioning"
       }

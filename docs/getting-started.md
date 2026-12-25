@@ -76,21 +76,23 @@ If you installed the skills with `npx skills`, a plain `npx skills update` is no
    npx skills add <source> --list
    ```
 
-3. **Replace the old skills.** If you installed the whole pack, one command does it, and also adds any other new skill:
+3. **Replace the old skills.** If you installed the whole pack, one command does it, and also adds the pack's other new skills:
 
    ```bash
-   npx skills update -p --prune --discover
+   npx skills@latest update -p --source <source> --prune --discover
    ```
+
+   Keep `--source`. Without it, the same command also updates, adds and removes skills from every other pack in the project.
 
    If you installed only some skills, replace them by name, because `--discover` would add the whole pack. Leave out a skill you never had:
 
    ```bash
    npx skills add <source> --skill evidence-and-decisions --skill planner
    npx skills remove anti-slop-engineering planer
-   npx skills update -p
+   npx skills@latest update -p --source <source>
    ```
 
-4. **Check that the old names are gone** with `npx skills list`. The update keeps an old skill if you had edited it. Copy your edits to the new skill, then remove the old one with `npx skills remove`, or both will compete for the same requests.
+4. **Check that the old names are gone** with `npx skills list`. The update keeps an old skill if you had edited it, or if an old version of the `skills` CLI installed it. Copy any edits to the new skill, then run `npx skills remove anti-slop-engineering planer`, or both will compete for the same requests.
 5. **Update your own files.** Put the new names in `AGENTS.md`, `CLAUDE.md` and saved prompts. Finished plans and decision records can keep the old ones.
 
 For a global install, add every skill you use again with `npx skills add <source> -g --skill <name>` (repeat `--skill`), including the two new names, then run `npx skills remove -g anti-slop-engineering planer`.
