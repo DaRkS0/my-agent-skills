@@ -27,7 +27,7 @@ The agent should automatically map user intent to skills:
 - Planning / breakdown → `planning-and-task-breakdown`
 - Bug / failure / unexpected behavior → `debugging-and-error-recovery`
 - Code review → `code-review-and-quality`
-- Engineering change accountability / PR evidence & verification → `anti-slop-engineering`
+- Engineering change accountability / PR evidence & verification / issues that show a problem or ask for a decision → `anti-slop-engineering`
 - Test quality / mutation score / surviving mutants → `mutation-testing`
 - Refactoring / simplification → `code-simplification`
 - API or interface design → `api-and-interface-design`

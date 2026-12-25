@@ -39,6 +39,7 @@ Task arrives
     │   └── Accessibility concerns? ──→ accessibility-engineering
     ├── Committing/branching? ─────────→ git-workflow-and-versioning
     ├── PR needs reviewer evidence? ───→ anti-slop-engineering
+    ├── Writing an issue? ─────────────→ anti-slop-engineering
     ├── CI/CD pipeline work? ──────────→ ci-cd-and-automation
     ├── Deprecating/migrating? ────────→ deprecation-and-migration
     ├── Writing docs/ADRs? ───────────→ documentation-and-adrs
