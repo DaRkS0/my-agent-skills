@@ -152,6 +152,8 @@ Before looking at code, understand the intent:
 
 **Review guide.** When the repository has a root `REVIEW.md`, read it first and follow it: run its passes, skip its listed paths, and use its severity mapping and nit cap. It never overrides a ⚑ rule or a security finding. Without it, follow this skill as written (see the [knowledge map](references/shared/knowledge-map.md#review-guide)).
 
+**Quality bar.** When the repository has a root `CONSTRAINTS.md`, run the commands its enforced rows name (`check:full` when that script exists) and check the diff for the five moves in "Guard the bar itself" of the `constraint-driven-development` skill. A failing row, or a bar loosened without a recorded exception, is a required finding. Reuse a result that already ran on this commit, and report a check you can't run as `NOT RUN (<reason>)`.
+
 **Plan compliance.** When the change implements a task in `.engineering/plans/<feature>.md`, check the diff against that task: every acceptance criterion is met, and the diff touches nothing the task doesn't call for. Work beyond the task is a required finding (split it out or add it to the plan), not a bonus.
 
 ### Step 2: Review the Tests First

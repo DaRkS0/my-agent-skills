@@ -96,12 +96,16 @@ Each task follows this structure, whether it lands in the markdown task list or 
 
 **Dependencies:** [Task numbers this depends on, or "None"]
 
+**Skills:** [specialist skills this task needs, e.g. `frontend-ui-engineering`, `api-and-interface-design`, or "None"]
+
 **Files likely touched:**
 - `src/path/to/file.ts`
 - `tests/path/to/test.ts`
 
 **Estimated scope:** [Small: 1-2 files | Medium: 3-5 files | Large: 5+ files]
 ```
+
+**Fill the Skills line for every task.** Whoever builds the task loads exactly what it names, so a skill left off here is easily missed. Take each layer the task touches (UI, API, sign-in or user input, database, mobile) through the Skill Discovery tree in `using-agent-skills` and list every match; a vertical slice often needs several. Leave out `incremental-implementation` and `test-driven-development`, which every task uses.
 
 ### Step 5: Order and Checkpoint
 
@@ -119,7 +123,7 @@ Add explicit checkpoints to the task list target:
 - [ ] All tests pass
 - [ ] Application builds without errors
 - [ ] Core user flow works end-to-end
-- [ ] Review with human before proceeding
+- [ ] Review with human before proceeding (under `/build auto`, approving the plan covers this line)
 ```
 
 ## Task Sizing Guidelines
@@ -158,7 +162,7 @@ The same rule applies to an external task list target: never bulk-close or delet
 The task list target is where tasks and checkpoints are recorded. It is defined once, here; every other reference in this skill defers to it.
 
 - **Default: the `## Task List` checklist inside `.engineering/plans/<feature>.md`.** This is the convention the `/build` command and other downstream tooling expect. Use it unless the project says otherwise.
-- **External tracker:** if the project's agent rules (`CLAUDE.md`, `AGENTS.md`, etc.) or the user designate an issue tracker (e.g. GitHub Issues, Jira, Linear, `bd`/beads), create one tracker item per task instead of checklist entries. Map the Step 4 structure onto the tracker's fields: acceptance criteria and verification steps in the item body, dependencies via the tracker's linking mechanism (`bd dep add`, "blocked by", etc.). Record Step 5 checkpoints as tracker items too, or as a checklist in the plan file if the tracker has no natural equivalent. When an item asks someone to decide something, write that part as a decision brief from the `anti-slop-engineering` skill.
+- **External tracker:** if the project's agent rules (`CLAUDE.md`, `AGENTS.md`, etc.) or the user designate an issue tracker (e.g. GitHub Issues, Jira, Linear, `bd`/beads), create one tracker item per task instead of checklist entries. Map the Step 4 structure onto the tracker's fields: acceptance criteria, verification steps and the Skills line in the item body, dependencies via the tracker's linking mechanism (`bd dep add`, "blocked by", etc.). Record Step 5 checkpoints as tracker items too, or as a checklist in the plan file if the tracker has no natural equivalent. When an item asks someone to decide something, write that part as a decision brief from the `anti-slop-engineering` skill.
 
 When using an external tracker, note it in the plan file (e.g. "Tasks tracked in Linear project FOO") so downstream steps and future sessions know where to look, and keep the `## Task List` section as an ordered index of tracker item IDs or links rather than a duplicate checklist.
 

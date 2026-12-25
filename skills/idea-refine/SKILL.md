@@ -1,6 +1,6 @@
 ---
 name: idea-refine
-description: Refines raw ideas into sharp, actionable concepts through structured divergent and convergent thinking. Use when an idea is still vague, when you need to stress-test assumptions before committing to a plan, or when you want to expand options before converging on one. Triggers on "ideate", "refine this idea", or "stress-test my plan".
+description: Refines raw ideas into sharp, actionable concepts through structured divergent and convergent thinking. Use when an idea is still vague, when you need to stress-test assumptions before committing to a plan, or when you want to expand options before converging on one. Triggers on "ideate", "refine this idea", or "stress-test this idea".
 ---
 
 # Idea Refine
@@ -14,7 +14,7 @@ Refines raw ideas into sharp, actionable concepts worth building through structu
 - Use when an idea is still vague and needs shaping before it can become a plan
 - Use when you need to stress-test assumptions before committing to a direction
 - Use when you want to expand options before converging on one
-- Trigger phrases: "Help me refine this idea", "Ideate on [concept]", "Stress-test my plan"
+- Trigger phrases: "Help me refine this idea", "Ideate on [concept]", "Stress-test this idea"
 - Not for: a user who is unsure what they want at all (use `interview-me`), or a direction already chosen that needs a spec (use `spec-driven-development`)
 
 ## How It Works

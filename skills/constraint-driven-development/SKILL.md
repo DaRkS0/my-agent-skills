@@ -197,10 +197,10 @@ The single biggest mistake is running everything everywhere. A check that stalls
 
 | Phase | Command | What runs | Budget |
 |-------|---------|-----------|--------|
-| BUILD | `/build` | Types, lint, secrets, the floor | under 5s, changed file only |
+| BUILD | `/build` | `check:fast`: types, lint, secrets; coverage with the task's test run | under 5s for `check:fast` |
 | VERIFY | `/test` | Related tests, coverage on changed lines | under 90s |
-| REVIEW | `/review` | Everything, plus the guards below | minutes |
-| SHIP | `/ship-check` | Direction checks, no regressions | CI |
+| REVIEW | `/review` | Everything enforced, plus the guards below | minutes |
+| SHIP | `/ship-check` | Everything enforced, the guards below, and no measured value got worse | minutes, or CI |
 
 Two rules that keep this tolerable:
 
@@ -247,7 +247,8 @@ When the user has no opinion, use these. They're chosen to be met by most codeba
 |------------|---------|-----------------|
 | Coverage of changed lines | ≥ 80% | High enough to force a test, low enough to allow a config line |
 | Project coverage | today's value, must not fall | No argument needed to adopt |
-| Mutation score (if used) | ≥ 60% to start | Typical for a suite never mutated before; 80% is mature |
+| Mutation score, changed lines (if used) | ≥ 85% | The gate in `mutation-testing`; new code has no backlog to excuse |
+| Mutation score, whole project (if used) | today's value, must not fall | Often around 60% for a suite never mutated before; 80% is mature |
 | Dependency vulnerabilities | nothing at high or above | Below that is mostly noise |
 | LCP | ≤ 2500 ms | Core Web Vitals "good" threshold |
 | CLS | ≤ 0.1 | Same |

@@ -1,6 +1,6 @@
 ---
 name: ship-check
-description: Run the pre-launch checklist via parallel fan-out to specialist personas, then synthesize a go/no-go decision and an evidence-backed PR body
+description: Review the finished branch with three specialist personas in parallel, then give a go/no-go decision, a rollback plan, and an evidence-backed PR body. It deploys and merges nothing; for the launch itself use shipping-and-launch
 disable-model-invocation: true
 ---
 
@@ -37,6 +37,7 @@ Once all three reports are back, the main agent (not a sub-persona) synthesizes 
 4. **Accessibility** — Verify keyboard nav, screen reader support, contrast (not covered by the three personas — handle directly here, or invoke the accessibility checklist).
 5. **Infrastructure** — Env vars, migrations, monitoring, feature flags. Verify directly.
 6. **Documentation** — README, ADRs, changelog. Verify directly.
+7. **Quality bar** — when the repository has a root `CONSTRAINTS.md`, run the commands its enforced rows name (`check:full` when that script exists), compare the measured rows with their recorded values, and check the diff for the five moves in "Guard the bar itself" of agent-skills:constraint-driven-development. A failing row, a measured value that got worse beyond the recorded tolerance, or a bar loosened without a recorded exception is a blocker.
 
 ## Phase C — Decision and rollback
 
@@ -71,8 +72,8 @@ Skip this phase on NO-GO, and when the change does not ship as a pull request (a
 
 On GO, invoke the anti-slop-engineering skill to write the PR body. Reuse what this command already produced instead of running it again:
 
-- **Mode:** `focused` (Template 3A) when rule 5 skipped the fan-out; otherwise `full` (Template 3B). A one-way door always uses `full`.
 - **Merge Danger:** take the door from the rollback plan. A plan that is only "revert the commit" or "turn off the flag" is a two-way door; one that needs a data restore, or cannot undo an external effect, is a one-way door. Take the blast radius from Phase B.
+- **Mode:** Merge Danger decides, not the size of the diff or whether the fan-out ran. A two-way door whose blast radius stays inside the changed module is `focused` (Template 3A); a one-way door or a wider blast radius is `full` (Template 3B).
 - **Evidence:** the test, lint and build results from Phase B, tied to the commit being shipped. If the tree changed after Phase B, run them again on clean `HEAD`. Report a check that did not run as `NOT RUN (<reason>)`. Leave tokens and auth headers out of request and response evidence.
 - **Decisions:** each acknowledged risk becomes a `human-review-required` decision. The agent does not accept its own risk.
 - **Challenge:** the Phase A reports are fresh-context reviews of the change; cite them instead of starting another challenger. When the fan-out was skipped and the mode is `full`, run the skill's own challenge step.
@@ -85,5 +86,5 @@ Summarise the specialist reports in the PR body; don't paste them in. Append the
 2. Personas do not call each other. The main agent merges in Phase B.
 3. The rollback plan is mandatory before any GO decision.
 4. If any persona returns a Critical finding, the default verdict is NO-GO unless the user explicitly accepts the risk.
-5. **Skip the fan-out only if all of the following are true:** the change touches 2 files or fewer, the diff is under 50 lines, and it does not touch auth, payments, data access, or config/env. Otherwise, default to fan-out. `/ship-check` is designed for production-bound changes — when the blast radius is non-trivial, run the parallel review even if the diff looks small.
+5. **Skip the fan-out only if all of the following are true:** the change touches 2 files or fewer, the diff is under 50 lines, the blast radius stays inside the changed module, and it does not touch auth, payments, data access, or config/env. Otherwise, default to fan-out. `/ship-check` is designed for production-bound changes — when the blast radius is non-trivial, run the parallel review even if the diff looks small.
 6. On GO, the PR body comes from the anti-slop-engineering skill (Phase D), built from this run's evidence. `/ship-check` never merges.

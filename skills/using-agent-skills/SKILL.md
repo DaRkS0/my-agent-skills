@@ -25,6 +25,8 @@ Task arrives
     │   ├── UI work? ─────────────────→ frontend-ui-engineering
     │   │   └── Mobile / Capacitor app? ──→ capacitor-mobile
     │   ├── API work? ────────────────→ api-and-interface-design
+    │   ├── Sign-in, user input, data access? → security-and-hardening
+    │   ├── Changing a live DB schema? ─→ deprecation-and-migration
     │   ├── Need better context? ─────→ context-engineering
     │   ├── Need doc-verified code? ───→ source-driven-development
     │   └── Stakes high / unfamiliar code? ──→ doubt-driven-development
