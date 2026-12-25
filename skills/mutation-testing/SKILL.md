@@ -1,6 +1,6 @@
 ---
 name: mutation-testing
-description: Measures whether tests actually catch bugs by running StrykerJS mutation testing on JS/TS source files, exporting HTML and JSON reports, and gating on the kill rate (fail below 85%, target 90%). Use when checking test quality or assertion strength, when coverage is high but bugs still slip through and you want to know why, when a task's tests are green and need proof they would fail on a wrong implementation, when wiring a mutation score into `npm run check` or CI, or when asked which mutants survived.
+description: Measures whether tests actually catch bugs by running StrykerJS mutation testing on the changed lines or whole changed files of a JS/TS project, exporting HTML and JSON reports, and gating on the kill rate (fail below 85%, target 90%). Use when checking test quality or assertion strength, when coverage is high but bugs still slip through and you want to know why, when a task's tests are green and need proof they would fail on a wrong implementation, when wiring a mutation score into `npm run check` or CI, or when asked which mutants survived.
 ---
 
 # Mutation Testing
@@ -9,7 +9,7 @@ description: Measures whether tests actually catch bugs by running StrykerJS mut
 
 Coverage says a line ran. Mutation testing says a test would fail if that line were wrong. Stryker makes small bugs (mutants) in the source, such as flipping `>` to `>=`, dropping a negation, or emptying a function body, and reruns the tests. A test that fails "kills" the mutant. One that stays green lets it "survive", which means no test checks that behavior.
 
-This skill runs Stryker on the code a change touched, always exports an HTML report for people and a JSON report for tools, and gates on the score:
+This skill runs Stryker on the code a change touched (the changed lines by default, every line of the changed files on request), always exports an HTML report for people and a JSON report for tools, and gates on the score:
 
 | Mutation score | Result |
 |---|---|
@@ -73,6 +73,7 @@ Copy [scripts/mutation-gate.mjs](scripts/mutation-gate.mjs) into the project's `
 {
   "scripts": {
     "check:mutation": "node scripts/mutation-gate.mjs changed --base origin/main --summary reports/mutation/summary.md --html reports/mutation/gate.html",
+    "check:mutation:files": "node scripts/mutation-gate.mjs changed --scope files --base origin/main --summary reports/mutation/summary.md --html reports/mutation/gate.html",
     "check:mutation:full": "stryker run --force && node scripts/mutation-gate.mjs report reports/mutation/mutation.json --summary reports/mutation/summary.md --html reports/mutation/gate.html",
     "check:task": "npm run check:fast && vitest run --coverage && npm run check:mutation"
   }
@@ -85,14 +86,28 @@ Add `reports/mutation/*.html` and `reports/mutation/summary.md` to `.gitignore`.
 
 ### 2. Run it on the change
 
-`npm run check:mutation` takes the source files changed since the base ref (`git diff --relative base...HEAD`, skipping tests, specs, `__tests__`, `.d.ts` and config files, and any file the config's `mutate` patterns leave out), mutates only those, and gates the result. The gate reads `mutate` from `stryker.config.{mjs,js,json,cjs}`; pass `--config <file>` for another name. On a typical task this takes about a minute. On the whole repo it can take hours, which is why the per-task check is scoped to the diff.
+Pick the scope:
+
+| Mode | Command | Mutates and grades | Use it |
+|---|---|---|---|
+| Edits (default) | `npm run check:mutation` | Only the lines changed since `origin/main` | Every task and PR |
+| Task edits only | `npm run check:mutation -- --base HEAD` | Only the uncommitted lines | Before a task's commit on a branch with earlier tasks |
+| Whole files | `npm run check:mutation:files` | Every line of each changed file | By hand: a change rewrote most of a file, or you are paying down its old survivors |
+
+Cost follows the number of mutants, so whole files are not a safe default: on one real branch the changed lines held 259 mutants and took about 4 minutes, while the whole changed files held 5,483 and Stryker estimated over 2 hours. In whole-file mode, say so before starting on large files.
+
+Both modes count uncommitted edits and new files, and skip tests, specs, `__tests__`, `.d.ts` and config files, and any file the config's `mutate` patterns leave out. The gate reads `mutate` from `stryker.config.{mjs,js,json,cjs}`; pass `--config <file>` for another name. Stryker's incremental report also remembers mutants from earlier runs; the gate drops any outside the chosen scope, so the score is for this change only. `mutation.html` still shows them.
+
+**The limit of edits mode:** Stryker mutates only code that sits entirely on changed lines. A one-line edit inside a longer condition or block does not re-test the whole construct. When that construct is what the change is about, run the whole-file mode.
+
+A gate copied into a project before these modes existed rejects `--scope`, ignores uncommitted edits, and reports `NOT RUN` for `--base HEAD`. Copy [scripts/mutation-gate.mjs](scripts/mutation-gate.mjs) again.
 
 Run it once when the task's tests are green, before the commit. The gate prints:
 
 ```
 ## Mutation score: 82.35% — FAIL
 Gate: fail below 85%, target 90%. 17 valid mutants: 14 killed, 0 timeout, 2 survived, 1 no coverage.
-Run: commit 3f2a91c against origin/main, 2026-05-04 10:12 UTC.
+Run: commit 3f2a91c, changed lines against origin/main, 2026-05-04 10:12 UTC.
 ### By file, worst first
 | File | Score | Caught | Survived | No coverage | Errors |
 | `src/cart.ts` | 82.4% | 14 | 2 | 1 | 0 |
@@ -148,7 +163,7 @@ The pipeline structure itself belongs to `ci-cd-and-automation`.
 | Rationalization | Reality |
 |---|---|
 | "Coverage is 95%, mutation testing is redundant" | Coverage counts executed lines. A test with no assertions gets full coverage and kills nothing. |
-| "Mutation testing is too slow" | On the whole repo, yes. On the diff with incremental mode it takes about a minute. That is why the per-task run is scoped. |
+| "Mutation testing is too slow" | On the whole repo or on whole large files, yes. On the changed lines it takes minutes, and incremental mode reuses results on reruns. That is why the default is scoped to edits. |
 | "This survivor is equivalent, I'll disable it" | Most suspected equivalents are missing assertions. Try writing the killing test first; disable only with a written reason. |
 | "84% is close enough, lower the break to 80" | The threshold is the contract. Lowering it to pass is what `constraint-driven-development`'s guard exists to catch. |
 | "I'll run it at the end of the feature" | Survivors are cheapest to fix while the task's context is loaded. Run it once per task. |
@@ -158,7 +173,8 @@ The pipeline structure itself belongs to `ci-cd-and-automation`.
 - `--break` lowered, `thresholds` edited, or files added to `mutate` excludes in the same diff that makes the gate pass
 - New `Stryker disable` comments without a reason after the colon
 - Running Stryker after each RED-GREEN cycle instead of once per task
-- A full-repo `stryker run` in the per-PR pipeline (it gets switched off)
+- A full-repo `stryker run`, or the whole-file mode, in `check:task` or the per-PR pipeline (it gets switched off)
+- `NOT RUN` on a task that did change source: the gate copy is old, or the change is outside `mutate`
 - Reports not uploaded when the gate fails, so the survivors can't be seen
 - Treating a `NOT RUN` (no changed source) as a measured pass in the PR body
 

@@ -21,7 +21,7 @@
       "expectations": [
         "stryker.config.mjs lists both the html and json reporters with paths under reports/mutation/",
         "The score is gated at 85% with 90% as the target, by the gate script rather than Stryker's break threshold",
-        "Only the changed source files are mutated, not the whole repository",
+        "Only the changed lines are mutated by default, not whole files or the whole repository",
         "The result lists surviving mutants with file and line, and killed mutants with the test that killed them",
         "The threshold is not lowered to make the gate pass"
       ]

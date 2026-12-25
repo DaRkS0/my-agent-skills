@@ -1,22 +1,24 @@
 #!/usr/bin/env node
 // Mutation gate for StrykerJS reports.
 //   node mutation-gate.mjs report <mutation.json> [options]   gate an existing report
-//   node mutation-gate.mjs changed [options]                  mutate files changed since --base, then gate
-// Options: --break <n> (default 85)  --high <n> (default 90)  --base <ref> (default origin/main)
+//   node mutation-gate.mjs changed [options]                  mutate what changed since --base, then gate
+// Options: --scope lines|files (default lines: only the changed lines; files: every line of each changed file)
+//          --break <n> (default 85)  --high <n> (default 90)  --base <ref> (default origin/main)
 //          --report <path> (default reports/mutation/mutation.json)  --summary <file.md>  --html <file.html>
 //          --config <path> (default: the first stryker.config.* or .stryker.conf.* in the working directory)
 //          --full-report <href> (default mutation.html: Stryker's own report, linked from each file in the html page)
 // Exit 0: score >= break (or nothing to mutate); 1: score < break; 2: unusable report, invocation or Stryker failure.
+// Uncommitted edits count as changed; --base HEAD covers only those.
 // Run it from the package directory: changed files are read relative to it, so it also works inside a monorepo.
-import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const SOURCE = /\.(c|m)?(j|t)sx?$|\.(svelte|vue)$/;
 const TEST = /(^|\/)(__tests__|__mocks__)\/|\.(test|spec)\.[^/]+$|\.d\.ts$|\.config\.[^/]+$/;
 const CONFIGS = ['stryker.config.mjs', 'stryker.config.js', 'stryker.config.cjs', 'stryker.config.json', '.stryker.conf.mjs', '.stryker.conf.js', '.stryker.conf.cjs', '.stryker.conf.json'];
-const OPTIONS = ['break', 'high', 'base', 'report', 'summary', 'html', 'config', 'full-report'];
+const OPTIONS = ['scope', 'break', 'high', 'base', 'report', 'summary', 'html', 'config', 'full-report'];
 const CAUGHT = new Set(['Killed', 'Timeout']);
 const MISSED = new Set(['Survived', 'NoCoverage']);
 const SUMMARY_LIMIT = 200; // survivor lines in summary.md, so it stays readable and fits a CI step summary
@@ -28,7 +30,7 @@ function fail(message) {
 
 function parseArgs(argv) {
   const [mode, ...rest] = argv;
-  const opts = { break: 85, high: 90, base: 'origin/main', report: 'reports/mutation/mutation.json', 'full-report': 'mutation.html' };
+  const opts = { scope: 'lines', break: 85, high: 90, base: 'origin/main', report: 'reports/mutation/mutation.json', 'full-report': 'mutation.html' };
   if (mode === 'report') opts.report = rest.shift();
   for (let i = 0; i < rest.length; i += 2) {
     const key = rest[i]?.replace(/^--/, '');
@@ -36,15 +38,16 @@ function parseArgs(argv) {
     opts[key] = ['break', 'high'].includes(key) ? Number(rest[i + 1]) : rest[i + 1];
   }
   if (!['report', 'changed'].includes(mode) || !opts.report) {
-    fail('usage: mutation-gate.mjs report <mutation.json> | changed [--base <ref>] [--break 85] [--high 90] [--summary out.md] [--html out.html] [--config stryker.config.mjs] [--full-report mutation.html]');
+    fail('usage: mutation-gate.mjs report <mutation.json> | changed [--scope lines|files] [--base <ref>] [--break 85] [--high 90] [--summary out.md] [--html out.html] [--config stryker.config.mjs] [--full-report mutation.html]');
   }
   if (![opts.break, opts.high].every(n => Number.isFinite(n) && n >= 0 && n <= 100) || opts.break > opts.high) {
     fail('--break and --high must be numbers from 0 to 100, with break <= high');
   }
+  if (!['lines', 'files'].includes(opts.scope)) fail('--scope must be lines or files');
   return { mode, opts };
 }
 
-const git = (...args) => spawnSync('git', args, { encoding: 'utf8' });
+const git = (...args) => spawnSync('git', ['-c', 'core.quotePath=false', ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 
 // A small matcher for Stryker's mutate globs: **, *, ?, {a,b} and [..]; a leading ! excludes.
 export function globToRegExp(glob) {
@@ -95,20 +98,79 @@ async function mutatePatterns(configPath) {
   }
 }
 
-async function changedSourceFiles(base, configPath) {
-  const diff = git('diff', '--name-only', '--relative', '--diff-filter=AMR', `${base}...HEAD`);
-  if (diff.status !== 0) fail(`git diff against ${base} failed: ${diff.stderr.trim()}`);
-  const changed = diff.stdout.split('\n').filter(f => f && SOURCE.test(f) && !TEST.test(f) && existsSync(f));
-  const patterns = await mutatePatterns(configPath);
-  if (!patterns) return changed;
-  const kept = changed.filter(f => allowedByMutate(f, patterns));
-  const skipped = changed.filter(f => !kept.includes(f));
-  if (skipped.length) console.log(`mutation-gate: skipped ${skipped.length} changed file(s) outside the config's mutate patterns: ${skipped.join(', ')}`);
-  return kept;
+// Added or modified line ranges per file in a --unified=0 diff. A pure deletion leaves no line to mutate.
+export function parseDiffRanges(diff) {
+  const ranges = new Map();
+  let file = null;
+  let inHeader = false;
+  for (const line of diff.split('\n')) {
+    if (line.startsWith('diff --git ')) {
+      inHeader = true;
+      file = null;
+    } else if (inHeader && line.startsWith('+++ ')) {
+      file = line.slice(4).replace(/\t$/, '').replace(/^b\//, '');
+    } else if (line.startsWith('@@ ')) {
+      inHeader = false;
+      const hunk = /^@@ -\S+ \+(\d+)(?:,(\d+))? @@/.exec(line);
+      const count = Number(hunk?.[2] ?? 1);
+      if (!hunk || !file || count === 0) continue;
+      const start = Number(hunk[1]);
+      ranges.set(file, [...(ranges.get(file) ?? []), [start, start + count - 1]]);
+    }
+  }
+  return ranges;
 }
 
-function runStryker(files) {
-  const args = ['stryker', 'run', '--incremental', '--mutate', files.join(',')];
+// The source changed since the merge base with --base, committed or not, as a scope: a map from each
+// file to its changed line ranges ([[start, end], ...], 1-based, inclusive), or to true for every line.
+async function changedScope({ base, scope, config }) {
+  const run = (...args) => {
+    const r = git(...args);
+    if (r.status !== 0) fail(`git ${args[0]} against ${base} failed: ${(r.stderr || r.error?.message || 'no common commit').trim()}`);
+    return r.stdout;
+  };
+  const from = run('merge-base', base, 'HEAD').trim();
+  const changed = parseDiffRanges(run('diff', '--relative', '--unified=0', '--no-color', '--no-ext-diff',
+    '--src-prefix=a/', '--dst-prefix=b/', '--diff-filter=AMR', from, '--', '.'));
+  for (const file of run('ls-files', '--others', '--exclude-standard').split('\n')) {
+    if (!isSource(file) || file.startsWith('.stryker-tmp/')) continue;
+    changed.set(file, [[1, Math.max(1, readFileSync(file, 'utf8').replace(/\n$/, '').split('\n').length)]]);
+  }
+  const files = [...changed.keys()].filter(isSource);
+  const patterns = await mutatePatterns(config);
+  const kept = patterns ? files.filter(f => allowedByMutate(f, patterns)) : files;
+  const skipped = files.filter(f => !kept.includes(f));
+  if (skipped.length) console.log(`mutation-gate: skipped ${skipped.length} changed file(s) outside the config's mutate patterns: ${skipped.join(', ')}`);
+  return new Map(kept.map(f => [f, scope === 'files' ? true : changed.get(f)]));
+}
+
+const isSource = f => SOURCE.test(f) && !TEST.test(f) && existsSync(f);
+
+// Stryker reads each --mutate path as a glob, so a route like [id]/+page.server.ts must be escaped to match itself.
+// It undoes the escape on a pattern with no line range, so an escaped whole file gets a range covering all of it.
+export function strykerPatterns(scope) {
+  return [...scope].flatMap(([file, ranges]) => {
+    const literal = file.replace(/[[*?{]/g, '[$&]');
+    if (ranges === true) return [literal === file ? file : `${literal}:1-999999`];
+    return ranges.map(([start, end]) => `${literal}:${start}-${end}`);
+  });
+}
+
+// An incremental report also carries mutants remembered from earlier runs, on other files and lines.
+// Keep only those inside the scope, so they cannot move this change's score.
+export function scopeReport(report, scope) {
+  const files = {};
+  for (const [path, file] of Object.entries(report.files)) {
+    const ranges = scope.get(path);
+    if (!ranges || !Array.isArray(file?.mutants)) continue;
+    const mutants = file.mutants.filter(({ location: l }) => ranges === true || ranges.some(([start, end]) => l.start.line >= start && l.end.line <= end));
+    if (mutants.length) files[path] = { ...file, mutants };
+  }
+  return { ...report, files };
+}
+
+function runStryker(patterns) {
+  const args = ['stryker', 'run', '--incremental', '--mutate', patterns.join(',')];
   const run = spawnSync('npx', args, { stdio: 'inherit', shell: process.platform === 'win32' });
   if (run.status !== 0) fail(`stryker exited ${run.status}; set thresholds.break to null so only this gate fails on score`);
 }
@@ -179,16 +241,17 @@ export function lineRanges(lines) {
   return out.map(([a, b]) => (a === b ? String(a) : `${a}-${b}`)).join(', ');
 }
 
-function runFacts(mode, opts) {
+function runFacts(opts, scope) {
   const head = git('rev-parse', '--short', 'HEAD');
+  const dirty = scope && git('--literal-pathspecs', 'status', '--porcelain', '--', ...scope.keys()).stdout;
   return {
-    commit: head.status === 0 ? head.stdout.trim() : null,
-    base: mode === 'changed' ? opts.base : null,
+    commit: head.status === 0 ? head.stdout.trim() + (dirty ? ' plus uncommitted edits' : '') : null,
+    base: scope ? `${opts.scope === 'lines' ? 'changed lines' : 'whole changed files'} against ${opts.base}` : null,
     at: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC',
   };
 }
 
-const factsLine = f => [f.commit && `commit ${f.commit}`, f.base && `against ${f.base}`, f.at].filter(Boolean).join(', ');
+const factsLine = f => [f.commit && `commit ${f.commit}`, f.base, f.at].filter(Boolean).join(', ');
 
 export function renderSummary(result, band, opts, facts) {
   const { counts, files, mutants, valid, score, dominant } = result;
@@ -389,26 +452,42 @@ footer{padding:0 max(5vw,16px) 32px;color:var(--mute);font-size:13px;max-width:9
 `;
 }
 
+// Replace the last run's summary and page, so they cannot be read as this run's result.
+function notRun(reason, opts) {
+  const message = `mutation-gate: NOT RUN — ${reason}`;
+  console.log(message);
+  if (opts.summary) {
+    mkdirSync(dirname(opts.summary), { recursive: true });
+    writeFileSync(opts.summary, message + '\n');
+  }
+  if (opts.html) rmSync(opts.html, { force: true });
+  process.exit(0);
+}
+
 async function main() {
   const { mode, opts } = parseArgs(process.argv.slice(2));
+  let scope = null;
   if (mode === 'changed') {
-    const files = await changedSourceFiles(opts.base, opts.config);
-    if (!files.length) {
-      console.log(`mutation-gate: NOT RUN — no changed source files since ${opts.base}`);
-      process.exit(0);
-    }
-    runStryker(files);
+    scope = await changedScope(opts);
+    if (!scope.size) notRun(`no changed source files since ${opts.base}`, opts);
+    console.log(`mutation-gate: mutating ${opts.scope === 'lines' ? 'the changed lines of' : 'all of'} ${plural(scope.size, 'changed file')}`);
+    rmSync(opts.report, { force: true }); // a report left by an earlier run must not be graded
+    runStryker(strykerPatterns(scope));
   }
   let report;
   let result;
   try {
     report = JSON.parse(readFileSync(opts.report, 'utf8'));
+    if (scope && report?.files) {
+      report = scopeReport(report, scope);
+      if (!Object.keys(report.files).length) notRun(`the changed ${opts.scope} hold nothing to mutate`, opts);
+    }
     result = analyse(report);
   } catch (error) {
     fail(`unusable report ${opts.report}: ${error.message}`);
   }
   const band = result.score < opts.break ? 'FAIL' : result.score < opts.high ? 'PASS (below target)' : 'PASS';
-  const facts = runFacts(mode, opts);
+  const facts = runFacts(opts, scope);
   const summary = renderSummary(result, band, opts, facts);
   console.log(summary);
   if (opts.summary) writeFileSync(opts.summary, summary + '\n');

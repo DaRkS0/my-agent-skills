@@ -241,3 +241,142 @@ test('changed mode keeps only files the config mutates, with paths relative to t
   assert.match(r.stdout, /skipped 2 changed file\(s\) outside the config's mutate patterns: src\/(i18n\/en\.ts|View\.svelte), src\//);
   assert.match(r.stdout, /NOT RUN/);
 });
+
+// A package at <repo>/pkg whose src/a.ts and src/b.ts (ten lines each) are committed on the base commit.
+const TEN = Array.from({ length: 10 }, (_, i) => `export const v${i + 1} = ${i + 1};\n`);
+const withLine = (n, text) => TEN.map((l, i) => (i + 1 === n ? text + '\n' : l)).join('');
+const mutantAt = (status, line, end = line) => ({
+  id: `${line}-${end}`, mutatorName: 'Test', replacement: 'x', status,
+  location: { start: { line, column: 1 }, end: { line: end, column: 9 } },
+});
+
+function scopeRepo() {
+  const repo = fs.mkdtempSync(path.join(scratch, 'scope-'));
+  const pkg = path.join(repo, 'pkg');
+  const git = (...a) => {
+    const r = spawnSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd: repo, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+  };
+  const put = (name, text) => {
+    fs.mkdirSync(path.dirname(path.join(pkg, name)), { recursive: true });
+    fs.writeFileSync(path.join(pkg, name), text);
+  };
+  git('init', '-q');
+  fs.writeFileSync(path.join(repo, '.gitignore'), 'bin/\nargs.json\nreports/\n');
+  put('src/a.ts', TEN.join(''));
+  put('src/b.ts', TEN.join(''));
+  git('add', '.');
+  git('commit', '-q', '-m', 'base');
+  git('tag', 'start');
+  // Run the gate with a fake npx that records its arguments and writes the given Stryker report.
+  const changed = (files, args = [], exit = 0) => {
+    const bin = path.join(repo, 'bin');
+    const seen = path.join(repo, 'args.json');
+    fs.mkdirSync(bin, { recursive: true });
+    fs.rmSync(seen, { force: true });
+    fs.writeFileSync(path.join(bin, 'npx'), `#!${process.execPath}
+const fs = require('node:fs');
+fs.writeFileSync(${JSON.stringify(seen)}, JSON.stringify(process.argv.slice(2)));
+fs.mkdirSync('reports/mutation', { recursive: true });
+${files ? `fs.writeFileSync('reports/mutation/mutation.json', ${JSON.stringify(JSON.stringify({ files }))});` : ''}
+process.exit(${exit});
+`, { mode: 0o755 });
+    const r = spawnSync(process.execPath, [gate, 'changed', '--base', 'start', ...args], {
+      cwd: pkg, encoding: 'utf8', env: { ...process.env, PATH: bin + path.delimiter + process.env.PATH },
+    });
+    const argv = fs.existsSync(seen) ? JSON.parse(read(seen)) : null;
+    return { ...r, mutate: argv && argv[argv.indexOf('--mutate') + 1].split(',').sort() };
+  };
+  return { pkg, git, put, changed };
+}
+
+// The fake npx is a shebang script, which Windows does not run.
+const posix = { skip: process.platform === 'win32' };
+
+test('lines scope (default) mutates changed lines, committed or not, and new files in full', posix, () => {
+  const { git, put, changed } = scopeRepo();
+  put('src/a.ts', withLine(3, 'export const v3 = 33;'));
+  git('commit', '-qam', 'edit a');
+  put('src/b.ts', withLine(7, 'export const v7 = 77;'));
+  put('src/new.ts', 'export const n = 1;\n');
+  put('src/a.test.ts', 'export {};\n');
+  const r = changed({ 'src/a.ts': { mutants: [mutantAt('Killed', 3)] } });
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(r.mutate, ['src/a.ts:3-3', 'src/b.ts:7-7', 'src/new.ts:1-1']);
+  assert.match(r.stdout, /Run: commit \w+ plus uncommitted edits, changed lines against start,/);
+});
+
+test('--base HEAD covers only the uncommitted edits', posix, () => {
+  const { git, put, changed } = scopeRepo();
+  put('src/a.ts', withLine(3, 'export const v3 = 33;'));
+  git('commit', '-qam', 'edit a');
+  put('src/b.ts', withLine(7, 'export const v7 = 77;'));
+  const r = changed({ 'src/b.ts': { mutants: [mutantAt('Killed', 7)] } }, ['--base', 'HEAD']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(r.mutate, ['src/b.ts:7-7']);
+});
+
+test('lines scope grades only the changed lines, not results Stryker remembers from earlier runs', posix, () => {
+  const { put, changed } = scopeRepo();
+  put('src/a.ts', withLine(3, 'export const v3 = 33;'));
+  const pass = changed({
+    'src/a.ts': { mutants: [mutantAt('Killed', 3), mutantAt('Survived', 5), mutantAt('Survived', 2, 4)] },
+    'src/b.ts': { mutants: [mutantAt('Survived', 3)] },
+  });
+  assert.equal(pass.status, 0, pass.stderr);
+  assert.match(pass.stdout, /100\.00% — PASS/);
+  const fail = changed({ 'src/a.ts': { mutants: [mutantAt('Survived', 3), ...[1, 2, 4, 5, 6, 7, 8, 9, 10].map(n => mutantAt('Killed', n))] } });
+  assert.equal(fail.status, 1);
+  assert.match(fail.stdout, / 0\.00% — FAIL/);
+});
+
+test('files scope mutates and grades every line of each changed file, and no other file', posix, () => {
+  const { put, changed } = scopeRepo();
+  put('src/a.ts', withLine(3, 'export const v3 = 33;'));
+  const r = changed({
+    'src/a.ts': { mutants: [mutantAt('Killed', 3), mutantAt('Survived', 5)] },
+    'src/b.ts': { mutants: [mutantAt('Survived', 3)] },
+  }, ['--scope', 'files']);
+  assert.deepEqual(r.mutate, ['src/a.ts']);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, / 50\.00% — FAIL/);
+  assert.match(r.stdout, /whole changed files against start,/);
+});
+
+test('changed lines with nothing to mutate are NOT RUN, and replace the last run\'s reports', posix, () => {
+  const { pkg, put, changed } = scopeRepo();
+  put('src/a.ts', withLine(3, 'export type V3 = 3;'));
+  put('reports/mutation/summary.md', 'old score');
+  put('reports/mutation/gate.html', 'old page');
+  const r = changed({ 'src/a.ts': { mutants: [mutantAt('Survived', 5)] } },
+    ['--summary', 'reports/mutation/summary.md', '--html', 'reports/mutation/gate.html']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /NOT RUN/);
+  assert.match(read(path.join(pkg, 'reports/mutation/summary.md')), /^mutation-gate: NOT RUN/);
+  assert.equal(fs.existsSync(path.join(pkg, 'reports/mutation/gate.html')), false);
+});
+
+test('changed mode exits 2 on a Stryker failure, a stale report, or an unknown scope', posix, () => {
+  const { put, changed } = scopeRepo();
+  put('src/a.ts', withLine(3, 'export const v3 = 33;'));
+  const files = { 'src/a.ts': { mutants: [mutantAt('Killed', 3)] } };
+  put('reports/mutation/mutation.json', JSON.stringify({ files }));
+  assert.equal(changed(null).status, 2, 'a report left by an earlier run must not be graded');
+  assert.equal(changed(files, [], 1).status, 2);
+  assert.equal(changed(files, ['--scope', 'everything']).status, 2);
+});
+
+test('parseDiffRanges skips deletions and is not fooled by added lines that look like headers', () => {
+  const diff = ['diff --git a/x.ts b/x.ts', '--- a/x.ts', '+++ b/x.ts', '@@ -4,2 +3,0 @@', '-gone', '-gone',
+    '@@ -9 +8,2 @@', '-old', '+++ b/fake.ts', '+new'].join('\n');
+  assert.deepEqual([...lib.parseDiffRanges(diff)], [['x.ts', [[8, 9]]]]);
+});
+
+test('strykerPatterns escapes route parameters, which Stryker would read as globs', () => {
+  const file = 'src/routes/[id]/+page.server.ts';
+  assert.deepEqual(lib.strykerPatterns(new Map([[file, [[1, 2], [5, 5]]]])),
+    ['src/routes/[[]id]/+page.server.ts:1-2', 'src/routes/[[]id]/+page.server.ts:5-5']);
+  // Without a range Stryker undoes the escape and matches no file, so a whole route file gets a range too.
+  assert.deepEqual(lib.strykerPatterns(new Map([[file, true]])), ['src/routes/[[]id]/+page.server.ts:1-999999']);
+  assert.deepEqual(lib.strykerPatterns(new Map([['src/a.ts', true]])), ['src/a.ts']);
+});
