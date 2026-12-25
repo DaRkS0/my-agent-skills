@@ -19,7 +19,13 @@ Turn the finished branch into a pull request a reviewer can understand without r
 2. **Existing PR.** If this branch already has an open PR, update that one. Keep what a person wrote in its body; replace only what the new commits made untrue. If its PR was already merged, say so and ask before opening another.
 3. **Base.** Use the base the user named, else the default branch. If this branch is built on another open PR, use that PR's branch as the base and say so in the body, so the diff shows only this change.
 4. **The diff.** Read the commits and the full diff against that base. If it holds two unrelated changes, say so and offer to split it (`git-workflow-and-versioning`).
-5. **Secrets.** Scan the diff the way `git-workflow-and-versioning` does before a commit. Stop on a hit.
+5. **Secrets.** Scan every commit this push would publish, not only the final diff: a secret added and later removed is still in the history.
+
+   ```bash
+   git log origin/<base>..HEAD --format='%h %s' --name-only -i -G'password|secret|api_key|token'
+   ```
+
+   It names commits and files, never values. Most hits are harmless words, so read the added lines of each one. Stop only for a real secret value: push nothing, report the file and line without the value, and tell the user it has to come out of the history and be replaced. If the project has its own secret scanner, run that over the same commits too.
 6. **House rules.** Use the repository's PR template when it has one, and match the title style of its recent merged PRs.
 
 ## Step 2 — Does it need the evidence package?
@@ -30,7 +36,7 @@ Turn the finished branch into a pull request a reviewer can understand without r
 | **Everything else,** and always: auth, payments, data or schema, security, a public contract, CI or deploy settings, anything hard to undo, or an open decision | Invoke the agent-skills:anti-slop-engineering skill. It picks `focused` or `full` and writes the body |
 | **`short` was given** | Write the short body. If the change would normally get the package, tell the user in one line what makes it risky, and keep the `Risk` line in the body so the reviewer knows too |
 
-When unsure, use the package. Tell the user in one line which way it went and why. If `/ship-check`, `/fix` or `/feature` already wrote a body for the current `HEAD`, publish that one instead of writing a second.
+When unsure, use the package. Tell the user in one line which way it went and why. If `/ship-check`, `/fix` or `/feature` already wrote a body for the current `HEAD`, publish that one instead of writing a second. The exception is a `short` or `full` the user typed: it wins. If the existing body is the other kind, write the kind they asked for and take the facts from the existing one.
 
 ## Step 3 — Check, without repeating work
 
@@ -58,7 +64,7 @@ Write for someone who has not seen the code: short sentences, no unexplained ter
 
 ## Step 5 — Publish and look at the result
 
-1. Push the branch. Publish any images the way `anti-slop-engineering` publishes evidence, never on this branch.
+1. Push the branch. Publish any images as in [Publishing evidence images](references/shared/knowledge-map.md#publishing-evidence-images), never on this branch.
 2. Open or update the PR, then read it back from the host:
    - **Merges cleanly?** If it conflicts with its base, say which files, and offer to resolve it.
    - **Collides with another open PR?** Compare changed files. Name the PR and the shared files, and suggest which should merge first.

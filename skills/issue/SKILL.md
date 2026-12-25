@@ -58,7 +58,7 @@ Short sentences, no unexplained terms, and no section left empty.
 ## Step 4 — Publish and look at the result
 
 1. Check the text and every image for names, emails, tokens and customer data.
-2. Create or update the issue. Publish images the way `anti-slop-engineering` publishes evidence, never on a feature branch.
+2. Create or update the issue. Publish images as in [Publishing evidence images](references/shared/knowledge-map.md#publishing-evidence-images), never on a feature branch.
 3. Read it back from the host: the text is complete, and the images and links open.
 
 ## Output

@@ -1,12 +1,12 @@
 ---
 name: fix
-description: Fix a bug end to end — reproduce, prove the root cause, regression-test, minimal fix, and an evidence-backed PR body
+description: Fix a bug end to end — reproduce, prove the root cause, regression-test, minimal fix, and an evidence-backed PR body. Start with "short" to keep the PR body brief
 disable-model-invocation: true
 ---
 
 `/fix` chains existing skills for one bug, from symptom to a review-ready pull request. It owns the order and the stop conditions. Each step's method lives in the skill it names.
 
-`$ARGUMENTS` is the bug: an issue number or URL, an error message, or a description of the symptom. If it is empty, ask for the symptom and where it was seen before doing anything else.
+`$ARGUMENTS` is the bug: an issue number or URL, an error message, or a description of the symptom. If it is empty, ask for the symptom and where it was seen before doing anything else. It may start with **`short`**: Steps 1 to 4 stay the same, and Step 5 writes a short PR body without loading `anti-slop-engineering`.
 
 ## Step 1 — Reproduce and find the root cause
 
@@ -41,7 +41,7 @@ Classify the fix by the anti-slop-engineering skill's Merge Danger rules: door (
 
 ## Step 5 — Prove and package
 
-Invoke the agent-skills:anti-slop-engineering skill in the mode chosen in Step 4.
+Invoke the agent-skills:anti-slop-engineering skill in the mode chosen in Step 4. When the user typed `short`, don't invoke it: read [`../pr/SKILL.md`](../pr/SKILL.md), write its short body, and follow its `short` rules for a risky change (warn the user in one line, keep the `Risk` line in the body). The merge decision still goes to a human when Step 4 says so.
 
 - Evidence comes from a clean `HEAD`: the regression test failing without the fix and passing with it, the full suite, and for UI bugs before/after screenshots with no console errors.
 - Report any check that did not run as `NOT RUN (<reason>)`.
@@ -55,10 +55,10 @@ Open the pull request only if the user asked for it, and never merge it.
 
 **Root cause:** <what was wrong, with the evidence that proves it>
 **Regression test:** <path> — FAIL before fix, PASS after
-**Mode:** focused | full — <door>, <blast radius>
+**Mode:** focused | full | short (requested) — <door>, <blast radius>
 **Follow-ups:** <unrelated issues noticed, or "none">
 
-<PR body from anti-slop-engineering>
+<PR body from anti-slop-engineering, or the short body>
 ```
 
 ## Rules
@@ -66,5 +66,5 @@ Open the pull request only if the user asked for it, and never merge it.
 1. No code edits before the bug is reproduced and the root cause is proven.
 2. The regression test must fail before the fix and pass after it, unchanged after Step 2.
 3. Fix the root cause only; refactors go in a separate change.
-4. Merge danger picks the mode, not line count.
+4. Merge danger picks the mode, not line count, unless the user typed `short`.
 5. `/fix` never merges.
