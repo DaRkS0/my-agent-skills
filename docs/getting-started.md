@@ -124,7 +124,7 @@ Load an agent definition when you need specialized review. For example, ask your
 
 ## Using Commands
 
-The 14 lifecycle commands ship under `skills/` as user-invoked skills (`disable-model-invocation: true`), so Claude Code, Antigravity CLI, and other skill-capable hosts discover them natively:
+The 15 lifecycle commands ship under `skills/` as user-invoked skills (`disable-model-invocation: true`), so Claude Code, Antigravity CLI, and other skill-capable hosts discover them natively:
 
 | Command | Skill Invoked |
 |---------|---------------|
@@ -143,6 +143,7 @@ The 14 lifecycle commands ship under `skills/` as user-invoked skills (`disable-
 | `/onboard` | context-engineering → anti-slop-engineering `onboarding` mode (read-only first session in an unfamiliar repo) |
 | `/fix` | debugging-and-error-recovery → test-driven-development (Prove-It) → anti-slop-engineering (bug → review-ready PR) |
 | `/feature` | `/spec` → `CONSTRAINTS.md` → `/planer` → `/build` → `/ship-check` → anti-slop-engineering (idea → review-ready PR) |
+| `/retro` | git history, merged PR reviews and issues → anti-slop-engineering review mining → proposed rules, checks and evals (read-only until approved) |
 
 ## Using References
 

@@ -39,6 +39,7 @@ Skills encode the workflows, quality gates, and best practices that senior engin
 | Learn an unfamiliar repo | `/onboard` | Read before you change |
 | Fix a bug end to end | `/fix` | Root cause before code |
 | Build a feature end to end | `/feature` | Spec → plan → build → ship gate |
+| Learn from what already shipped | `/retro` | A mistake made twice becomes a check |
 
 These ship inside `skills/` as user-invoked skills (`disable-model-invocation: true`), so Claude Code, Antigravity CLI, Codex, and other skill-capable hosts discover them natively on install. Where a built-in command has the same name, as `/review` does, use the namespaced form: `/agent-skills:review`.
 
@@ -101,7 +102,7 @@ claude --plugin-dir /path/to/agent-skills
 <details>
 <summary><b>Antigravity CLI</b></summary>
 
-Install as a native plugin for skills, user-invoked slash-command skills (`/spec`, `/planer`, `/build`, `/test`, `/review`, `/code-simplify`, `/ship-check`, `/constraints`, `/a11y`, `/webperf`, `/mutate`, `/onboard`, `/fix`, `/feature`), and subagents. See [docs/antigravity-setup.md](docs/antigravity-setup.md).
+Install as a native plugin for skills, user-invoked slash-command skills (`/spec`, `/planer`, `/build`, `/test`, `/review`, `/code-simplify`, `/ship-check`, `/constraints`, `/a11y`, `/webperf`, `/mutate`, `/onboard`, `/fix`, `/feature`, `/retro`), and subagents. See [docs/antigravity-setup.md](docs/antigravity-setup.md).
 
 **Install from the repo:**
 
@@ -279,7 +280,7 @@ The portable core stays in shared directories. Host-specific paths are native di
 
 | Layer / consumer | Repository paths | Purpose |
 |---|---|---|
-| Shared workflow core | `skills/` (29 auto-routed skills + 14 user-invoked command skills) | Portable `SKILL.md` workflows and `/<command>` entry points (`disable-model-invocation: true`) used by every integration |
+| Shared workflow core | `skills/` (29 auto-routed skills + 15 user-invoked command skills) | Portable `SKILL.md` workflows and `/<command>` entry points (`disable-model-invocation: true`) used by every integration |
 | Shared review material | `agents/` (5 personas), `references/` (9 checklists) | Specialist reviewers and pack-level checklists carried by whole-repo installs |
 | Claude Code adapter | `.claude-plugin/`, `hooks/` | Marketplace metadata and lifecycle hooks; Claude Code discovers both workflow skills and command skills from `skills/` |
 | Antigravity CLI adapter | `plugin.json` | Root plugin manifest; Antigravity discovers all workflow skills, user-invoked command skills, and personas from `skills/` and `agents/` |

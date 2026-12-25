@@ -86,6 +86,22 @@ Test failure → Agent follows debugging-and-error-recovery skill
 Build error → Agent checks config and dependencies
 ```
 
+### Agents as Pipeline Steps
+
+An agent can also run inside the pipeline. Grant it autonomy in this order, and move up only after the previous step has earned trust:
+
+1. **Read-only first.** Triage a failed build (which change, which test, likely cause), summarize a flaky test's history, comment on the PR. It needs a read-only token and cannot break anything.
+2. **Writes arrive only as PRs.** A fix, a dependency bump, or a regenerated file comes as a pull request that goes through the same checks and review as a human's. Never give a CI agent a token that can push to the default branch.
+3. **Autonomy tiered by environment:**
+
+| Environment | The agent may | A human |
+|---|---|---|
+| Dev / preview | Deploy, reset, and rerun freely | Is not involved |
+| Staging | Deploy a reviewed change | Is notified and can stop it |
+| Production | Prepare the release and the rollback | Authorizes the deploy (`shipping-and-launch`) |
+
+**Rollback is the most rehearsed path.** Run the rollback workflow on staging regularly, not only on the bad day. An agent that can ship faster also ships a bad change faster; the way back has to be at least as reliable as the way forward.
+
 ## Deployment Strategies
 
 Preview deployments, feature flags, staged rollouts and a rollback workflow are in `references/pipelines-and-deployment.md`. Every deployment should be reversible.
@@ -139,7 +155,8 @@ Slow CI pipeline?
 ├── Run jobs in parallel
 │   └── Split lint, typecheck, test, build into separate parallel jobs
 ├── Only run what changed
-│   └── Use path filters to skip unrelated jobs (e.g., skip e2e for docs-only PRs)
+│   ├── Use path filters to skip unrelated jobs (e.g., skip e2e for docs-only PRs)
+│   └── Run only the tests the change affects (Test Impact Analysis below)
 ├── Use matrix builds
 │   └── Shard test suites across multiple runners
 ├── Optimize the test suite
@@ -179,6 +196,29 @@ jobs:
       - run: npm test -- --coverage
 ```
 
+### Test Impact Analysis
+
+Run the tests a change can affect on every PR, and the full suite where nothing is skipped:
+
+| Where | What runs |
+|---|---|
+| Pull request | Only the affected tests, chosen from the diff |
+| Default branch, or nightly | The full suite |
+
+Use the runner's own selection rather than a hand-kept list:
+
+```bash
+npx jest --changedSince=origin/main            # tests touching files changed since main
+npx jest --findRelatedTests $(git diff --name-only origin/main...HEAD)
+npx vitest --changed origin/main
+pytest --testmon                               # pytest-testmon: tests whose covered code changed
+npx nx affected -t test                        # monorepo: projects the change touches
+```
+
+Impact analysis follows static imports, so it misses config files, fixtures, and dynamic loading. That is why the full suite still runs on the default branch: a failure there that the PR missed is a gap in the selection, and the fix is to widen the selection (or add the file to a "run everything" path filter), not to rerun.
+
+**Keep the inner loop short.** Aim for a local test command that finishes in about two minutes, and name a faster subset for each area of the codebase (`npm test -- src/orders`). Put those commands where agents read them: the rules file's "Verifying your work" block (`context-engineering`). An agent that has to run a 20-minute suite to check a one-line change will either wait or skip it.
+
 ## Common Rationalizations
 
 | Rationalization | Reality |
@@ -198,6 +238,8 @@ jobs:
 - No rollback mechanism
 - Secrets stored in code or CI config files (not secrets manager)
 - Long CI times with no optimization effort
+- Every PR runs the full suite for 10+ minutes, or affected-only runs with no full suite anywhere
+- A CI agent holds a token that can push to the default branch or deploy to production
 
 ## Verification
 
@@ -210,3 +252,5 @@ After setting up or modifying CI:
 - [ ] Secrets are stored in the secrets manager, not in code
 - [ ] Deployment has a rollback mechanism
 - [ ] Pipeline runs in under 10 minutes for the test suite
+- [ ] PRs run the affected tests; the default branch or a nightly job runs the full suite
+- [ ] Agent steps in CI are read-only, or write only through PRs, and cannot deploy to production

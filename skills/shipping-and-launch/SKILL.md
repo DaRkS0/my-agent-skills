@@ -139,6 +139,10 @@ return null;
    └── Clean up feature flag
 ```
 
+### Agents Prepare, Humans Deploy
+
+An agent can build, test, and stage a release, but a human runs the production deploy. Make that hold mechanically, not by instruction: a `PreToolUse` hook that blocks the deploy commands and the MCP deploy tools the agent can reach, with a message telling it to hand over to a human (see `constraint-driven-development`, "Hooks for rules with no exceptions"). Lower environments can allow agent deploys; production cannot.
+
 ### Rollout Decision Thresholds
 
 Use these thresholds to decide whether to advance, hold, or roll back at each stage:
@@ -315,6 +319,7 @@ Every deployment needs a rollback plan before it happens:
 - Production environment configuration done by memory, not code
 - "It's Friday afternoon, let's ship it"
 - Error budget exhausted but feature work continues unchanged
+- An agent session can run the production deploy command or MCP deploy tool without a human
 
 ## Verification
 

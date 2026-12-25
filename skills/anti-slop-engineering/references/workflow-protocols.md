@@ -70,7 +70,7 @@ Reconcile repository quality bars with the `constraint-driven-development` skill
 - Fix any `FAIL` before opening the PR, or escalate an explicit exception request marked `human-review-required` to the named rule owner.
 
 ### Mining & Promoting Recurring Review Feedback (6-Step Pipeline)
-When converting repeated review comments, postmortems, or recurring corrections into standing rules:
+When converting repeated review comments, postmortems, or recurring corrections into standing rules (the `/retro` command runs steps 1–5 over a time window of git history, merged PR reviews and issues):
 1. **Mine:** Gather accessible PR review comments, incident notes, or user-supplied excerpts (state clearly when PR history is inaccessible).
 2. **Extract:** Isolate concrete, repeatable engineering findings.
 3. **Classify:** Bucket each item into `Engineering Rules` (target for invariants), `Bugs / Correctness`, `Architectural / Product Decisions` (route to ADRs / `DEC-*`), `Nice-to-have`, or `Noise`.

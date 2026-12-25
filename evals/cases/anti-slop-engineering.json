@@ -25,6 +25,10 @@
       {
         "prompt": "Update our PR description with verifiable evidence and invariant verification after the latest fix",
         "top_k": 3
+      },
+      {
+        "prompt": "Turn recurring pull request review feedback into proposed repository invariants with deterministic checks",
+        "top_k": 3
       }
     ],
     "negative": [

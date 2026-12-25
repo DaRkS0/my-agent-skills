@@ -185,10 +185,11 @@ Use for `focused` mode (small bugfixes ≤ ~30 lines and isolated improvements w
 - **Invariants:** <applicable rule IDs or standards> → **PASS** *(omit when no repository invariant applies)*
 
 ## Merge Danger
-**Door:** two-way · **Blast Radius:** <one word, e.g. `isolated`>
+**Door:** two-way · **Blast Radius:** <one word, e.g. `isolated`> · **Risk level:** <`exploration`, `routine`, or `critical` (a small fix in auth, payments, data, or security)>
 
 ## Decisions / Risks
-*(Include only when an accepted risk, deferred item, or human decision exists; omit this heading entirely when none exist.)*
+*(Include only when an accepted risk, deferred item, or human decision exists, or the risk level is `critical`; omit this heading entirely when none apply.)*
+- *(Risk level `critical`)* **Merge decision:** a human reads every line and decides the merge (Decided By: `human-review-required`).
 - **Needs human sign-off:** <trade-off or residual risk> (Decided By: `human-review-required`, or the approving `@human-owner` once signed off)
   *(Follow with a collapsed decision brief, as in Template 3B.)*
 ```
@@ -247,12 +248,14 @@ Use for `full` mode (new features, multi-file changes, schema/auth/security/arch
 ## 6. Merge Danger
 **Door:** <one-way or two-way> — <how to roll back, or why it cannot be rolled back>
 **Blast Radius:** <one word, e.g. `isolated`, `module`, `cross-service`, `all-users`, `consumers`>
+**Risk level:** <`exploration`, `routine`, or `critical`> — <what the human reviews at this level>
 <Optional: what could break if this is wrong: data loss, consumer breakage, layout shift, mobile regressions, cost spikes.>
 *(Migration or multi-deploy change: add the migration safety card and rollout timeline from `references/visual-evidence.md`.)*
 
 ## 7. Audit Trail
 - **Verified Commit:** `<short-sha>` (`<branch>` → `<base>`)
 - **Accountable Owner:** `<@human-owner or human-review-required>`
+- *(Optional)* **Regression rate:** <reverted> ÷ <merged> PRs into `<base>` over <window> = <percent>. Count reverts as commits whose subject starts with `Revert "` (`git log <base> --since=<window> --grep='^Revert "' --oneline`). Count merged PRs from the host, not from merge commits, which squash and rebase merges never create and upstream syncs inflate: `gh api "repos/<owner>/<repo>/pulls?state=closed&base=<base>&per_page=100&page=<n>" --jq '[.[] | select(.merged_at != null and .merged_at >= "<window-start>")] | length'`, summed page by page until a page returns fewer than 100. Without host access, fall back to `git log <base> --since=<window> --first-parent --oneline` and say so, since it also counts direct pushes. For how reverts are made, see the `git-workflow-and-versioning` skill. Include it when the team tracks it; a rising rate is a reason to raise risk levels, not a verdict on this PR.
 - *(Include only when tracked in Git)* **Change Record:** [`.engineering/changes/CHG-<id>.md`](.engineering/changes/CHG-<id>.md)
 ```
 

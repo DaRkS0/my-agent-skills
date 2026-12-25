@@ -150,6 +150,10 @@ Before looking at code, understand the intent:
 - What is the expected behavior change?
 ```
 
+**Review guide.** When the repository has a root `REVIEW.md`, read it first and follow it: run its passes, skip its listed paths, and use its severity mapping and nit cap. It never overrides a ⚑ rule or a security finding. Without it, follow this skill as written (see the [knowledge map](references/shared/knowledge-map.md#review-guide)).
+
+**Plan compliance.** When the change implements a task in `.engineering/plans/<feature>.md`, check the diff against that task: every acceptance criterion is met, and the diff touches nothing the task doesn't call for. Work beyond the task is a required finding (split it out or add it to the plan), not a bonus.
+
 ### Step 2: Review the Tests First
 
 Tests reveal intent and coverage:
@@ -193,6 +197,8 @@ Label every comment with its severity so the author knows what's required vs opt
 
 This prevents authors from treating all feedback as mandatory and wasting time on optional suggestions.
 
+When `REVIEW.md` sets a nit cap, post the highest-value nits up to the cap and drop the rest; say how many were dropped. A finding in a path it skips, or one CI already enforces, is not posted.
+
 **Coding standards.** When the repository has a root `CODING_STANDARDS.md`, check the change against the rules that cover the code it touches and cite the rule ID in the finding (`B1 ⚑: empty catch in parseOrder`). Breaking a ⚑ rule is **Critical:**; breaking any other rule is a required change. When the same finding keeps coming back and no rule covers it, propose the rule's exact text; never edit the file (see the [knowledge map](references/shared/knowledge-map.md#coding-standards)).
 
 **Lead with what matters.** Order findings by leverage: correctness and security first, then structural regressions and missed simplifications, then everything else. Don't bury a real issue under cosmetic nits — a few high-conviction comments beat a long list. If you have one structural problem and ten nits, the structural problem *is* the review.
@@ -211,7 +217,7 @@ Check the author's verification story:
 
 Before you run tests or probes yourself, confirm the checkout is clean and on the reviewed ref (`git status --short` is empty and `git rev-parse HEAD` matches the PR head), and name that ref in the review. A working copy can hold uncommitted edits from another session, so evidence from it may describe code that is not in the change.
 
-When the PR body follows `anti-slop-engineering`, check three things against the diff: its Evidence names the PR head commit (evidence from an earlier commit does not cover later pushes), every acceptance criterion has a result, and the Merge Danger rating matches what the change can break. A change that cannot be undone but is marked as easy to revert is a Required finding.
+When the PR body follows `anti-slop-engineering`, check three things against the diff: its Evidence names the PR head commit (evidence from an earlier commit does not cover later pushes), every acceptance criterion has a result, and the Merge Danger rating and risk level match what the change can break. A change that cannot be undone but is marked as easy to revert, or a `critical` change labelled `routine`, is a Required finding.
 
 ## Multi-Model Review Pattern
 
@@ -336,6 +342,7 @@ After review is complete:
 - [ ] All Critical issues are resolved
 - [ ] All Required (no-prefix) changes are resolved or explicitly deferred with justification
 - [ ] Every `CODING_STANDARDS.md` finding cites its rule ID
+- [ ] When `REVIEW.md` exists, its passes ran, its skip list and nit cap held, and the diff was checked against its plan task
 - [ ] Tests pass
 - [ ] Build succeeds
 - [ ] The verification story is documented (what changed, how it was verified)
