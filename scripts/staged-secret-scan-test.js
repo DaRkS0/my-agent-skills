@@ -117,3 +117,57 @@ test('the /pr branch scan names committed files, even when the secret was remove
   assert.match(hit.stdout, /config\.env/, 'a secret removed later is still in the history');
   assert.ok(!(hit.stdout + hit.stderr).includes(SENTINEL), 'the value must never be printed');
 });
+
+// Made-up values, assembled at run time so this file holds nothing that looks like a key.
+test('the /pr branch scan knows the common kinds of secret, and looks inside merges', (t) => {
+  if (spawnSync('bash', ['-c', 'true']).status !== 0) return t.skip('bash unavailable');
+  const md = fs.readFileSync(path.join(ROOT, 'skills/pr/SKILL.md'), 'utf8');
+  const command = md.match(/git log origin\/<base>\.\.HEAD [^`\n]*/)[0].replace('<base>', 'main');
+  const x = (n) => 'X'.repeat(n);
+  const kinds = {
+    'camel.js': `const apiKey = '${x(12)}'`,
+    'aws.txt': `id: ${'AK' + 'IA'}${x(16)}`,
+    'pem.txt': `-----${'BEGIN'} RSA PRIVATE KEY-----`,
+    'url.txt': `DB=postgres://app:${x(8)}@db/main`,
+    'stripe.txt': `pay: ${'sk' + '_live_'}${x(12)}`,
+    'github.txt': `ci: ${'gh' + 'p_'}${x(20)}`,
+    'passwd.txt': `passwd=${x(8)}`,
+    'header.txt': `Authorization: Bearer ${x(12)}`,
+    'google.txt': `maps: ${'AI' + 'za'}${x(35)}`,
+    'slack.txt': `hook: ${'xo' + 'xb-'}${x(12)}`,
+    'jwt.txt': `t: ${'ey' + 'J'}${x(12)}`,
+    'plain.txt': `password=${x(8)}`,
+  };
+  const harmless = { 'a.md': 'Run the task-list check at https://example.com:8080/a and ask @team.\n', 'b.js': 'const monkey = risk_level(disk_usage);\n' };
+
+  const dir = fixture('f.txt', 'base\n');
+  const commit = (message) => { git(dir, 'add', '-A'); git(dir, 'commit', '-qm', message); };
+  const scan = () => spawnSync('bash', ['-c', command], { cwd: dir, env: GIT_ENV, encoding: 'utf8' });
+  git(dir, 'checkout', '-qB', 'main');
+  commit('base');
+  git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  git(dir, 'checkout', '-qb', 'feature');
+  for (const [file, text] of Object.entries(harmless)) fs.writeFileSync(path.join(dir, file), text);
+  commit('harmless');
+  assert.equal(scan().stdout.trim(), '', 'ordinary words must not match');
+  for (const [file, text] of Object.entries(kinds)) {
+    fs.writeFileSync(path.join(dir, file), `${text}\n`);
+    commit(file);
+  }
+  const found = scan();
+  for (const file of Object.keys(kinds)) assert.ok(found.stdout.split('\n').includes(file), `${file} must be named`);
+  assert.ok(!found.stdout.includes(x(8)), 'no value may be printed');
+
+  // A secret typed while resolving a conflict is in no ordinary commit.
+  git(dir, 'checkout', '-q', 'main');
+  fs.writeFileSync(path.join(dir, 'f.txt'), 'main\n');
+  commit('main');
+  git(dir, 'checkout', '-q', 'feature');
+  fs.writeFileSync(path.join(dir, 'f.txt'), 'feature\n');
+  commit('feature');
+  assert.ok(!scan().stdout.split('\n').includes('f.txt'));
+  spawnSync('git', ['merge', '-q', 'main'], { cwd: dir, env: GIT_ENV });
+  fs.writeFileSync(path.join(dir, 'f.txt'), `password=${x(8)}\n`);
+  commit('merge');
+  assert.ok(scan().stdout.split('\n').includes('f.txt'), 'a merge commit must be scanned');
+});

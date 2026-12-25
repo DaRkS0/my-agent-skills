@@ -936,8 +936,8 @@ per part:      /mutate full + anti-slop-engineering audit (optional checkpoint)
 1. **One sub-issue → one branch → one PR.** If a sub-issue is too big for one reviewable PR, split the sub-issue first (`planning-and-task-breakdown`).
 2. **Inside the sub-issue**, `/build` makes one commit per task: load the task's skills, test first, code, full suite, build, `check:fast` and the mutation gate when configured, then the boxes.
    - **Which boxes:** the acceptance criteria and checks this task proved, then the task's own box, then any spec criterion it completes. The ticks go in the same commit as the code.
-   - **What enforces it:** a small script, `checklist-gate.mjs`, runs before each commit. It fails on an open box, on a task ticked over an open sub-box, and on a box that was deleted or reworded. `/ship-check` and `/pr` run it again.
-   - **What stays open:** a check that failed, or one the agent can't run (a real iPhone). It stays unticked with `(open: why)`, and the agent tells you. Do that check yourself, then ask the agent to tick it.
+   - **What enforces it:** a small script, `checklist-gate.mjs`, runs before each commit. It fails on an open box, on a task ticked over an open sub-box, and on a box that was deleted or reworded. `/ship-check` and `/pr` run it again over every commit of the branch, so a box dropped earlier is found too. When you agree to drop one, the agent commits that change on its own, and the gate lists it for the reviewer.
+   - **What stays open:** a check that failed, or one the agent can't run (a real iPhone). It stays unticked with `(open: why)`, and the agent tells you. The gate refuses an open box without a reason. Do that check yourself, then ask the agent to tick it.
 3. **When the sub-issue is done**, open the PR (Scenario 21). The mode differs per sub-issue: deleting data or changing access → `full`; docs or an isolated fix → `focused`.
 4. **When a whole part is merged** (optional): run `/mutate full`, run anti-slop in `audit` mode on that part, and write the outcome into the map's decisions list. This is a checkpoint, not another PR body.
 

@@ -131,12 +131,13 @@ Add explicit checkpoints to the task list target:
 The boxes are the record of what is proven, so the next session, the reviewer and the user can trust them. This applies to whoever builds from the plan:
 
 1. **Tick a box right after its own check passes** on the current code, not from memory at the end. Tick the sub-boxes (acceptance criteria, verification) first and the task's own box in the Task List last.
-2. **Leave a box open when its check failed or could not run,** and say why at the end of the line: `- [ ] Works on a real iPhone (open: no device here)`. The task's own box then stays open too, and you report it.
-3. **Checkpoint boxes** are ticked when that checkpoint's checks pass. "Review with human" is ticked only after a person approved; under `/build auto`, add `(plan approval)`.
+2. **Leave a box open when its check failed or could not run,** and say why at the end of the line: `- [ ] Works on a real iPhone (open: no device here)`. The task's own box then stays open too (it needs no note of its own), and you report it.
+3. **Checkpoint boxes** are ticked when that checkpoint's checks pass. "Review with human" is ticked only after a person approved. Under `/build auto` the approved plan counts: tick it and end the line with `(plan approval)`. The gate accepts these two notes; any other added text counts as rewording.
 4. **Spec success criteria** are ticked in `docs/specs/<feature>.md` when the last task that covers them passes.
-5. **Never delete, reword or tick a box to get past the gate.** When the scope really changes, ask the user, then commit the plan or spec change on its own before the work continues.
+5. **Never delete, reword or tick a box to get past the gate.** When the scope really changes, ask the user, then commit the plan or spec change on its own, with no code in it, before the work continues. The gate lists such a commit as a note for the reviewer and fails a box dropped together with other changes.
 6. **Untick a box** when a later change breaks what it claimed.
 7. **Commit the ticks with the work they describe,** in the same commit.
+8. **Plans started before this rule** can have ticked tasks over open sub-boxes. The gate notes them and carries on with the task you are on. Don't tick them from memory: offer the user a catch-up, check each one against the code, and commit those ticks on their own.
 
 Run the gate before each task's commit. Resolve [scripts/checklist-gate.mjs](scripts/checklist-gate.mjs) relative to this skill's directory:
 
@@ -147,11 +148,15 @@ node "<absolute-skill-directory>/scripts/checklist-gate.mjs" .engineering/plans/
 | Use | Arguments |
 |---|---|
 | Before a task's commit | `<plan> --task <n>` |
-| At a checkpoint | `<plan> --section "<checkpoint heading>"` |
-| Plan finished | `<plan> <spec>` |
-| Work still in progress, or a PR that covers part of a plan | `<plan> --progress` |
+| The same, when a check can't run here | `<plan> --task <n> --progress`: a box may stay open, but only with its `(open: why)` |
+| At a checkpoint | `<plan> --section "<checkpoint heading>"`, with `--progress` as above |
+| Review or PR, plan finished | `<plan> <spec> --base origin/<base>` |
+| Review or PR, part of a plan | `<plan> --task <n> --base origin/<base>` for each task it covers |
+| CI | `--changed origin/<base>`: every plan and spec the branch changed |
 
-It exits `1` on an open box, on a ticked task with an open sub-box, and on a box that was removed or reworded since the last commit; it exits `2` when there are no boxes to check. It cannot tell whether a ticked box is true: that rests on rule 1 and on the review. Without Node, list the open boxes with `grep -nE '^ *[-*] \[ \]' <plan>`. To have the host remind the agent after every commit, see `hooks/CHECKLIST.md` in the agent-skills repository.
+Without `--base` it compares with the last commit only, so a box dropped in an earlier commit goes unseen: always pass it once work is committed.
+
+It exits `1` on an open box, on a ticked task with an open sub-box, and on a box that was removed or reworded. It exits `2` when it found nothing to check, which is neither a pass nor a failure: an older spec with plain criteria, or tasks not written as `Task <n>: …`. Then check those criteria by hand, say so in the report, and offer to turn them into checkboxes in a commit of their own. It cannot tell whether a ticked box is true: that rests on rule 1 and on the review. Without Node, list the open boxes with `grep -nE '^ *[-*] \[ \]' <plan>`. To have the host remind the agent after every commit, see `hooks/CHECKLIST.md` in the agent-skills repository.
 
 **External tracker:** the same rules apply to the boxes in the item's body. Read the body again just before you edit it, change only the boxes, and pipe it through the gate (`gh issue view <n> --json body -q .body | node …/checklist-gate.mjs -`). Close an item only when all its boxes are ticked. This covers items the plan's Task List names; for any other issue, ask before you edit it.
 

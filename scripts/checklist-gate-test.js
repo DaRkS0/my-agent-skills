@@ -65,6 +65,7 @@ function repo() {
   commit(dir, 'plan');
   return dir;
 }
+const hash = (dir) => spawnSync('git', ['rev-parse', '--short=7', 'HEAD'], { cwd: dir, encoding: 'utf8', env }).stdout.trim();
 function write(dir, file, text) {
   fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
   fs.writeFileSync(path.join(dir, file), text);
@@ -102,7 +103,7 @@ test('a ticked task with an open sub-box fails in every mode', () => {
   assert.equal(run(dir, ['nested.md', '--progress']).status, 1, 'nesting counts, through a plain bullet too');
 });
 
-test('--progress accepts open boxes', () => {
+test('--progress on a whole plan accepts open boxes', () => {
   const dir = repo();
   write(dir, plan, tick(PLAN, ...TASK_1));
   assert.equal(run(dir, [plan, '--progress']).status, 0);
@@ -141,6 +142,8 @@ test('nothing to check is an error, never a pass', () => {
   assert.equal(run(dir, ['missing.md']).status, 2);
   assert.equal(run(dir, []).status, 2);
   assert.equal(run(dir, [plan, '--tsk', '1']).status, 2);
+  assert.equal(run(dir, [plan, '--task', '1', '--section', 'After']).status, 2);
+  assert.equal(run(dir, [plan, '--base', 'origin/nope']).status, 2);
 });
 
 test('several files, and a tracker item on stdin', () => {
@@ -152,6 +155,188 @@ test('several files, and a tracker item on stdin', () => {
   assert.match(r.stderr, /b\.md:2 {2}open: AC-2: three/);
   assert.equal(run(dir, ['-'], '- [x] done\n').status, 0);
   assert.equal(run(dir, ['-'], '- [ ] not done\n').status, 1);
+});
+
+test('only a real fence hides boxes', () => {
+  const dir = repo();
+  const open = (text) => run(dir, ['-'], text).stderr.match(/open: .*/g) ?? [];
+  assert.deepEqual(open('- [x] a\n~~~\n- [ ] example\n~~~\n- [ ] b\n'), ['open: b']);
+  assert.deepEqual(open('- [x] a\n````md\n```\n- [ ] example\n```\n````\n- [ ] b\n'), ['open: b']);
+  assert.deepEqual(open('- [x] a\n- ```sh\n  npm test\n  ```\n- [ ] b\n'), ['open: b'], 'a fence opened inside a list item');
+  assert.deepEqual(open('- [x] a\n```npm test``` must pass\n- [ ] b\n'), ['open: b'], 'inline code is not a fence');
+});
+
+test('task ids, bold labels and tabs', () => {
+  const dir = repo();
+  write(dir, 'p.md', '- [x] **Task 2A: x**\n\t- [ ] sub\n- [x] other\n');
+  let r = run(dir, ['p.md', '--task', '2a']);
+  assert.match(r.stdout, /1 of 2/);
+  assert.match(r.stderr, /a box under it is open: \*\*Task 2A/);
+  assert.match(run(dir, ['p.md', '--task', '2A']).stdout, /1 of 2/);
+  // Two spaces against a tab: the tab is deeper.
+  write(dir, 'p.md', '- a\n  - [x] parent\n\t- [ ] child\n');
+  assert.match(run(dir, ['p.md', '--progress']).stderr, /a box under it is open: parent/);
+  // Making a label bold is not rewording it.
+  write(dir, 'p.md', '- [ ] Works\n');
+  commit(dir, 'p');
+  write(dir, 'p.md', '- [x] **Works**\n');
+  assert.equal(run(dir, ['p.md']).status, 0);
+  // A checkpoint line that names tasks belongs to the checkpoint.
+  write(dir, 'q.md', '- [x] Task 1: a\n## Checkpoint: End\n- [ ] Task 1 and Task 2 work together\n');
+  assert.equal(run(dir, ['q.md', '--task', '1']).status, 0);
+  assert.equal(run(dir, ['q.md', '--section', 'Checkpoint: End']).status, 1);
+});
+
+test('the "(plan approval)" note the planning skill asks for is accepted', () => {
+  const dir = repo();
+  write(dir, plan, tick(PLAN, 'All tests pass', 'Review with human').replace('before proceeding', 'before proceeding (plan approval)'));
+  const r = run(dir, [plan, '--section', 'After Tasks 1-2']);
+  assert.equal(r.status, 0, r.stderr);
+  write(dir, plan, tick(PLAN, 'All tests pass', 'Review with human').replace('before proceeding', 'before proceeding (skipped)'));
+  assert.equal(run(dir, [plan, '--section', 'After Tasks 1-2']).status, 1, 'any other added text is rewording');
+});
+
+test('--task with --progress needs a reason for each box left open', () => {
+  const dir = repo();
+  const args = [plan, '--task', '1', '--progress'];
+  let r = run(dir, args);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /open without a reason.*Schema rejects/);
+  const half = tick(PLAN, 'Schema rejects');
+  assert.equal(run(dir, (write(dir, plan, half), args)).status, 1);
+  write(dir, plan, half.replace('npm test contract`', 'npm test contract` (open: no database here)'));
+  r = run(dir, args);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(run(dir, [plan, '--task', '1']).status, 1, 'without --progress an open box still fails');
+  write(dir, plan, half.replace('npm test contract`', 'npm test contract` (open: )'));
+  assert.equal(run(dir, args).status, 1, 'an empty reason is no reason');
+  write(dir, plan, tick(PLAN, 'Schema rejects', 'Tests pass: `npm test contract'));
+  assert.match(run(dir, args).stderr, /open without a reason.*Task 1/, 'nothing holds the task box open');
+  assert.equal(run(dir, [plan, '--section', 'After Tasks 1-2', '--progress']).status, 1);
+});
+
+test('a task ticked the old way is noted, and does not block the next task', () => {
+  const dir = repo();
+  const old = tick(PLAN, 'Task 1');
+  write(dir, plan, old);
+  commit(dir, 'task 1, before the rule');
+  const next = tick(old, 'Task 2', 'Returns 403', 'Tests pass: `npm test endpoint');
+  write(dir, plan, next);
+  const r = run(dir, [plan, '--task', '2']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /note: .*Task 1.*already so/);
+  assert.equal(run(dir, [plan, '--task', '1']).status, 1, 'the task being checked is never excused');
+  write(dir, plan, next.replace('- [ ] Schema rejects an empty title (AC-1)', '- [ ] Schema rejects an empty title (AC-1) (open: later)').replace('- [ ] Tests pass: `npm test contract`', '- [x] Tests pass: `npm test contract`'));
+  assert.match(run(dir, [plan, '--task', '1', '--progress']).stderr, /a box under it is open: Task 1/);
+  write(dir, plan, next);
+  assert.equal(run(dir, [plan, '--task', '2', '--base', 'main']).status, 1, 'new since the branch left main');
+});
+
+test('a spec without boxes does not hide the problems of the plan', () => {
+  const dir = repo();
+  write(dir, 'spec.md', '# Spec\n- works\n');
+  let r = run(dir, ['spec.md', plan]);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /no checkboxes found in spec\.md/);
+  assert.match(r.stderr, /open: Schema rejects/);
+  write(dir, plan, PLAN.replaceAll('- [ ]', '- [x]'));
+  assert.equal(run(dir, [plan, 'spec.md']).status, 2);
+});
+
+test('--base finds a box dropped in an earlier commit', () => {
+  const dir = repo();
+  const args = [plan, '--progress', '--base', 'main'];
+  const without = PLAN.replace('- [ ] Returns 403 for another user\n', '');
+  write(dir, plan, without);
+  write(dir, 'src/a.js', '1\n');
+  commit(dir, 'code, and a box gone');
+  const bad = hash(dir);
+  assert.equal(run(dir, [plan, '--progress']).status, 0, 'the last commit alone does not show it');
+  let r = run(dir, args);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, new RegExp(`by ${bad}, together with other changes: Returns 403`));
+
+  write(dir, plan, PLAN);
+  commit(dir, 'restore');
+  assert.equal(run(dir, args).status, 0);
+  write(dir, plan, without);
+  commit(dir, 'agreed: drop the 403 criterion');
+  r = run(dir, args);
+  assert.equal(r.status, 0, 'a commit of its own is a scope change');
+  assert.match(r.stdout, new RegExp(`note: .*${hash(dir)}, a commit of its own: Returns 403`));
+
+  // Through a rename, staged and committed.
+  git(dir, 'mv', plan, '.engineering/plans/g.md');
+  write(dir, '.engineering/plans/g.md', without.replace('- [ ] All tests pass\n', ''));
+  assert.match(run(dir, ['.engineering/plans/g.md', '--progress']).stderr, /All tests pass/);
+  write(dir, 'src/a.js', '2\n');
+  commit(dir, 'rename, code, and a box gone');
+  assert.match(run(dir, ['.engineering/plans/g.md', '--progress', '--base', 'main']).stderr, /together with other changes: All tests pass/);
+});
+
+test('merges: main may drop its own boxes, a merge may not drop ours', () => {
+  const dir = repo();
+  const both = '- [ ] shared\n- [ ] kept\n';
+  git(dir, 'checkout', '-q', 'main');
+  write(dir, 'docs/specs/s.md', both);
+  commit(dir, 'spec');
+  git(dir, 'checkout', '-q', 'feature');
+  git(dir, 'merge', '-q', '--no-edit', 'main');
+  git(dir, 'checkout', '-q', 'main');
+  write(dir, 'docs/specs/s.md', '- [ ] kept\n');
+  write(dir, 'src/m.js', '1\n');
+  commit(dir, 'main drops one');
+  git(dir, 'checkout', '-q', 'feature');
+  write(dir, 'src/f.js', '1\n');
+  commit(dir, 'work');
+  git(dir, 'merge', '-q', '--no-edit', 'main');
+  let r = run(dir, ['docs/specs/s.md', '--progress', '--base', 'main']);
+  assert.equal(r.status, 0, r.stderr);
+
+  git(dir, 'checkout', '-q', 'main');
+  write(dir, 'src/m.js', '2\n');
+  commit(dir, 'main moves');
+  // What GitHub checks out for a pull request: a merge commit whose first parent is main.
+  write(dir, 'x', '');
+  git(dir, 'checkout', '-q', 'feature');
+  git(dir, 'merge', '-q', '--no-commit', '--no-ff', 'main');
+  write(dir, plan, PLAN.replace('- [ ] Returns 403 for another user\n', ''));
+  commit(dir, 'merge that drops a box');
+  r = run(dir, [plan, '--progress', '--base', 'main']);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /Returns 403/);
+});
+
+test('--changed checks what the branch changed, and never passes on a missing base', () => {
+  const dir = repo();
+  assert.equal(run(dir, ['--changed', 'main']).status, 0);
+  write(dir, plan, PLAN.replace('- [ ] Returns 403 for another user\n', ''));
+  write(dir, 'src/a.js', '1\n');
+  commit(dir, 'code, and a box gone');
+  assert.match(run(dir, ['--changed', 'main']).stderr, /Returns 403/);
+  // GitHub's pull request checkout.
+  git(dir, 'checkout', '-q', 'main');
+  write(dir, 'README.md', 'y\n');
+  commit(dir, 'main moves');
+  git(dir, 'checkout', '-q', '--detach');
+  git(dir, 'merge', '-q', '--no-edit', 'feature');
+  assert.match(run(dir, ['--changed', 'main']).stderr, /Returns 403/);
+  assert.equal(run(path.join(dir, 'src'), ['--changed', 'main']).status, 1, 'from a subdirectory too');
+
+  const shallow = fs.mkdtempSync(path.join(os.tmpdir(), 'checklist-shallow-'));
+  sandboxes.push(shallow);
+  git(shallow, 'init', '-q');
+  git(shallow, 'fetch', '-q', '--depth=1', `file://${dir}`, 'feature');
+  git(shallow, 'checkout', '-q', 'FETCH_HEAD');
+  const r = run(shallow, ['--changed', 'origin/main']);
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /fetch-depth: 0/);
+  assert.equal(run(dir, ['--changed', 'main', plan]).status, 2);
+
+  git(dir, 'checkout', '-q', '-b', 'index', 'main');
+  write(dir, plan, '# Plan\n- #41\n');
+  commit(dir, 'tracker index');
+  assert.equal(run(dir, ['--changed', 'main']).status, 0, 'a plan without boxes is no failure in CI');
 });
 
 test('the hook speaks up after a commit that leaves the plan behind, and only then', () => {
@@ -166,6 +351,15 @@ test('the hook speaks up after a commit that leaves the plan behind, and only th
   assert.match(r.stderr, /ticked nothing in \.engineering\/plans\/f\.md/);
   assert.equal(hook('git status').status, 0);
   assert.equal(hook('git log --oneline').status, 0);
+  assert.equal(hook('git log --grep commit').status, 0);
+  assert.equal(hook('git show commit').status, 0);
+  assert.equal(hook('git commit --dry-run').status, 0);
+  assert.equal(hook('git commit-tree x').status, 0);
+  assert.equal(hook('git -c user.name=x --no-pager commit -m x').status, 2);
+  assert.equal(run(os.tmpdir(), ['--hook'], JSON.stringify({ tool_input: { command: `git -C "${dir}" commit -m x` }, cwd: os.tmpdir() })).status, 2, 'git -C');
+  write(dir, 'NOTES.md', 'n\n');
+  commit(dir, 'docs only');
+  assert.equal(hook().status, 0, 'a commit without code is no finished task');
 
   write(dir, 'src/a.js', '2\n');
   write(dir, plan, tick(PLAN, ...TASK_1));
@@ -183,4 +377,32 @@ test('the hook speaks up after a commit that leaves the plan behind, and only th
   commit(dir, 'on main');
   assert.equal(hook().status, 0, 'a branch without a plan stays quiet');
   assert.equal(run(dir, ['--hook'], 'not json').status, 0);
+});
+
+test('the hook sees uncommitted plans, specs, and a plan that is already on main', () => {
+  const dir = repo();
+  const hook = () => run(dir, ['--hook'], JSON.stringify({ tool_input: { command: 'git commit -m x' }, cwd: dir }));
+  const code = (n) => { write(dir, 'src/a.js', `${n}\n`); git(dir, 'add', 'src'); git(dir, 'commit', '-qm', `code ${n}`); };
+
+  write(dir, plan, tick(PLAN, ...TASK_1));
+  code(1);
+  assert.match(hook().stderr, /f\.md has changes that are not committed/);
+  commit(dir, 'ticks');
+  write(dir, 'docs/specs/new.md', '- [ ] AC-1\n');
+  code(2);
+  assert.match(hook().stderr, /docs\/specs\/new\.md has changes/, 'a spec that was never added');
+  commit(dir, 'spec');
+  write(dir, 'docs/specs/new.md', '- [x] AC-1\n  - [ ] sub\n');
+  commit(dir, 'spec, badly');
+  assert.match(hook().stderr, /new\.md:1 .*a box under it is open/);
+  write(dir, 'docs/specs/new.md', '- [x] AC-1\n');
+  commit(dir, 'spec, fixed');
+
+  git(dir, 'checkout', '-q', 'main');
+  git(dir, 'merge', '-q', 'feature');
+  git(dir, 'checkout', '-qb', 'second');
+  code(3);
+  assert.match(hook().stderr, /First code commit on this branch.*f\.md/);
+  code(4);
+  assert.equal(hook().status, 0, 'said once');
 });

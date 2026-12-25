@@ -2,12 +2,14 @@
 
 An optional Claude Code hook that notices when a commit leaves the plan behind. The skills tell the agent to tick each box when its check passes and to run a gate before the commit; this hook covers the case where it forgot.
 
-It runs `checklist-gate.mjs --hook` after every `git commit` and looks only at the plans and specs this branch changed (`.engineering/plans/`, `docs/specs/`). The agent gets a message when:
+It runs `checklist-gate.mjs --hook` after every `git commit` and looks at the plans and specs in `.engineering/plans/` and `docs/specs/`. The agent gets a message when:
 
-- the commit changed code but ticked nothing, and the branch's plan still has open boxes
-- a task is ticked while a box under it is open
+- the commit changed code but ticked nothing, and the plan this branch works on still has open boxes
+- the commit changed code while a plan or spec has ticks that aren't committed, or was never committed
+- a task is ticked while a box under it is open, or a box was dropped or reworded together with code
+- it is the branch's first code commit and a plan already on the main branch has open boxes (said once, because the hook can't know which plan the branch is for)
 
-It never blocks or undoes a commit, and it stays quiet on a branch that didn't touch a plan. It can't tell whether a ticked box is true; the review checks that.
+It never blocks or undoes a commit. After that first reminder it stays quiet on a branch that didn't touch a plan, and it always does when you commit straight to the main branch. It can't tell whether a ticked box is true; the review checks that.
 
 ## Setup
 
@@ -29,14 +31,16 @@ It never blocks or undoes a commit, and it stays quiet on a branch that didn't t
 
 ## In CI
 
-The gate that no agent can skip is the one in CI. This step fails a pull request when a plan it changed has a task ticked over an open box:
+The gate that no agent can skip is the one in CI. It checks every plan and spec the pull request changed, in every commit: a task ticked over an open box fails, and so does a box dropped or reworded together with code.
 
-```bash
-git diff --name-only --diff-filter=d origin/main...HEAD -- .engineering/plans |
-  while read -r plan; do node scripts/checklist-gate.mjs "$plan" --progress || exit 1; done
+```yaml
+- uses: actions/checkout@v6
+  with:
+    fetch-depth: 0   # the gate needs the history; without it, it stops with an error
+- run: node scripts/checklist-gate.mjs --changed "origin/${{ github.base_ref }}"
 ```
 
-Drop `--progress` when each plan is finished in one pull request: then every box must be ticked.
+Open boxes pass, because the script can't know which tasks a pull request was meant to finish. When each plan is finished in one pull request, add a step that runs it on the plan and the spec without `--progress`: then every box must be ticked.
 
 ## Test
 

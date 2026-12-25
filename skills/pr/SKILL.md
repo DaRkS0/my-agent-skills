@@ -19,13 +19,13 @@ Turn the finished branch into a pull request a reviewer can understand without r
 2. **Existing PR.** If this branch already has an open PR, update that one. Keep what a person wrote in its body; replace only what the new commits made untrue. If its PR was already merged, say so and ask before opening another.
 3. **Base.** Use the base the user named, else the default branch. If this branch is built on another open PR, use that PR's branch as the base and say so in the body, so the diff shows only this change.
 4. **The diff.** Read the commits and the full diff against that base. If it holds two unrelated changes, say so and offer to split it (`git-workflow-and-versioning`).
-5. **Secrets.** Scan every commit this push would publish, not only the final diff: a secret added and later removed is still in the history.
+5. **Secrets.** Fetch the base, then scan every commit this push would publish, merges included, not only the final diff: a secret added and later removed is still in the history.
 
    ```bash
-   git log origin/<base>..HEAD --format='%h %s' --name-only -i -G'password|secret|api_key|token'
+   git log origin/<base>..HEAD --cc --format=%h --name-only -i -G'password|passwd|passphrase|secret|token|credential|bearer |(api|access|private|auth)[_-]?key|-----BEGIN |://[^/ :]+:[^/ @]+@|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|gh[pousr]_|github_pat_|xox[abprs]-|sk[_-](live|test|proj|ant)|eyJ[A-Za-z0-9_-]{10}'
    ```
 
-   It names commits and files, never values. Most hits are harmless words, so read the added lines of each one. Stop only for a real secret value: push nothing, report the file and line without the value, and tell the user it has to come out of the history and be replaced. If the project has its own secret scanner, run that over the same commits too.
+   It names commits and files, never values. Most hits are harmless words, so read the added lines of each one. An added `.env`, key or keystore file (`.pem`, `.p12`, `.jks`) needs the same look even when nothing matched. No output means the pattern found nothing, not that there is nothing. Stop only for a real secret value: push nothing, report the file and line without the value, and tell the user it has to come out of the history and be replaced. If the project has its own secret scanner, run that over the same commits too.
 6. **House rules.** Use the repository's PR template when it has one, and match the title style of its recent merged PRs.
 
 ## Step 2 — Does it need the evidence package?
@@ -42,7 +42,7 @@ When unsure, use the package. Tell the user in one line which way it went and wh
 
 Reuse a check result from this session only when it ran on the current `HEAD` with a clean tree. Run the rest: the project's own tests, lint, type check and build, as far as the change can affect them (a docs-only change needs the docs checks, not the full suite). A failing check stops the PR: report it, and offer a draft that says what fails.
 
-When the branch implements a plan or spec, also run the gate from "Keep the Boxes True" in agent-skills:planning-and-task-breakdown: `--task <n>` for each task the branch covers, or `<plan> <spec>` when it finishes them. A task ticked over an open box, or a removed box, stops the PR until the file is right. A box that is honestly open goes in the body as **NOT DONE** with its reason, and you offer a draft.
+When the branch implements a plan or spec, also run the gate from "Keep the Boxes True" in agent-skills:planning-and-task-breakdown: `<plan> --task <n>` for each task the branch covers, or `<plan> <spec>` when it finishes them, always with `--base origin/<base>`. A task ticked over an open box, or a box dropped together with code, stops the PR until the file is right. A box open with its reason goes in the body as **NOT DONE**, and you offer a draft; one open without a reason gets its check run now, or its reason written. When the gate notes a box dropped in a commit of its own, name it in the body so the reviewer sees it. Exit `2` means no boxes: check the criteria by hand and say so.
 
 ## Step 4 — The short body
 

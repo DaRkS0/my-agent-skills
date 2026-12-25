@@ -89,7 +89,7 @@ Each directory holds a `SKILL.md` with `name` and `description` frontmatter. An 
 | | `idea-refine` | Divergent → convergent refinement of a vague idea (`references/examples.md`, `references/frameworks.md`, `references/refinement-criteria.md`, `scripts/idea-refine.sh`) |
 | | `spec-driven-development` | Writes a spec/PRD with objectives, structure, testing, and boundaries before code. Success criteria are checkboxes, ticked when proven |
 | | `constraint-driven-development` | Writes `CONSTRAINTS.md` (the project's quality bar with real numbers) and guards against agents weakening it (`references/floor-guard.md`, `scripts/quality-gate.mjs`); rules for writing hooks for rules with no exceptions |
-| Plan | `planning-and-task-breakdown` | Breaks a spec into ordered, verifiable tasks with acceptance criteria and dependencies. Owns the rule for ticking plan and spec checkboxes and the gate that checks it (`scripts/checklist-gate.mjs`) |
+| Plan | `planning-and-task-breakdown` | Breaks a spec into ordered, verifiable tasks with acceptance criteria and dependencies. Owns the rule for ticking plan and spec checkboxes and the gate that checks it, for one task, a checkpoint, a whole branch or CI (`scripts/checklist-gate.mjs`) |
 | Build | `incremental-implementation` | Thin, verified vertical slices, one commit per slice; ticks the plan and spec boxes each slice proved |
 | | `test-driven-development` | Red-green-refactor; Prove-It pattern for bugs (`references/writing-good-tests.md`), with the failing reproduction test committed before the fix |
 | | `context-engineering` | Sets up rules files (about one page, with a "Verifying your work" block) and progressive context loading for agents; escalation ladder for repeated mistakes (rules-file line → skill → hook or lint) |
@@ -122,13 +122,13 @@ These set `disable-model-invocation: true`, so they run only when you type them.
 |---|---|
 | `/spec` | `spec-driven-development` → `docs/specs/<feature>.md` (or a delta spec `docs/specs/<feature>-<change>.md`) |
 | `/planer` | `planning-and-task-breakdown` → `.engineering/plans/<feature>.md` (plan plus task checklist, with a `Skills` line on every task). Named to avoid agy's built-in `/plan` |
-| `/build` | `incremental-implementation` + `test-driven-development`, one task at a time; `/build auto` runs the whole plan after one approval. Loads the skills on each task's `Skills` line first; an older plan without one gets its skills picked from `using-agent-skills`. Ends each task by ticking its boxes and passing the checklist gate before the commit |
+| `/build` | `incremental-implementation` + `test-driven-development`, one task at a time; `/build auto` runs the whole plan after one approval. Loads the skills on each task's `Skills` line first; an older plan without one gets its skills picked from `using-agent-skills`. Ends each task by ticking its boxes and passing the checklist gate before the commit; a box it can't check stays open with a reason. Runs a checkpoint when it is next in the plan |
 | `/test` | TDD loop, or Prove-It for bugs, plus the coverage rule when there is a `CONSTRAINTS.md` |
 | `/review` | `code-review-and-quality` five-axis review, plus the quality bar when there is a `CONSTRAINTS.md` |
 | `/code-simplify` | `code-simplification` |
 | `/constraints` | `constraint-driven-development`; sub-commands `check`, `guard`, `ratchet` |
-| `/ship-check` | Parallel fan-out to `code-reviewer`, `security-auditor`, `test-engineer` + quality bar + open plan and spec boxes → go/no-go → anti-slop PR body, mode by Merge Danger. Reviews the branch; deploys nothing (the launch checklist is `shipping-and-launch`) |
-| `/pr` | Opens or updates the branch's PR. Small, easy-to-undo change with nothing to decide → short body, no anti-slop. Anything else → `anti-slop-engineering`. Scans every commit it would push for secrets, lists plan and spec boxes that are still open, then checks for conflicts with the base and overlap with other open PRs. `short` never loads anti-slop and wins over a longer body already written, `full` always loads it; `draft` and `text` control publishing. Never merges |
+| `/ship-check` | Parallel fan-out to `code-reviewer`, `security-auditor`, `test-engineer` + quality bar (every enforced row reported, `NOT RUN` ones included) + plan and spec boxes, open or dropped → go/no-go → anti-slop PR body, mode by Merge Danger. Reviews the branch; deploys nothing (the launch checklist is `shipping-and-launch`) |
+| `/pr` | Opens or updates the branch's PR. Small, easy-to-undo change with nothing to decide → short body, no anti-slop. Anything else → `anti-slop-engineering`. Scans every commit it would push for secrets, merges included; lists plan and spec boxes that are still open and stops on one dropped together with code; then checks for conflicts with the base and overlap with other open PRs. `short` never loads anti-slop and wins over a longer body already written, `full` always loads it; `draft` and `text` control publishing. Never merges |
 | `/issue` | Writes an issue: plain summary, real evidence, what "done" means. Small and nothing to choose → short body, no anti-slop. Someone has to choose → `anti-slop-engineering` `issue` mode. `short`, `full` and `text` as in `/pr`; changes no code |
 | `/a11y` | `accessibility-auditor` persona |
 | `/webperf` | `web-performance-auditor` persona |
@@ -175,7 +175,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | `sdd-cache-pre.sh` / `sdd-cache-post.sh` | WebFetch cache for `source-driven-development`, revalidated with HTTP ETag / Last-Modified (`SDD-CACHE.md` explains it) |
 | `simplify-ignore.sh` | Hides marked code blocks from the agent during simplification and restores them afterwards (`SIMPLIFY-IGNORE.md` explains it) |
 | `guard.sh` | Reference `PreToolUse` guard for rules with no exceptions: protected paths, deploy commands and tools, credentials. Protects its own config and the settings that register it, and blocks every call while a rule line is broken (`GUARD.md` explains it) |
-| `CHECKLIST.md` | Setup for an optional `PostToolUse` hook that reminds the agent when a commit leaves the plan's checkboxes behind (the script ships in `planning-and-task-breakdown`) |
+| `CHECKLIST.md` | Setup for an optional `PostToolUse` hook that reminds the agent when a commit leaves the plan's checkboxes behind, and for the CI step that checks every changed plan and spec (the script ships in `planning-and-task-breakdown`) |
 | `*-test.sh` | Tests for each hook |
 
 ## `scripts/` — validation and evals
