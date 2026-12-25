@@ -27,7 +27,7 @@ The agent should automatically map user intent to skills:
 - Planning / breakdown → `planning-and-task-breakdown`
 - Bug / failure / unexpected behavior → `debugging-and-error-recovery`
 - Code review → `code-review-and-quality`
-- Engineering change accountability / PR evidence & verification / issues that show a problem or ask for a decision → `anti-slop-engineering`
+- Engineering change accountability / PR evidence & verification / issues that show a problem or ask for a decision → `evidence-and-decisions`
 - Test quality / mutation score / surviving mutants → `mutation-testing`
 - Refactoring / simplification → `code-simplification`
 - API or interface design → `api-and-interface-design`
@@ -37,7 +37,7 @@ The agent should automatically map user intent to skills:
 
 ### Lifecycle Mapping (Implicit Commands)
 
-When the user has not invoked a slash command (`/spec`, `/planer`, …; Codex uses `@<skill>`, Antigravity `/agent-skills:<skill>`), the agent must internally follow this lifecycle:
+When the user has not invoked a slash command (`/spec`, `/planner`, …; Codex uses `@<skill>`, Antigravity `/agent-skills:<skill>`), the agent must internally follow this lifecycle:
 
 - DEFINE → `spec-driven-development`
 - PLAN → `planning-and-task-breakdown`

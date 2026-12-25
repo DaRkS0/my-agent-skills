@@ -14,7 +14,7 @@
   <a href="0002-define-and-plan.html">2 Define &amp; plan</a>
   <a href="0003-change-shared-contracts.html">3 Contracts</a>
   <a href="0004-investigate-evaluate-refactor.html" aria-current="page">4 Investigate</a>
-  <a href="0005-quality-gates-and-anti-slop.html">5 Quality</a>
+  <a href="0005-quality-gates-and-evidence.html">5 Quality</a>
   <a href="0006-systems-and-release.html">6 Release</a>
   <a href="../reference/decision-tree.html">Reference</a>
   <a href="../assessment.html">Assessment</a>
@@ -46,7 +46,7 @@
     <span class="chip skill">debugging-and-error-recovery</span>
     <span class="chip skill">observability-and-instrumentation</span>
     <span class="chip skill">test-driven-development</span>
-    <span class="chip skill">anti-slop-engineering</span>
+    <span class="chip skill">evidence-and-decisions</span>
     <span class="chip mode">focused</span>
   </div>
   <ol class="flow" aria-label="Bug investigation">
@@ -138,7 +138,7 @@
       <li>Intent and Evidence only, nothing else needed</li>
       <li>Complete Steps 0 through 6 with tables</li>
     </ol>
-    <div class="explain">The current <code>anti-slop-engineering</code> skill's <code>focused</code> body is Intent, Evidence on <code>&lt;short-sha&gt;</code>, Merge Danger, and Decisions / Risks only when there are any. Leaving out Merge Danger is the tempting error: it is the line that shows this PR is a two-way door with an isolated blast radius, which is what justifies <code>focused</code>. <code>CHG-*</code>/<code>DEC-*</code> files and Steps 0–6 belong to <code>full</code>.</div>
+    <div class="explain">The current <code>evidence-and-decisions</code> skill's <code>focused</code> body is Intent, Evidence on <code>&lt;short-sha&gt;</code>, Merge Danger, and Decisions / Risks only when there are any. Leaving out Merge Danger is the tempting error: it is the line that shows this PR is a two-way door with an isolated blast radius, which is what justifies <code>focused</code>. <code>CHG-*</code>/<code>DEC-*</code> files and Steps 0–6 belong to <code>full</code>.</div>
   </div>
 
   <div class="quiz" data-id="l4-q3" data-answer="D">
@@ -203,16 +203,16 @@
   <li><strong>Primary source:</strong> <a href="https://github.com/DaRkS0/agent-skills/blob/main/skills/debugging-and-error-recovery/SKILL.md"><code>debugging-and-error-recovery/SKILL.md</code></a>. Its Stop-the-Line rule and triage checklist (reproduce, localize, reduce, fix, guard, verify) are the evidence-first loop in its purest form.</li>
   <li>The full scenarios: <a href="../../engineering-playbook-20-scenarios.md">playbook Scenarios 11, 13 and 14</a>.</li>
   <li><a href="https://github.com/DaRkS0/agent-skills/blob/main/skills/source-driven-development/SKILL.md"><code>source-driven-development/SKILL.md</code></a> and <a href="https://github.com/DaRkS0/agent-skills/blob/main/skills/code-simplification/SKILL.md"><code>code-simplification/SKILL.md</code></a>: verifying libraries, and refactoring without changing behavior.</li>
-  <li><a href="https://github.com/DaRkS0/agent-skills/blob/main/skills/anti-slop-engineering/SKILL.md"><code>anti-slop-engineering/SKILL.md</code></a>: the <code>focused</code> PR body and how Merge Danger picks the mode.</li>
+  <li><a href="https://github.com/DaRkS0/my-agent-skills/blob/main/skills/evidence-and-decisions/SKILL.md"><code>evidence-and-decisions/SKILL.md</code></a>: the <code>focused</code> PR body and how Merge Danger picks the mode.</li>
   <li><a href="https://git-scm.com/docs/git-bisect"><code>git bisect</code></a>: find the commit that introduced a bug once you have a test that reproduces it.</li>
-  <li>Reference: <a href="../reference/decision-tree.html">decision tree</a> · <a href="../reference/skills-personas.html">skills and personas</a> · <a href="../reference/anti-slop.html">anti-slop</a> · <a href="../reference/glossary.html">glossary</a></li>
+  <li>Reference: <a href="../reference/decision-tree.html">decision tree</a> · <a href="../reference/skills-personas.html">skills and personas</a> · <a href="../reference/evidence-and-decisions.html">evidence and decisions</a> · <a href="../reference/glossary.html">glossary</a></li>
 </ul>
 
 <p class="ask">Want to try this on your own code? Ask in the chat. For example: "pick the largest file in my LMS's <code>src/lib/server/</code> and draft a behavior inventory and characterization test plan for it, without changing any code."</p>
 
 <nav class="pager" aria-label="Lessons">
   <a href="0003-change-shared-contracts.html">← Lesson 3 · Change shared contracts</a>
-  <a href="0005-quality-gates-and-anti-slop.html">Lesson 5 · Quality gates and anti-slop →</a>
+  <a href="0005-quality-gates-and-evidence.html">Lesson 5 · Quality gates and evidence →</a>
 </nav>
 </main>
 </body>

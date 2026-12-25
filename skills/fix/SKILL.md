@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 `/fix` chains existing skills for one bug, from symptom to a review-ready pull request. It owns the order and the stop conditions. Each step's method lives in the skill it names.
 
-`$ARGUMENTS` is the bug: an issue number or URL, an error message, or a description of the symptom. If it is empty, ask for the symptom and where it was seen before doing anything else. It may start with **`short`**: Steps 1 to 4 stay the same, and Step 5 writes a short PR body without loading `anti-slop-engineering`.
+`$ARGUMENTS` is the bug: an issue number or URL, an error message, or a description of the symptom. If it is empty, ask for the symptom and where it was seen before doing anything else. It may start with **`short`**: Steps 1 to 4 stay the same, and Step 5 writes a short PR body without loading `evidence-and-decisions`.
 
 ## Step 1 — Reproduce and find the root cause
 
@@ -33,7 +33,7 @@ Fix only the proven root cause. Then run the full test suite, type-check, lint, 
 
 ## Step 4 — Classify merge danger
 
-Classify the fix by the anti-slop-engineering skill's Merge Danger rules: door (two-way or one-way) and blast radius.
+Classify the fix by the evidence-and-decisions skill's Merge Danger rules: door (two-way or one-way) and blast radius.
 
 - **Two-way door, isolated blast radius:** continue in `focused` mode.
 - **One-way door, or a blast radius beyond the changed module** (schema or RLS change, auth, payments, public contract, data repair): switch to `full` mode and route the merge decision to a human.
@@ -41,7 +41,7 @@ Classify the fix by the anti-slop-engineering skill's Merge Danger rules: door (
 
 ## Step 5 — Prove and package
 
-Invoke the agent-skills:anti-slop-engineering skill in the mode chosen in Step 4. When the user typed `short`, don't invoke it: read [`../pr/SKILL.md`](../pr/SKILL.md), write its short body, and follow its `short` rules for a risky change (warn the user in one line, keep the `Risk` line in the body). The merge decision still goes to a human when Step 4 says so.
+Invoke the agent-skills:evidence-and-decisions skill in the mode chosen in Step 4. When the user typed `short`, don't invoke it: read [`../pr/SKILL.md`](../pr/SKILL.md), write its short body, and follow its `short` rules for a risky change (warn the user in one line, keep the `Risk` line in the body). The merge decision still goes to a human when Step 4 says so.
 
 - Evidence comes from a clean `HEAD`: the regression test failing without the fix and passing with it, the full suite, and for UI bugs before/after screenshots with no console errors.
 - Report any check that did not run as `NOT RUN (<reason>)`.
@@ -59,7 +59,7 @@ Open the pull request only if the user asked for it, and never merge it.
 **Mode:** focused | full | short (requested) — <door>, <blast radius>
 **Follow-ups:** <unrelated issues noticed, or "none">
 
-<PR body from anti-slop-engineering, or the short body>
+<PR body from evidence-and-decisions, or the short body>
 ```
 
 ## Rules

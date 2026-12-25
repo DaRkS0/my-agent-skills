@@ -36,7 +36,7 @@ function run(root) {
 
 function writeCanonicalPipeline(root) {
   writeFile(root, 'skills/spec/SKILL.md', 'Save the spec as `docs/specs/<feature>.md`.\n');
-  writeFile(root, 'skills/planer/SKILL.md', 'Save the plan and checklist to `.engineering/plans/<feature>.md`.\n');
+  writeFile(root, 'skills/planner/SKILL.md', 'Save the plan and checklist to `.engineering/plans/<feature>.md`.\n');
   writeFile(root, 'skills/build/SKILL.md', 'Require a spec under `docs/specs/` and a plan at `.engineering/plans/<feature>.md`.\n');
   writeFile(root, 'skills/spec-driven-development/SKILL.md', 'Specs live in `docs/specs/`; plans in `.engineering/plans/`.\n');
   writeFile(root, 'skills/planning-and-task-breakdown/SKILL.md', 'Save to `.engineering/plans/<feature>.md`.\n');
@@ -62,7 +62,7 @@ test('fails when a producer drifts to an unapproved artifact path (the #93 regre
   const root = makeSandbox();
   writeCanonicalPipeline(root);
   writeFile(root, 'skills/spec/SKILL.md', 'Save the spec to `docs/features/[feature-name]/spec.md`.\n');
-  writeFile(root, 'skills/planer/SKILL.md', 'Save the plan to `docs/features/[feature-name]/plan.md`.\n');
+  writeFile(root, 'skills/planner/SKILL.md', 'Save the plan to `docs/features/[feature-name]/plan.md`.\n');
 
   const result = run(root);
 
@@ -102,12 +102,12 @@ for (const [legacy, expected] of LEGACY_CASES) {
 
 test('reports the offending file and line number', () => {
   const root = makeSandbox();
-  writeFile(root, 'skills/planer/SKILL.md', 'Intro line.\nSave the plan to `plan.md` in `.engineering/plans/`.\n');
+  writeFile(root, 'skills/planner/SKILL.md', 'Intro line.\nSave the plan to `plan.md` in `.engineering/plans/`.\n');
 
   const result = run(root);
 
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.match(result.stdout, /skills\/planer\/SKILL\.md/);
+  assert.match(result.stdout, /skills\/planner\/SKILL\.md/);
   assert.match(result.stdout, /L2:/);
 });
 
@@ -161,7 +161,7 @@ for (const rel of ['agents/code-reviewer.md', 'hooks/session-start.sh', 'referen
   });
 }
 
-for (const rel of ['references/knowledge-map.md', 'skills/spec/references/shared/knowledge-map.md', 'docs/learning/playbook/index.md', 'docs/specs/option-a-knowledge-map.md', 'evals/fixtures/anti-slop-audit/docs/adr/0001.md']) {
+for (const rel of ['references/knowledge-map.md', 'skills/spec/references/shared/knowledge-map.md', 'docs/learning/playbook/index.md', 'docs/specs/option-a-knowledge-map.md', 'evals/fixtures/evidence-and-decisions-audit/docs/adr/0001.md']) {
   test(`exempts ${rel}, which may name legacy paths`, () => {
     const root = makeSandbox();
     writeCanonicalPipeline(root);
@@ -173,10 +173,10 @@ for (const rel of ['references/knowledge-map.md', 'skills/spec/references/shared
   });
 }
 
-test('does not flag prose like spec/task or spec/planer/build', () => {
+test('does not flag prose like spec/task or spec/planner/build', () => {
   const root = makeSandbox();
   writeCanonicalPipeline(root);
-  writeFile(root, 'agents/code-reviewer.md', 'Does the code do what the spec/task says? Touching the spec/planer/build pipeline? A spec/PRD first.\n');
+  writeFile(root, 'agents/code-reviewer.md', 'Does the code do what the spec/task says? Touching the spec/planner/build pipeline? A spec/PRD first.\n');
 
   const result = run(root);
 

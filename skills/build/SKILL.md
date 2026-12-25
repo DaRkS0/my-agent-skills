@@ -18,7 +18,7 @@ Invoke the agent-skills:incremental-implementation skill alongside agent-skills:
 Pick the next pending task from the plan. A task whose code is committed and whose box is open only for a check noted `(open: …)` isn't pending: remind the user of that check and take the next one. An earlier checkpoint that isn't finished (a check failed or wasn't tried, or the user hasn't reviewed it) goes first: do step 11 for it. A check noted as impossible to run here doesn't hold it back. Then:
 
 1. Read the task's acceptance criteria
-2. Invoke every skill on the task's `**Skills:**` line that isn't loaded yet. If the task has no such line (an older plan), pick its skills from the Skill Discovery tree in agent-skills:using-agent-skills and say which you picked. If a listed skill isn't installed, say so and continue
+2. Invoke every skill on the task's `**Skills:**` line that isn't loaded yet. If the task has no such line (an older plan), pick its skills from the Skill Discovery tree in agent-skills:using-agent-skills and say which you picked. If a listed skill isn't installed, look for its new name under Old names in agent-skills:using-agent-skills and load that one; if there is none, say so and continue
 3. Load relevant context (existing code, patterns, types), and root `CONSTRAINTS.md` if the project has one
 4. Write a failing test for the expected behavior (RED)
 5. Implement the minimum code to pass the test (GREEN)

@@ -4,7 +4,7 @@
  *
  * Guards the spec -> plan -> build pipeline against artifact-path drift.
  *
- * Producers (/spec, /planer, and the skills they invoke) and the consumer
+ * Producers (/spec, /planner, and the skills they invoke) and the consumer
  * (/build) must agree on where specs and plans live. When a producer moves an
  * artifact without updating the consumers, as in upstream PR #93, the
  * pipeline breaks and nothing else in CI notices.
@@ -37,12 +37,12 @@ const ROOT = path.resolve(__dirname, '..');
 // The one file allowed to name legacy paths: it documents the move away from them.
 const MAP_DOC = 'references/knowledge-map.md';
 
-// Files that make up the spec -> planer -> build pipeline, plus the canonical
+// Files that make up the spec -> planner -> build pipeline, plus the canonical
 // paths each must name. Absent files are skipped, not failed.
 const PIPELINE = {
   // User-invoked command skills
   'skills/spec/SKILL.md': ['docs/specs/'],
-  'skills/planer/SKILL.md': ['.engineering/plans/'],
+  'skills/planner/SKILL.md': ['.engineering/plans/'],
   'skills/build/SKILL.md': ['docs/specs/', '.engineering/plans/'],
   // Skills the command skills invoke
   'skills/spec-driven-development/SKILL.md': ['docs/specs/', '.engineering/plans/'],
@@ -60,7 +60,7 @@ const EXEMPT = [
   (rel) => rel.startsWith('docs/learning/'),
   // This spec records the migration, so it names the legacy paths it retires.
   (rel) => rel === 'docs/specs/option-a-knowledge-map.md',
-  // Fixtures stand in for third-party repos (the anti-slop audit fixture keeps its docs/adr/).
+  // Fixtures stand in for third-party repos (the evidence-and-decisions audit fixture keeps its docs/adr/).
   (rel) => rel.startsWith('evals/fixtures/'),
 ];
 

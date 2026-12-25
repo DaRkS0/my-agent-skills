@@ -4,7 +4,7 @@ description: Build a feature end to end — spec, quality bar, plan, incremental
 disable-model-invocation: true
 ---
 
-`/feature` chains the lifecycle commands and skills for one feature, from an idea or approved spec to a review-ready pull request. It owns the order and the human checkpoints. Each step's method lives in the command or skill it names, so the artifact locations and rules are exactly the ones `/spec`, `/planer`, `/build`, and `/ship-check` use.
+`/feature` chains the lifecycle commands and skills for one feature, from an idea or approved spec to a review-ready pull request. It owns the order and the human checkpoints. Each step's method lives in the command or skill it names, so the artifact locations and rules are exactly the ones `/spec`, `/planner`, `/build`, and `/ship-check` use.
 
 Those four commands are user-only: the agent can't invoke them. At each step below, **read the linked command file and follow it**, invoking the skills it names. If the file isn't there (only some skills were installed), follow the workflow skill named beside it and tell the user which command's rules were skipped.
 
@@ -26,7 +26,7 @@ If the repository has a `CONSTRAINTS.md`, read it and follow it for the rest of 
 
 ## Step 3 — Plan
 
-Read [`../planer/SKILL.md`](../planer/SKILL.md) and follow it (agent-skills:planning-and-task-breakdown): ordered vertical slices with acceptance criteria and dependencies, contracts and schema first.
+Read [`../planner/SKILL.md`](../planner/SKILL.md) and follow it (agent-skills:planning-and-task-breakdown): ordered vertical slices with acceptance criteria and dependencies, contracts and schema first.
 
 Check that every task has its `**Skills:**` line filled in, because Step 4 loads what it names. A UI task also gets agent-skills:browser-testing-with-devtools, since Step 5 needs its screenshots.
 
@@ -40,9 +40,9 @@ Stop and ask the user, as `/build` does, when a test or build cannot be made to 
 
 ## Step 5 — Ship gate and PR
 
-Read [`../ship-check/SKILL.md`](../ship-check/SKILL.md) and follow it on the finished branch: parallel persona fan-out, merged go/no-go with a rollback plan, and on GO the anti-slop-engineering PR body (its Phase D).
+Read [`../ship-check/SKILL.md`](../ship-check/SKILL.md) and follow it on the finished branch: parallel persona fan-out, merged go/no-go with a rollback plan, and on GO the evidence-and-decisions PR body (its Phase D).
 
-- A feature defaults to anti-slop `full` mode. Use `focused` only when Merge Danger gives a two-way door with an isolated blast radius.
+- A feature defaults to `full` mode. Use `focused` only when Merge Danger gives a two-way door with an isolated blast radius.
 - Evidence comes from a clean `HEAD` and covers every acceptance criterion in the spec. UI changes include before/after screenshots with no console errors.
 
 Open the pull request only if the user asked for it, and never merge it.
@@ -58,7 +58,7 @@ Open the pull request only if the user asked for it, and never merge it.
 **Acceptance criteria:** <AC-1 … AC-n, each PASS / FAIL / NOT RUN; the same ones ticked in the spec>
 **Open boxes:** <plan and spec boxes still open, with the reason, or "none">
 
-<PR body from anti-slop-engineering, on GO>
+<PR body from evidence-and-decisions, on GO>
 ```
 
 ## Rules

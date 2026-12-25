@@ -58,6 +58,38 @@ Those files configure contributors to agent-skills itself. Add only the skills
 and any project-specific instructions your agent normally reads. For a gradual
 rollout in an established codebase, follow the [Adoption Guide](adoption-guide.md).
 
+### Renamed skills
+
+| Old name | New name | Why |
+|---|---|---|
+| `anti-slop-engineering` | `evidence-and-decisions` | It writes PR evidence and decision issues, onboards repos, runs audits and mines past reviews. "Anti-slop" usually means cleaning up AI-sounding writing |
+| `/planer` | `/planner` | It read as a typo. It isn't `/plan` because some hosts have a built-in `/plan` |
+
+Nothing the skills write into your project changed: file paths, templates and modes are the same. Older plans whose `Skills` lines say `anti-slop-engineering` keep working, because `/build` looks the new name up.
+
+A project that installed the skills with `npx skills` keeps the old folders until you remove them. A plain `npx skills update` is not enough: it updates `/pr`, `/fix` and the others to call `evidence-and-decisions` but doesn't install it. Commit first, because an update overwrites local edits to a skill. Then, from the project root:
+
+- **The whole pack is installed:** replace the old names and pick up any new skill in one step.
+
+  ```bash
+  npx skills update -p --prune --discover
+  ```
+
+- **Only some skills are installed:** `--discover` would install the whole pack, so swap by name, using the `source` your `skills-lock.json` shows. Leave out a name you never had.
+
+  ```bash
+  npx skills remove anti-slop-engineering planer
+  npx skills add <source> --skill evidence-and-decisions --skill planner
+  npx skills update -p
+  ```
+
+Afterwards, check two things:
+
+1. `npx skills list` shows neither old name. An old skill you had edited is kept: move your edits to the new one, then run `npx skills remove` on it. Two copies would compete for the same requests.
+2. Your own rules files (`AGENTS.md`, `CLAUDE.md`) and saved prompts use the new names. Finished plans and decision records can keep the old ones.
+
+With a plugin install (Claude Code, Antigravity, Codex) there are no per-project copies: update or reinstall the plugin, then start a new session.
+
 ## Recommended Setup
 
 Rolling out to a real project? The **[Adoption Guide](adoption-guide.md)** covers two end-to-end paths: the full lifecycle from day one for a greenfield project, and an incremental, verification-first rollout for an established codebase. The setup below is the quick version.
@@ -130,22 +162,22 @@ The 17 lifecycle commands ship under `skills/` as user-invoked skills (`disable-
 |---------|---------------|
 | `/spec` | spec-driven-development |
 | `/constraints` | constraint-driven-development |
-| `/planer` | planning-and-task-breakdown |
+| `/planner` | planning-and-task-breakdown |
 | `/build` | incremental-implementation + test-driven-development + every skill on the task's `Skills` line |
 | `/build auto` | planning-and-task-breakdown → incremental-implementation + test-driven-development + each task's `Skills` line (whole plan, one approval) |
 | `/test` | test-driven-development |
 | `/review` | code-review-and-quality (runs the `CONSTRAINTS.md` checks too, when the file exists) |
 | `/code-simplify` | code-simplification |
-| `/ship-check` | shipping-and-launch + the code-reviewer, security-auditor and test-engineer personas in parallel → anti-slop-engineering for the PR body on GO |
-| `/pr` | none for a small change; anti-slop-engineering when the change is risky or needs a decision (`short` never loads it, `full` always does) |
-| `/issue` | none for a small issue; anti-slop-engineering `issue` mode when someone has to choose (`short` never loads it, `full` always does) |
+| `/ship-check` | shipping-and-launch + the code-reviewer, security-auditor and test-engineer personas in parallel → evidence-and-decisions for the PR body on GO |
+| `/pr` | none for a small change; evidence-and-decisions when the change is risky or needs a decision (`short` never loads it, `full` always does) |
+| `/issue` | none for a small issue; evidence-and-decisions `issue` mode when someone has to choose (`short` never loads it, `full` always does) |
 | `/webperf` | web-performance-auditor (specialist agent, web apps only) |
 | `/a11y` | accessibility-engineering + accessibility-auditor (specialist audit, interfaces only) |
 | `/mutate` | mutation-testing (kill-rate gate with HTML + JSON reports; `files`, `full`, `setup`) |
-| `/onboard` | context-engineering → anti-slop-engineering `onboarding` mode (read-only first session in an unfamiliar repo) |
-| `/fix` | debugging-and-error-recovery → test-driven-development (Prove-It) → anti-slop-engineering (bug → review-ready PR; `short` writes a brief body without it) |
-| `/feature` | `/spec` → `CONSTRAINTS.md` → `/planer` → `/build` → `/ship-check` → anti-slop-engineering (idea → review-ready PR) |
-| `/retro` | git history, merged PR reviews and issues → anti-slop-engineering review mining → proposed rules, checks and evals (read-only until approved) |
+| `/onboard` | context-engineering → evidence-and-decisions `onboarding` mode (read-only first session in an unfamiliar repo) |
+| `/fix` | debugging-and-error-recovery → test-driven-development (Prove-It) → evidence-and-decisions (bug → review-ready PR; `short` writes a brief body without it) |
+| `/feature` | `/spec` → `CONSTRAINTS.md` → `/planner` → `/build` → `/ship-check` → evidence-and-decisions (idea → review-ready PR) |
+| `/retro` | git history, merged PR reviews and issues → evidence-and-decisions review mining → proposed rules, checks and evals (read-only until approved) |
 
 ## Using References
 
@@ -165,7 +197,7 @@ Load a reference when you need detailed patterns beyond what the skill covers.
 
 ## Spec and task artifacts
 
-The `/spec` and `/planer` commands create working artifacts (`docs/specs/<feature>.md` and `.engineering/plans/<feature>.md`, the plan with its task checklist; see the [knowledge map](../references/knowledge-map.md)). Treat them as **living documents** while the work is in progress:
+The `/spec` and `/planner` commands create working artifacts (`docs/specs/<feature>.md` and `.engineering/plans/<feature>.md`, the plan with its task checklist; see the [knowledge map](../references/knowledge-map.md)). Treat them as **living documents** while the work is in progress:
 
 - Keep them in version control during development so the human and the agent have a shared source of truth.
 - Update them when scope or decisions change.
@@ -189,7 +221,7 @@ The same artifacts are the handoff between sessions. For a small task, run the w
 
 A shell-level "Ralph loop" is harness behavior, not a separate skill workflow. If you use one, restart only after the current task has reached a recorded boundary; on re-entry, read the durable artifacts and repository state before selecting the next pending task. A process exit is not evidence that a task passed, and a restart must not bypass an approval gate. See the `context-engineering` skill's **Restartable Session Boundaries** section for the handoff checklist.
 
-This doesn't need the `/spec` and `/planer` wrappers — plain requests work in any agent, including a `npx skills add` install that only has the skills:
+This doesn't need the `/spec` and `/planner` wrappers — plain requests work in any agent, including a `npx skills add` install that only has the skills:
 
 > Read docs/specs/<feature>.md, then break it into small verifiable tasks with acceptance criteria and dependency order. Save the plan and checklist to .engineering/plans/<feature>.md. No product code yet — show me the plan first.
 

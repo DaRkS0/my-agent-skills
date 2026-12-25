@@ -50,21 +50,21 @@ All 17 lifecycle commands ship directly inside `skills/` as user-invoked skills 
 | Command skill | Antigravity invocation | Purpose |
 |---|---|---|
 | `spec` | `/agent-skills:spec` | Write a structured spec at `docs/specs/<feature>.md` (or a delta spec) before coding |
-| `planer` | `/agent-skills:planer` | Break a spec into `.engineering/plans/<feature>.md` (plan plus task checklist, with the skills each task needs) (named `planer` to avoid agy's built-in `/plan` and `/planning` collision) |
+| `planner` | `/agent-skills:planner` | Break a spec into `.engineering/plans/<feature>.md` (plan plus task checklist, with the skills each task needs) (named `planner` to avoid agy's built-in `/plan` and `/planning` collision) |
 | `build` | `/agent-skills:build` | Implement tasks incrementally, loading the skills each task names (add `auto` to run the whole plan in one approved pass) |
 | `test` | `/agent-skills:test` | Run the TDD red-green-refactor or Prove-It workflow |
 | `review` | `/agent-skills:review` | Conduct a five-axis code review, plus the `CONSTRAINTS.md` checks when the file exists |
 | `code-simplify` | `/agent-skills:code-simplify` | Simplify code without changing behavior |
-| `ship-check` | `/agent-skills:ship-check` | Parallel fan-out to `code-reviewer`, `security-auditor`, and `test-engineer` + quality bar → go/no-go + anti-slop PR body; deploys nothing |
+| `ship-check` | `/agent-skills:ship-check` | Parallel fan-out to `code-reviewer`, `security-auditor`, and `test-engineer` + quality bar → go/no-go + evidence-backed PR body; deploys nothing |
 | `constraints` | `/agent-skills:constraints` | Define and enforce `CONSTRAINTS.md` (`check`, `guard`, `ratchet`) |
 | `a11y` | `/agent-skills:a11y` | Accessibility audit via `accessibility-auditor` |
 | `webperf` | `/agent-skills:webperf` | Web performance audit via `web-performance-auditor` |
 | `mutate` | `/agent-skills:mutate` | Mutation testing on the changed lines (add `files`, `full` or `setup`) |
-| `pr` | `/agent-skills:pr` | Open or update the branch's pull request: short body for a small change, anti-slop evidence when it needs it (add `short` to skip it) |
+| `pr` | `/agent-skills:pr` | Open or update the branch's pull request: short body for a small change, the evidence package when it needs it (add `short` to skip it) |
 | `issue` | `/agent-skills:issue` | Write an issue that shows the problem: short for a small one, full decision briefs when someone has to choose (add `short` to skip them) |
 | `onboard` | `/agent-skills:onboard` | Read-only first session in an unfamiliar repo: stack and command baseline, module/auth map, proposed foundations |
-| `fix` | `/agent-skills:fix` | Fix a bug end to end: reproduce, root cause, regression test, minimal fix, anti-slop PR body (start with `short` for a brief one) |
-| `feature` | `/agent-skills:feature` | Build a feature end to end: spec → plan → build → `/ship-check` → anti-slop PR body |
+| `fix` | `/agent-skills:fix` | Fix a bug end to end: reproduce, root cause, regression test, minimal fix, evidence-backed PR body (start with `short` for a brief one) |
+| `feature` | `/agent-skills:feature` | Build a feature end to end: spec → plan → build → `/ship-check` → evidence-backed PR body |
 | `retro` | `/agent-skills:retro` | Read-only look back at shipped work that proposes a rule, check or eval for each repeated mistake |
 
 Because each command skill sets `disable-model-invocation: true`, only you can invoke it explicitly; automatic intent routing continues to target the 29 workflow skills underneath.
@@ -86,7 +86,7 @@ To validate that your local plugin is correctly structured and contains all skil
 agy plugin validate /path/to/agent-skills
 ```
 
-Then start a fresh session and type `/agent-skills:` (or `/build`, `/ship-check`, `/planer`) to inspect and invoke the plugin's skills and command skills directly.
+Then start a fresh session and type `/agent-skills:` (or `/build`, `/ship-check`, `/planner`) to inspect and invoke the plugin's skills and command skills directly.
 
 ---
 

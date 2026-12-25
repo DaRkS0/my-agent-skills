@@ -14,7 +14,7 @@
   <a href="0002-define-and-plan.html">2 Define &amp; plan</a>
   <a href="0003-change-shared-contracts.html">3 Contracts</a>
   <a href="0004-investigate-evaluate-refactor.html">4 Investigate</a>
-  <a href="0005-quality-gates-and-anti-slop.html">5 Quality</a>
+  <a href="0005-quality-gates-and-evidence.html">5 Quality</a>
   <a href="0006-systems-and-release.html">6 Release</a>
   <a href="../reference/decision-tree.html">Reference</a>
   <a href="../assessment.html">Assessment</a>
@@ -43,7 +43,7 @@
   <p>You inherit a SvelteKit 5 + Supabase LMS with sparse docs. A stakeholder wants a signup bug fixed "right away".</p>
   <div class="meta-row">
     <span class="chip skill">context-engineering</span>
-    <span class="chip skill">anti-slop-engineering</span>
+    <span class="chip skill">evidence-and-decisions</span>
     <span class="chip mode">onboarding</span>
   </div>
   <p>Read the manifests first (<code>package.json</code>, <code>svelte.config.*</code>, CI workflows). Then read <code>AGENTS.md</code> / <code>CLAUDE.md</code>, then trace <em>one</em> request end to end: <code>+page.svelte</code> → <code>+page.server.ts</code> / <code>hooks.server.ts</code> → service → Supabase / RLS. Run the existing tests read-only, so you'll be able to tell problems that were already there from ones you cause later.</p>

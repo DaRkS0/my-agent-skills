@@ -14,7 +14,7 @@
   <a href="0002-define-and-plan.html">2 Define &amp; plan</a>
   <a href="0003-change-shared-contracts.html" aria-current="page">3 Contracts</a>
   <a href="0004-investigate-evaluate-refactor.html">4 Investigate</a>
-  <a href="0005-quality-gates-and-anti-slop.html">5 Quality</a>
+  <a href="0005-quality-gates-and-evidence.html">5 Quality</a>
   <a href="0006-systems-and-release.html">6 Release</a>
   <a href="../reference/decision-tree.html">Reference</a>
   <a href="../assessment.html">Assessment</a>
@@ -27,7 +27,7 @@
 <div class="win">You can add tables and RLS policies with tests that prove students can't see each other's data. You can evolve an API that old Capacitor apps still call, and you can split a five-layer feature between Claude Code and Antigravity without type drift.</div>
 
 <h2>The one idea</h2>
-<p>Before you pick a mode, classify the <strong>Merge Danger</strong>. A two-way door can be reverted cheaply. A one-way door can't: destructive migrations, contract removals, published mobile binaries. Blast radius names who breaks if you're wrong. A one-way door, or a blast radius beyond the changed module, always means <code>full</code> mode and a human merge decision, whatever the line count (<a href="https://github.com/DaRkS0/agent-skills/blob/main/skills/anti-slop-engineering/SKILL.md">anti-slop-engineering/SKILL.md</a>).</p>
+<p>Before you pick a mode, classify the <strong>Merge Danger</strong>. A two-way door can be reverted cheaply. A one-way door can't: destructive migrations, contract removals, published mobile binaries. Blast radius names who breaks if you're wrong. A one-way door, or a blast radius beyond the changed module, always means <code>full</code> mode and a human merge decision, whatever the line count (<a href="https://github.com/DaRkS0/my-agent-skills/blob/main/skills/evidence-and-decisions/SKILL.md">evidence-and-decisions/SKILL.md</a>).</p>
 <ol class="flow" aria-label="Merge Danger to mode">
   <li>One-way or two-way door?</li>
   <li>Who breaks if wrong?</li>
@@ -44,7 +44,7 @@
     <span class="chip skill">spec-driven-development</span>
     <span class="chip skill">security-and-hardening</span>
     <span class="chip skill">test-driven-development</span>
-    <span class="chip skill">anti-slop-engineering</span>
+    <span class="chip skill">evidence-and-decisions</span>
     <span class="chip persona">security-auditor</span>
     <span class="chip mode">full</span>
   </div>
@@ -71,7 +71,7 @@ CREATE POLICY "students_read_own_subscriptions"
     <span class="chip skill">deprecation-and-migration</span>
     <span class="chip skill">test-driven-development</span>
     <span class="chip skill">capacitor-mobile</span>
-    <span class="chip skill">anti-slop-engineering</span>
+    <span class="chip skill">evidence-and-decisions</span>
     <span class="chip persona">code-reviewer</span>
     <span class="chip mode">full</span>
   </div>
@@ -213,12 +213,12 @@ author: z.string(),</code></pre>
 
 <h2>Go deeper</h2>
 <ul class="sources">
-  <li><strong>Primary source:</strong> <a href="https://github.com/DaRkS0/agent-skills/blob/main/skills/anti-slop-engineering/SKILL.md"><code>anti-slop-engineering/SKILL.md</code></a>. Its Mode Selection section defines Merge Danger and why these changes need <code>full</code>.</li>
+  <li><strong>Primary source:</strong> <a href="https://github.com/DaRkS0/my-agent-skills/blob/main/skills/evidence-and-decisions/SKILL.md"><code>evidence-and-decisions/SKILL.md</code></a>. Its Mode Selection section defines Merge Danger and why these changes need <code>full</code>.</li>
   <li>The full scenarios: <a href="../../engineering-playbook-20-scenarios.md">playbook Scenarios 9, 10, and 12</a>.</li>
   <li><a href="https://github.com/DaRkS0/agent-skills/blob/main/skills/api-and-interface-design/SKILL.md"><code>api-and-interface-design/SKILL.md</code></a>: additive evolution and Hyrum's Law.</li>
   <li><a href="https://github.com/DaRkS0/agent-skills/blob/main/skills/deprecation-and-migration/SKILL.md"><code>deprecation-and-migration/SKILL.md</code></a>: expand, migrate, contract for schemas and APIs.</li>
   <li><a href="https://github.com/DaRkS0/agent-skills/blob/main/skills/capacitor-mobile/SKILL.md"><code>capacitor-mobile/SKILL.md</code></a>: WebView behavior, native guards, and offline handling.</li>
-  <li>Reference: <a href="../reference/decision-tree.html">decision tree</a> · <a href="../reference/skills-personas.html">skills and personas</a> · <a href="../reference/anti-slop.html">anti-slop</a></li>
+  <li>Reference: <a href="../reference/decision-tree.html">decision tree</a> · <a href="../reference/skills-personas.html">skills and personas</a> · <a href="../reference/evidence-and-decisions.html">evidence and decisions</a></li>
 </ul>
 
 <p class="ask">Want to try this on your own schema? Ask in the chat. For example: "classify the Merge Danger of my next Supabase migration and draft the positive and negative RLS tests for it."</p>

@@ -6,7 +6,7 @@
   The course's source text. Use for: each scenario's full workflow, artifacts and expert walkthroughs.
 - [`skills/` in this repo](https://github.com/DaRkS0/agent-skills/tree/main/skills)
   The authoritative skill definitions; they win over the playbook when the two disagree. Use for: exact steps, exit criteria, mode rules.
-- [`skills/anti-slop-engineering/SKILL.md`](https://github.com/DaRkS0/agent-skills/blob/main/skills/anti-slop-engineering/SKILL.md)
+- [`skills/evidence-and-decisions/SKILL.md`](https://github.com/DaRkS0/my-agent-skills/blob/main/skills/evidence-and-decisions/SKILL.md)
   Modes, Merge Danger, lifecycle, PR templates. Use for: anything about modes or PR evidence.
 - [`docs/agents.md`](https://github.com/DaRkS0/agent-skills/blob/main/docs/agents.md)
   Skills vs. personas vs. commands; parallel fan-out rule. Use for: persona orchestration questions.

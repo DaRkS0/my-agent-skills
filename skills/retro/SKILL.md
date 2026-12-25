@@ -22,7 +22,7 @@ Gather each source below for the window. When a source is not available (no `gh`
 
 ## Step 2 — Find what recurs
 
-Invoke the agent-skills:anti-slop-engineering skill and run steps 1–5 of its review-mining pipeline (Mine → Extract → Classify → Reduce & Merge → Distill, in its workflow protocols) over what Step 1 collected. Promotion (its step 6) happens only after the user approves a proposal.
+Invoke the agent-skills:evidence-and-decisions skill and run steps 1–5 of its review-mining pipeline (Mine → Extract → Classify → Reduce & Merge → Distill, in its workflow protocols) over what Step 1 collected. Promotion (its step 6) happens only after the user approves a proposal.
 
 - **A finding recurs** when it appears at least twice in the window: two reverts for the same cause, the same review comment on two PRs, two bugs with one root cause. A one-off goes in the report's appendix, not in the proposals.
 - Read existing root `CODING_STANDARDS.md`, `REVIEW.md`, `CONSTRAINTS.md`, and `.engineering/invariants/registry.md` first. A finding an existing rule already covers is a broken or unenforced rule, not a new one: say which rule and why it didn't catch it.
@@ -36,7 +36,7 @@ Give each recurring finding exactly one target, and the rung of the escalation l
 | A coding mistake a reviewer can name | A rule in root `CODING_STANDARDS.md` with a new stable ID; add a lint rule when one can check it | `code-review-and-quality`: exact rule text, never a direct edit |
 | A review-process gap (a missed pass, a path that should be skipped, too many nits) | A change to root `REVIEW.md` | The knowledge map's review-guide rules |
 | A number that drifted (coverage, bundle size, latency) | A row in root `CONSTRAINTS.md` | `constraint-driven-development` |
-| A rule that must always hold | An invariant, `Proposed` → `Shadow` → `Active`, in an onboarded repository | `anti-slop-engineering` |
+| A rule that must always hold | An invariant, `Proposed` → `Shadow` → `Active`, in an onboarded repository | `evidence-and-decisions` |
 | A bug that came back | A regression test reproducing it, or an agent eval case built from it | `test-driven-development` |
 | A choice the team keeps re-arguing | A `DEC-*` decision record | `documentation-and-adrs` |
 | Agent-only knowledge with no possible check | One line in the rules file | `context-engineering` (only when nothing above fits) |

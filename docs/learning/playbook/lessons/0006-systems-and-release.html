@@ -14,7 +14,7 @@
   <a href="0002-define-and-plan.html">2 Define &amp; plan</a>
   <a href="0003-change-shared-contracts.html">3 Contracts</a>
   <a href="0004-investigate-evaluate-refactor.html">4 Investigate</a>
-  <a href="0005-quality-gates-and-anti-slop.html">5 Quality</a>
+  <a href="0005-quality-gates-and-evidence.html">5 Quality</a>
   <a href="0006-systems-and-release.html" aria-current="page">6 Release</a>
   <a href="../reference/decision-tree.html">Reference</a>
   <a href="../assessment.html">Assessment</a>
@@ -27,7 +27,7 @@
 <div class="win">On your own SvelteKit 5 + Supabase LMS, you can stop Claude Code or Antigravity when it hits a settled decision, bootstrap a new repo with only files that hold real content, and run a release with a frozen scope, a tested rollback, and a human go/no-go.</div>
 
 <h2>The one idea</h2>
-<p>Change only what an approved decision and fresh evidence allow. Everything else waits in a recorded place: an escalation comment, a lazily created folder, a <code>v1.1</code> Issue. <code>anti-slop-engineering</code> builds this in. Step 0 surfaces any conflict with a settled decision to the user <em>before proceeding</em>, and Merge Danger sends every one-way door to a human (<a href="https://github.com/DaRkS0/agent-skills/blob/main/skills/anti-slop-engineering/SKILL.md">anti-slop-engineering/SKILL.md</a>).</p>
+<p>Change only what an approved decision and fresh evidence allow. Everything else waits in a recorded place: an escalation comment, a lazily created folder, a <code>v1.1</code> Issue. <code>evidence-and-decisions</code> builds this in. Step 0 surfaces any conflict with a settled decision to the user <em>before proceeding</em>, and Merge Danger sends every one-way door to a human (<a href="https://github.com/DaRkS0/my-agent-skills/blob/main/skills/evidence-and-decisions/SKILL.md">evidence-and-decisions/SKILL.md</a>).</p>
 
 <section class="scenario" id="s18">
   <p class="num">Scenario 18</p>
@@ -36,7 +36,7 @@
   <div class="meta-row">
     <span class="chip skill">doubt-driven-development</span>
     <span class="chip skill">documentation-and-adrs</span>
-    <span class="chip skill">anti-slop-engineering</span>
+    <span class="chip skill">evidence-and-decisions</span>
     <span class="chip persona">security-auditor</span>
     <span class="chip mode">full</span>
   </div>
@@ -56,7 +56,7 @@
   <h3>Establishing an engineering system for a new repository</h3>
   <p>A brand-new SvelteKit 5 + Supabase + Tailwind v4 repo needs a clean system from Day 1, without 40 empty doc files.</p>
   <div class="meta-row">
-    <span class="chip skill">anti-slop-engineering</span>
+    <span class="chip skill">evidence-and-decisions</span>
     <span class="chip skill">ci-cd-and-automation</span>
     <span class="chip skill">git-workflow-and-versioning</span>
     <span class="chip mode">onboarding</span>
@@ -165,7 +165,7 @@
       <li>Intent, Evidence, Merge Danger, risks if any</li>
       <li>A one-line summary with a CI link</li>
     </ol>
-    <div class="explain">An isolated two-way door is <code>focused</code> mode: Intent, Evidence on <code>&lt;short-sha&gt;</code>, Merge Danger, and Decisions/Risks only if any exist. The playbook calls this a "3-part" summary, but the current <code>anti-slop-engineering</code> SKILL.md adds Merge Danger, and the skill wins. Seven sections and a <code>CHG-*</code> file are <code>full</code> mode.</div>
+    <div class="explain">An isolated two-way door is <code>focused</code> mode: Intent, Evidence on <code>&lt;short-sha&gt;</code>, Merge Danger, and Decisions/Risks only if any exist. The playbook calls this a "3-part" summary, but the current <code>evidence-and-decisions</code> SKILL.md adds Merge Danger, and the skill wins. Seven sections and a <code>CHG-*</code> file are <code>full</code> mode.</div>
   </div>
 
   <div class="quiz" data-id="l6-q6" data-answer="B">
@@ -194,19 +194,19 @@
 
 <h2>Go deeper</h2>
 <ul class="sources">
-  <li><strong>Primary source:</strong> <a href="https://github.com/DaRkS0/agent-skills/blob/main/skills/anti-slop-engineering/SKILL.md"><code>anti-slop-engineering/SKILL.md</code></a>. It covers the conflict surfacing in Step 0, <code>onboarding</code> mode, and Merge Danger.</li>
+  <li><strong>Primary source:</strong> <a href="https://github.com/DaRkS0/my-agent-skills/blob/main/skills/evidence-and-decisions/SKILL.md"><code>evidence-and-decisions/SKILL.md</code></a>. It covers the conflict surfacing in Step 0, <code>onboarding</code> mode, and Merge Danger.</li>
   <li>The full scenarios: <a href="../../engineering-playbook-20-scenarios.md">playbook Scenarios 18–20</a>.</li>
   <li><a href="https://github.com/DaRkS0/agent-skills/blob/main/skills/shipping-and-launch/SKILL.md"><code>shipping-and-launch/SKILL.md</code></a>: the launch checklist and rollback plan template.</li>
   <li><a href="https://github.com/DaRkS0/agent-skills/blob/main/skills/doubt-driven-development/SKILL.md"><code>doubt-driven-development/SKILL.md</code></a>: when to stop and escalate instead of pushing on.</li>
   <li><a href="https://github.com/DaRkS0/agent-skills/blob/main/docs/antigravity-setup.md"><code>docs/antigravity-setup.md</code></a>: installing the skills with <code>agy plugin install</code>.</li>
   <li><a href="https://docs.github.com/en/issues/using-labels-and-milestones-to-track-work/about-milestones">GitHub docs: about milestones</a>, for the <code>v1.0</code> / <code>v1.1</code> split.</li>
-  <li>Reference: <a href="../reference/decision-tree.html">decision tree</a> · <a href="../reference/anti-slop.html">anti-slop modes</a> · <a href="../reference/knowledge-architecture.html">where knowledge lives</a></li>
+  <li>Reference: <a href="../reference/decision-tree.html">decision tree</a> · <a href="../reference/evidence-and-decisions.html">evidence modes</a> · <a href="../reference/knowledge-architecture.html">where knowledge lives</a></li>
 </ul>
 
 <p class="ask">Stuck on something, or want to try this on a real repo? Ask in the chat. For example: "draft a go/no-go checklist and rollback plan for my LMS's first release using lesson 6."</p>
 
 <nav class="pager" aria-label="Lessons">
-  <a href="0005-quality-gates-and-anti-slop.html">← Lesson 5 · Quality gates and anti-slop</a>
+  <a href="0005-quality-gates-and-evidence.html">← Lesson 5 · Quality gates and evidence</a>
   <a href="../assessment.html">Final assessment →</a>
 </nav>
 </main>

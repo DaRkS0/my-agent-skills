@@ -1,6 +1,6 @@
 # 53 Scenarios: Field Guide
 
-> **Scope:** A condensed, copy-paste companion to [The Complete Engineering Playbook: 20 Practical Scenarios](engineering-playbook-20-scenarios.md), plus 33 everyday operations (scenarios 21–53, Part G) that the full playbook doesn't cover. Each scenario is mapped to the **29 workflow skills**, the **17 command skills**, the **5 personas**, and the `anti-slop-engineering` modes (`full` / `focused` / `onboarding` / `audit` / `issue`). Where this guide and a skill disagree, the skill wins.
+> **Scope:** A condensed, copy-paste companion to [The Complete Engineering Playbook: 20 Practical Scenarios](engineering-playbook-20-scenarios.md), plus 33 everyday operations (scenarios 21–53, Part G) that the full playbook doesn't cover. Each scenario is mapped to the **29 workflow skills**, the **17 command skills**, the **5 personas**, and the `evidence-and-decisions` modes (`full` / `focused` / `onboarding` / `audit` / `issue`). Where this guide and a skill disagree, the skill wins.
 > **Designed for:** Quick lookup: pick your scenario, copy the prompt, follow the chain. For the reasoning behind each step, read the full playbook.
 > **Example stack:** SvelteKit 5 · TypeScript · Tailwind v4 · Node.js · Supabase Postgres · external AI · Capacitor (an LMS with scanned PDF textbooks, an AI student assistant, and subscriptions).
 
@@ -32,7 +32,7 @@ What are you facing?
 ├── BUILD & FIX
 │   ├── "Weird intermittent bug"               → S11 Hard bug            (focused)
 │   ├── "Feature across DB/API/UI/mobile"      → S12 Cross-layer feature (full)
-│   └── "Big, risky feature end to end"       → S17 Anti-Slop large     (full)
+│   └── "Big, risky feature end to end"       → S17 Large feature       (full)
 │
 ├── GOVERN
 │   ├── "Pre-launch quality audit"             → S15 Multi-persona audit (Assessment)
@@ -94,11 +94,11 @@ What are you facing?
 | **`full`** | Features, architecture, DB/RLS, auth, multi-file | All 7 steps. Fresh-context Challenger. A named **human** owner for every Accepted Risk. 7-section PR. |
 | **`focused`** | Small bugfixes, isolated tweaks, doc cleanups | No `CHG-*` or standalone `DEC-*`. Checks invariants and **always proves on `HEAD`**. 3-part PR (Intent, Evidence, Decisions/Risks only if any). |
 | **`onboarding`** | First-time opt-in (existing or new repo) | Read-only inspection. Proposes `.engineering/`, `Proposed` invariants, and `OWNERSHIP.md` for human approval. |
-| **`audit`** / Assessment | Audits, reviews, evaluations | Read-only. Pinned SHA. **Zero code edits.** `anti-slop-engineering` `audit` mode separates confirmed defects from inferred risks. Fixes come later in `full` or `focused` mode. |
+| **`audit`** / Assessment | Audits, reviews, evaluations | Read-only. Pinned SHA. **Zero code edits.** `evidence-and-decisions` `audit` mode separates confirmed defects from inferred risks. Fixes come later in `full` or `focused` mode. |
 | **`issue`** | Reporting a problem, asking for a decision | Plain summary, the problem shown with real evidence, then each decision with ups, downs and a recommendation. No code edits. |
 
 **Command shortcuts** (user-invoked command skills; use `/agent-skills:<name>` where a host has a built-in with the same name, e.g. `/review`):
-`/spec` → `spec-driven-development` · `/planer` → `planning-and-task-breakdown` · `/build` → `incremental-implementation` + `test-driven-development` + the skills on the task's `Skills` line · `/test` → TDD / Prove-It · `/review` → `code-review-and-quality` · `/code-simplify` → `code-simplification` · `/constraints` → `constraint-driven-development` · `/ship-check` → persona fan-out + go/no-go + anti-slop PR body · `/pr` → open or update the PR (short body for a small change, anti-slop when it needs evidence or a decision) · `/issue` → write an issue (short, or full briefs when someone has to choose); `short` on either one, or on `/fix`, skips anti-slop · `/a11y` → `accessibility-auditor` · `/webperf` → `web-performance-auditor` · `/mutate` → `mutation-testing` (changed lines by default / `files` / `full` / `setup`) · `/onboard` → read-only first session · `/fix` → bug end to end · `/feature` → spec to PR body · `/retro` → look back at what shipped and propose a rule, check or eval for each repeated mistake (read-only)
+`/spec` → `spec-driven-development` · `/planner` → `planning-and-task-breakdown` · `/build` → `incremental-implementation` + `test-driven-development` + the skills on the task's `Skills` line · `/test` → TDD / Prove-It · `/review` → `code-review-and-quality` · `/code-simplify` → `code-simplification` · `/constraints` → `constraint-driven-development` · `/ship-check` → persona fan-out + go/no-go + evidence-backed PR body · `/pr` → open or update the PR (short body for a small change, anti-slop when it needs evidence or a decision) · `/issue` → write an issue (short, or full briefs when someone has to choose); `short` on either one, or on `/fix`, skips anti-slop · `/a11y` → `accessibility-auditor` · `/webperf` → `web-performance-auditor` · `/mutate` → `mutation-testing` (changed lines by default / `files` / `full` / `setup`) · `/onboard` → read-only first session · `/fix` → bug end to end · `/feature` → spec to PR body · `/retro` → look back at what shipped and propose a rule, check or eval for each repeated mistake (read-only)
 
 **The 7 steps (`full`):**
 ```text
@@ -121,7 +121,7 @@ What are you facing?
 
 **Skill Chain:**
 ```text
-context-engineering ──► anti-slop-engineering (onboarding) ──► [then] focused mode for the bug
+context-engineering ──► evidence-and-decisions (onboarding) ──► [then] focused mode for the bug
 ```
 
 **Steps:**
@@ -133,7 +133,7 @@ context-engineering ──► anti-slop-engineering (onboarding) ──► [then
 
 **Copy-Paste Prompt:**
 ```text
-Use context-engineering and anti-slop-engineering in onboarding mode on this repo.
+Use context-engineering and evidence-and-decisions in onboarding mode on this repo.
 Read-only: inventory the stack, existing agent rules, trace one request end-to-end
 (route → server → service → Supabase/RLS), and run the existing test/check/lint
 commands as a baseline. Write an onboarding report with file paths and a list of
@@ -190,7 +190,7 @@ Do not modify any application files.
 
 **Skill Chain:**
 ```text
-documentation-and-adrs + context-engineering (+ anti-slop-engineering onboarding)
+documentation-and-adrs + context-engineering (+ evidence-and-decisions onboarding)
 ```
 
 **Steps:**
@@ -223,7 +223,7 @@ Obsidian UI state. No task status may remain in Markdown.
 
 **Skill Chain:**
 ```text
-doubt-driven-development ──► documentation-and-adrs ──► anti-slop-engineering (focused)
+doubt-driven-development ──► documentation-and-adrs ──► evidence-and-decisions (focused)
 ```
 
 **Steps:**
@@ -238,7 +238,7 @@ Use doubt-driven-development: docs say we use Redis, but I can't find it in code
 Gather evidence (code search, env/Docker/CI, git log -S) and classify this as stale
 doc vs. unapproved drift. Ask me before deciding intent. After I confirm, use
 documentation-and-adrs to supersede the old ADR in place and fix AGENTS.md and the
-architecture doc, finishing with anti-slop-engineering in focused mode.
+architecture doc, finishing with evidence-and-decisions in focused mode.
 ```
 
 **Personas:** none, unless the drift looks like a security regression (`security-auditor`).
@@ -257,7 +257,7 @@ architecture doc, finishing with anti-slop-engineering in focused mode.
 
 **Skill Chain:**
 ```text
-context-engineering + git-workflow-and-versioning ──► anti-slop-engineering (focused/full)
+context-engineering + git-workflow-and-versioning ──► evidence-and-decisions (focused/full)
 (+ code-reviewer for a fresh-context review)
 ```
 
@@ -286,7 +286,7 @@ verification command to run next.
 |---|---|---|
 | Rule file | `CLAUDE.md` | `AGENTS.md` |
 | Install | Plugin auto-discovers `skills/` & `agents/` | `agy plugin install` → `~/.gemini/config/plugins/agent-skills/` |
-| Invoke | Command skills (`/spec`, `/planer`, `/build`, `/review`, `/ship-check`, …) or name the skill in the prompt | `/agent-skills:<skill-name>` (e.g. `/agent-skills:planer`); personas via `/agents` |
+| Invoke | Command skills (`/spec`, `/planner`, `/build`, `/review`, `/ship-check`, …) or name the skill in the prompt | `/agent-skills:<skill-name>` (e.g. `/agent-skills:planner`); personas via `/agents` |
 | Personas | `Agent` tool (`subagent_type`) | `/agents` + `invoke_subagent` |
 
 ---
@@ -349,7 +349,7 @@ Use planning-and-task-breakdown on docs/specs/student-book-ai-assistant.md.
 Produce: one Epic, Features, and ordered Issues as vertical slices (~100-line PRs),
 Issue #1 freezing contracts + schema/RLS, "Blocked by #N" on every Issue, a Mermaid
 dependency graph, a file-ownership table for parallel tracks, and per-Issue AC,
-verification commands, a Skills line, and the anti-slop mode.
+verification commands, a Skills line, and the evidence mode.
 ```
 
 **Personas:** none (optionally `test-engineer` to check that every AC is testable).
@@ -370,7 +370,7 @@ verification commands, a Skills line, and the anti-slop mode.
 **Skill Chain:**
 ```text
 doubt-driven-development ──► api-and-interface-design ──► documentation-and-adrs
-  ──► anti-slop-engineering (Debate; full mode per extraction)
+  ──► evidence-and-decisions (Debate; full mode per extraction)
 ```
 
 **Steps:**
@@ -404,7 +404,7 @@ incremental strangler migration plan. Do not edit code.
 **Skill Chain:**
 ```text
 spec-driven-development ──► security-and-hardening ──► test-driven-development
-  ──► anti-slop-engineering (full) + security-auditor
+  ──► evidence-and-decisions (full) + security-auditor
 ```
 
 **Steps:**
@@ -415,7 +415,7 @@ spec-driven-development ──► security-and-hardening ──► test-driven-d
 
 **Copy-Paste Prompt:**
 ```text
-Use anti-slop-engineering in full mode with security-and-hardening and
+Use evidence-and-decisions in full mode with security-and-hardening and
 test-driven-development to add student subscriptions in Supabase. Write a versioned
 migration with constraints and a partial unique index, enable RLS on every table
 (own-row SELECT only, no client mutations), and write positive + negative RLS tests
@@ -439,7 +439,7 @@ before merge.
 **Skill Chain:**
 ```text
 api-and-interface-design ──► test-driven-development (contract tests)
-  ──► deprecation-and-migration (+ capacitor-mobile) ──► anti-slop-engineering (full)
+  ──► deprecation-and-migration (+ capacitor-mobile) ──► evidence-and-decisions (full)
 ```
 
 **Steps:**
@@ -450,7 +450,7 @@ api-and-interface-design ──► test-driven-development (contract tests)
 
 **Copy-Paste Prompt:**
 ```text
-Use api-and-interface-design and anti-slop-engineering (full) to evolve
+Use api-and-interface-design and evidence-and-decisions (full) to evolve
 GET /api/books/:id with expand-and-contract. List all consumers first. Add authors[]
 and coverImageUrl while keeping author and coverUrl populated, add Zod/OpenAPI
 schemas and contract tests for both shapes, record the compatibility decision as
@@ -474,7 +474,7 @@ DEC-*, and open a follow-up deprecation Issue with retirement criteria
 **Skill Chain:**
 ```text
 source-driven-development ──► throwaway PoC ──► documentation-and-adrs
-  (+ anti-slop-engineering Debate)
+  (+ evidence-and-decisions Debate)
 ```
 
 **Steps:**
@@ -507,7 +507,7 @@ human-review-required. Add no production dependency.
 **Skill Chain:**
 ```text
 test-driven-development (characterization) ──► code-simplification
-  ──► doubt-driven-development ──► anti-slop-engineering (full / focused)
+  ──► doubt-driven-development ──► evidence-and-decisions (full / focused)
 ```
 
 **Steps:**
@@ -523,7 +523,7 @@ every export, caller, and side effect. Then use test-driven-development to write
 characterization tests on the current code (PR #1). Then use code-simplification to
 extract one responsibility at a time, running tests after each step (PR #2). Use
 doubt-driven-development on any "dead" branch. Log real bugs as separate Issues.
-anti-slop-engineering full mode.
+evidence-and-decisions full mode.
 ```
 
 **Personas:** optionally `code-reviewer` and `test-engineer`.
@@ -546,7 +546,7 @@ anti-slop-engineering full mode.
 **Skill Chain:**
 ```text
 debugging-and-error-recovery + observability-and-instrumentation
-  ──► test-driven-development ──► anti-slop-engineering (focused)
+  ──► test-driven-development ──► evidence-and-decisions (focused)
 ```
 
 **Steps:**
@@ -562,7 +562,7 @@ Use debugging-and-error-recovery on: the AI assistant intermittently truncates
 answers (~1/15). Do not guess. Gather evidence (logs, timeouts, finish_reason). If
 logs are blind, add structured logging first (observability-and-instrumentation).
 Form falsifiable hypotheses, write a failing deterministic regression test, apply
-the minimal fix, and prove it on clean HEAD with anti-slop-engineering focused mode.
+the minimal fix, and prove it on clean HEAD with evidence-and-decisions focused mode.
 ```
 
 **Personas:** optionally `test-engineer` (if the repro is flaky or heavily mocked).
@@ -581,7 +581,7 @@ the minimal fix, and prove it on clean HEAD with anti-slop-engineering focused m
 
 **Skill Chain:**
 ```text
-spec + plan (S6–S7) ──► anti-slop-engineering (full: Argue first)
+spec + plan (S6–S7) ──► evidence-and-decisions (full: Argue first)
   ──► incremental-implementation + test-driven-development + api-and-interface-design
   ──► frontend-ui-engineering + capacitor-mobile ──► browser-testing-with-devtools
 ```
@@ -595,7 +595,7 @@ spec + plan (S6–S7) ──► anti-slop-engineering (full: Argue first)
 
 **Copy-Paste Prompt:**
 ```text
-Use anti-slop-engineering in full mode for "Book Highlights with AI Explanations".
+Use evidence-and-decisions in full mode for "Book Highlights with AI Explanations".
 Run Argue on contracts and failure modes before coding (AI timeout after save,
 offline mobile). Build in vertical slices with incremental-implementation and
 test-driven-development: DB+RLS+contract, API+AI timeout/quota, Svelte 5 UI
@@ -612,13 +612,13 @@ browser-testing-with-devtools screenshots and 0 console errors.
 
 ---
 
-## Scenario 17: Applying Anti-Slop to a Large Feature
+## Scenario 17: Applying Evidence and Decisions to a Large Feature
 
 **Situation:** Multi-role institution admin + student invitations: invite tokens, role elevation, new tables + RLS, invite/accept/revoke APIs, and an admin dashboard plus accept page.
 
 **Skill Chain:**
 ```text
-anti-slop-engineering (full) orchestrating spec-driven-development,
+evidence-and-decisions (full) orchestrating spec-driven-development,
 planning-and-task-breakdown, incremental-implementation, test-driven-development,
 security-and-hardening, frontend-ui-engineering, browser-testing-with-devtools
 ```
@@ -636,7 +636,7 @@ security-and-hardening, frontend-ui-engineering, browser-testing-with-devtools
 
 **Copy-Paste Prompt:**
 ```text
-Use anti-slop-engineering in full mode for institution admin + student invitations.
+Use evidence-and-decisions in full mode for institution admin + student invitations.
 Discover existing DEC/INV first, capture CHG-* with testable AC, run a fresh-context
 Argue (token hashing, concurrent accept, email mismatch), check invariants, prove
 everything on clean HEAD (tests, RLS, API probes, browser screenshots), record DEC-*
@@ -697,7 +697,7 @@ classify P0/P1/P2. Do not modify any files.
 
 **Skill Chain:**
 ```text
-anti-slop-engineering (full: Codify + Own) + constraint-driven-development
+evidence-and-decisions (full: Codify + Own) + constraint-driven-development
   + security-and-hardening + doubt-driven-development (+ security-auditor)
 ```
 
@@ -711,7 +711,7 @@ anti-slop-engineering (full: Codify + Own) + constraint-driven-development
 
 **Copy-Paste Prompt:**
 ```text
-Use anti-slop-engineering (full) to codify INV-007 "every backend endpoint verifies
+Use evidence-and-decisions (full) to codify INV-007 "every backend endpoint verifies
 authorization". Draft it as Proposed with scope, public allowlist, provenance,
 severity, and me as owner. Write a deterministic check with true-positive and
 true-negative fixtures, run it in non-blocking Shadow mode, report precision and
@@ -733,7 +733,7 @@ activate it until I approve.
 **Skill Chain:**
 ```text
 doubt-driven-development (STOP) ──► documentation-and-adrs
-  ──► anti-slop-engineering (full: Debate) ──► [after approval] capacitor-mobile
+  ──► evidence-and-decisions (full: Debate) ──► [after approval] capacitor-mobile
 ```
 
 **Steps:**
@@ -768,7 +768,7 @@ their trade-offs for my decision. Make no code changes until I choose.
 
 **Skill Chain:**
 ```text
-anti-slop-engineering (onboarding) + ci-cd-and-automation + git-workflow-and-versioning
+evidence-and-decisions (onboarding) + ci-cd-and-automation + git-workflow-and-versioning
   (+ documentation-and-adrs for Day-1 stack ADRs)
 ```
 
@@ -780,7 +780,7 @@ anti-slop-engineering (onboarding) + ci-cd-and-automation + git-workflow-and-ver
 
 **Copy-Paste Prompt:**
 ```text
-Use anti-slop-engineering in onboarding mode to bootstrap this new repo. Create a
+Use evidence-and-decisions in onboarding mode to bootstrap this new repo. Create a
 thin AGENTS.md (stack, commands, context-loading order) and a CLAUDE.md pointing to
 it, root GLOSSARY.md and CODING_STANDARDS.md, a minimal .engineering/ (INDEX, OWNERSHIP,
 invariants/registry with 2-3 starters), a 7-section PR template, Issue labels, and
@@ -804,7 +804,7 @@ a minimal CI workflow (ci-cd-and-automation). No empty placeholder files.
 
 **Skill Chain:**
 ```text
-planning-and-task-breakdown ──► anti-slop-engineering (full P0 / focused P1)
+planning-and-task-breakdown ──► evidence-and-decisions (full P0 / focused P1)
   ──► observability-and-instrumentation ──► shipping-and-launch (+ /ship-check fan-out)
 ```
 
@@ -853,15 +853,15 @@ Scenarios 21–53 are the routine moves between the big scenarios above. They ar
 **Skill Chain:**
 ```text
 [risky or production-bound] /ship-check (persona fan-out → go/no-go)
-──► /pr ──► small change: short body, no anti-slop
-        └─► anything else: anti-slop-engineering (focused or full)
+──► /pr ──► small change: short body, no evidence package
+        └─► anything else: evidence-and-decisions (focused or full)
 ```
 
 **Steps:**
 1. **Finish the change first.** Write **one** PR body for the finished branch, not one per task. Bodies written mid-branch go stale at the next commit.
-2. **A small change** (docs, a rename, tests only, or a fix of about 30 lines in one module that is easy to undo and leaves nothing to decide) goes straight to `/pr`. It writes a short body and doesn't load anti-slop. **Want it short anyway?** `/pr short` skips anti-slop for any change; on a risky one it warns you and leaves a one-line `Risk` note for the reviewer. It also wins over a longer body that `/fix` or `/ship-check` already wrote.
+2. **A small change** (docs, a rename, tests only, or a fix of about 30 lines in one module that is easy to undo and leaves nothing to decide) goes straight to `/pr`. It writes a short body and doesn't load `evidence-and-decisions`. **Want it short anyway?** `/pr short` skips the evidence package for any change; on a risky one it warns you and leaves a one-line `Risk` note for the reviewer. It also wins over a longer body that `/fix` or `/ship-check` already wrote.
 3. **For anything else, run `/ship-check` first.** It runs `code-reviewer`, `security-auditor` and `test-engineer` in parallel, then gives GO or NO-GO. It skips the three only for a tiny change (2 files or fewer, under 50 lines) that stays in one module and doesn't touch auth, payments, data or config. With a root `CONSTRAINTS.md` it also runs your quality bar, and a failing row means NO-GO.
-4. **On GO, run `/pr`.** It publishes the body anti-slop wrote. The mode comes from **Merge Danger**, never from the size of the diff: `focused` (3 parts) for an isolated, easy-to-revert change; `full` (7 sections, human merge decision) for a one-way door or a wide blast radius. It also states the **risk level** (`exploration`, `routine`, `critical`), which tells the reviewer how closely to read.
+4. **On GO, run `/pr`.** It publishes the body `evidence-and-decisions` wrote. The mode comes from **Merge Danger**, never from the size of the diff: `focused` (3 parts) for an isolated, easy-to-revert change; `full` (7 sections, human merge decision) for a one-way door or a wide blast radius. It also states the **risk level** (`exploration`, `routine`, `critical`), which tells the reviewer how closely to read.
 5. **Decisions are questions, not jargon.** Each one shows the question and the recommended option; opening it shows the ups and downs of every option.
 6. **Evidence names the PR head commit.** Tests, build and `/mutate` results are from the commit being merged, on clean `HEAD`.
 7. **`/pr` looks for secrets first,** in every commit it would push, including one you added and later removed. It stops only on a real secret value, not on the word "token" in a doc.
@@ -870,7 +870,7 @@ Scenarios 21–53 are the routine moves between the big scenarios above. They ar
 **Copy-Paste Prompt:**
 ```text
 /pr              (it decides: short, or with evidence)
-/pr short        (always short, no anti-slop)
+/pr short        (always short, no evidence package)
 /pr text         (show me the text, don't open anything)
 ```
 
@@ -897,7 +897,7 @@ Do not merge.
 
 **Skill Chain:**
 ```text
-code-review-and-quality (triage) ──► test-driven-development (fix) ──► anti-slop-engineering (refresh evidence)
+code-review-and-quality (triage) ──► test-driven-development (fix) ──► evidence-and-decisions (refresh evidence)
 ```
 
 **Steps:**
@@ -929,7 +929,7 @@ questions; don't change code for preferences without asking me.
 **Skill Chain:**
 ```text
 per sub-issue: /build (or /feature #N) ──► /ship-check ──► /pr
-per part:      /mutate full + anti-slop-engineering audit (optional checkpoint)
+per part:      /mutate full + evidence-and-decisions audit (optional checkpoint)
 ```
 
 **Steps:**
@@ -939,7 +939,7 @@ per part:      /mutate full + anti-slop-engineering audit (optional checkpoint)
    - **What enforces it:** a small script, `checklist-gate.mjs`, runs before each commit. It fails on an open box, on a task ticked over an open sub-box, and on a box that was deleted or reworded. `/ship-check` and `/pr` run it again over every commit of the branch, so a box dropped earlier is found too. When you agree to drop one, the agent commits that change on its own, and the gate lists it for the reviewer.
    - **What stays open:** a check that failed, or one the agent can't run (a real iPhone). It stays unticked with `(open: why)`, and the agent tells you. The gate refuses an open box without a reason. Do that check yourself, then ask the agent to tick it.
 3. **When the sub-issue is done**, open the PR (Scenario 21). The mode differs per sub-issue: deleting data or changing access → `full`; docs or an isolated fix → `focused`.
-4. **When a whole part is merged** (optional): run `/mutate full`, run anti-slop in `audit` mode on that part, and write the outcome into the map's decisions list. This is a checkpoint, not another PR body.
+4. **When a whole part is merged** (optional): run `/mutate full`, run `evidence-and-decisions` in `audit` mode on that part, and write the outcome into the map's decisions list. This is a checkpoint, not another PR body.
 
 **Copy-Paste Prompt:**
 ```text
@@ -964,7 +964,7 @@ Don't start the next sub-issue in this branch.
 
 **Skill Chain:**
 ```text
-context-engineering (what belongs in a rules file) ──► documentation-and-adrs (drift check) ──► anti-slop-engineering (focused PR)
+context-engineering (what belongs in a rules file) ──► documentation-and-adrs (drift check) ──► evidence-and-decisions (focused PR)
 ```
 
 **Steps:**
@@ -1006,13 +1006,13 @@ a focused PR.
 **What the skills say** (the [knowledge map](../../references/knowledge-map.md) is the source of truth):
 - **Glossary stays at the root.** `GLOSSARY.md` and `CODING_STANDARDS.md` live only at the repo root; nothing creates `.engineering/` copies. A legacy `.engineering/GLOSSARY.md` gets a move offer to the root.
 - **Legacy reads, move offer.** Skills read old ADRs where they are, then offer a move-only reorganization to `.engineering/decisions/DEC-NNN-<slug>.md`: `git mv`, contents unchanged. Nothing moves without your yes.
-- **Never two copies.** A parallel decision folder is a red flag in anti-slop.
+- **Never two copies.** A parallel decision folder is a red flag in `evidence-and-decisions`.
 - **Old ADRs are never deleted or rewritten.** A changed decision gets a new record that supersedes the old one (`documentation-and-adrs`).
 - **One numbering scheme.** The move keeps each record's number (`ADR-0003` becomes `DEC-003`); new records continue the sequence.
 
 **Skill Chain:**
 ```text
-anti-slop-engineering or documentation-and-adrs (read, offer the move) ──► [on your yes] git-workflow-and-versioning
+evidence-and-decisions or documentation-and-adrs (read, offer the move) ──► [on your yes] git-workflow-and-versioning
 ```
 
 **Steps (once you accept the move):**
@@ -1197,7 +1197,7 @@ stale ones, supersede any outdated ADR instead of editing it, and open a focused
 
 **Skill Chain:**
 ```text
-deprecation-and-migration (expand → migrate → contract) ──► api-and-interface-design ──► anti-slop-engineering (full)
+deprecation-and-migration (expand → migrate → contract) ──► api-and-interface-design ──► evidence-and-decisions (full)
 ```
 
 **Steps:**
@@ -1209,7 +1209,7 @@ deprecation-and-migration (expand → migrate → contract) ──► api-and-in
 ```text
 Use deprecation-and-migration to retire the v1 /api/enroll endpoint. Find every caller,
 propose the expand/migrate/contract phases as separate PRs, and add usage logging so we
-can prove zero calls before removal. The removal PR uses anti-slop full mode.
+can prove zero calls before removal. The removal PR uses evidence-and-decisions in full mode.
 ```
 
 **Personas:** optional `security-auditor` if access rules change. **Mode:** `focused` for expand/migrate, `full` for contract.
@@ -1254,7 +1254,7 @@ tests on its own. Put the unfinished feature on its own branch.
 
 **Skill Chain:**
 ```text
-/retro ──► anti-slop-engineering (review mining, steps 1–5) ──► the owning skill for each approved proposal
+/retro ──► evidence-and-decisions (review mining, steps 1–5) ──► the owning skill for each approved proposal
 ```
 
 **Steps:**
@@ -1331,7 +1331,7 @@ settings.json change before writing them.
 
 **Skill Chain:**
 ```text
-code-review-and-quality (reads REVIEW.md) ──► anti-slop-engineering (risk levels) ──► /retro (tuning from past reviews)
+code-review-and-quality (reads REVIEW.md) ──► evidence-and-decisions (risk levels) ──► /retro (tuning from past reviews)
 ```
 
 **Steps:**
@@ -1375,7 +1375,7 @@ using-agent-skills (find the phase) ──► one skill, or one end-to-end comma
    - **`/fix`**: bug → reproduction → proven root cause → regression test → minimal fix → PR body (the quiz timer). `/fix short <bug>` keeps the PR body brief.
    - **`/feature`**: idea or spec → spec → quality bar → plan → build → ship gate → PR body, with a human checkpoint after the spec and the plan (the highlight sharing).
    - **`/retro`**: read-only look back that proposes a rule, check or eval for each repeated mistake.
-4. **Single-step commands map to one skill** (`/spec`, `/planer`, `/build`, `/test`, `/review`, `/code-simplify`, `/constraints`, `/ship-check`, `/pr`, `/issue`, `/mutate`, `/webperf`, `/a11y`). The full table is in `docs/getting-started.md`, Using Commands. Use `/agent-skills:<name>` where the host has a built-in with the same name.
+4. **Single-step commands map to one skill** (`/spec`, `/planner`, `/build`, `/test`, `/review`, `/code-simplify`, `/constraints`, `/ship-check`, `/pr`, `/issue`, `/mutate`, `/webperf`, `/a11y`). The full table is in `docs/getting-started.md`, Using Commands. Use `/agent-skills:<name>` where the host has a built-in with the same name.
 5. **Writing a command inside a sentence?** In Claude Code, leave a space on both sides: "run /ship-check and then /pr" works, "run /ship-check, then…" doesn't, because the comma hides the command. The agent can never start a command you didn't type, so name it in your message.
 6. **The core behaviors apply whatever runs:** state assumptions first, stop and ask when confused, push back on a bad approach, touch only what was asked, and finish with evidence against the Definition of Done, never "seems right".
 
@@ -1546,7 +1546,7 @@ then `/fix <root cause>`, and in a few weeks `/retro 30d`.
 **Skill Chain:**
 ```text
 [leaked secret]  security-and-hardening (rotate, then purge) ──► gitleaks --redact scan
-[reported vuln]  security-auditor (triage) ──► /fix (Prove-It test) ──► anti-slop-engineering (full)
+[reported vuln]  security-auditor (triage) ──► /fix (Prove-It test) ──► evidence-and-decisions (full)
 [both]           hooks/guard.sh deny-content + pre-commit check (prevention)
 ```
 
@@ -1588,7 +1588,7 @@ PR risk level critical.
 ```text
 source-driven-development (detect version, fetch migration guide) ──► test-driven-development (safety net)
 ──► incremental-implementation (one slice at a time) ──► deprecation-and-migration (adapter, remove old)
-──► security-and-hardening (lockfile and audit) ──► anti-slop-engineering (full)
+──► security-and-hardening (lockfile and audit) ──► evidence-and-decisions (full)
 ```
 
 **Steps:**
@@ -1624,12 +1624,12 @@ breaking-change list before changing code.
 
 **Skill Chain:**
 ```text
-/onboard (anti-slop-engineering onboarding: first draft) ──► interview-me (settle terms) ──► your yes
+/onboard (evidence-and-decisions onboarding: first draft) ──► interview-me (settle terms) ──► your yes
 ──► code-review-and-quality (cites rule IDs, flags drift) ──► documentation-and-adrs (DEC-* to change)
 ```
 
 **Steps:**
-1. **Get a first draft.** In `/onboard`, `anti-slop-engineering` proposes root `GLOSSARY.md` and `CODING_STANDARDS.md` only when they are missing. Both live at the repo root only, never under `.engineering/`. Nothing is written without your yes.
+1. **Get a first draft.** In `/onboard`, `evidence-and-decisions` proposes root `GLOSSARY.md` and `CODING_STANDARDS.md` only when they are missing. Both live at the repo root only, never under `.engineering/`. Nothing is written without your yes.
 2. **Settle the words with `interview-me`.** When your word clashes with a glossary term, it asks which you mean, with its guess attached. Its closing menu offers "Glossary terms → GLOSSARY.md" with the exact entries. Entry format: `##` groups, the term in bold, a definition that bolds other glossary terms, and an `_Avoid_:` line ("Course" with _Avoid_: class, module).
 3. **Write standards in the fixed format.** An `Approved` date, the ⚑ legend, lettered groups of rules with stable IDs (for example `B1 ⚑`, no silent catch blocks), then "Tooling and enforcement". A ⚑ rule is a hard rule: it applies to every change and gets a one-time sweep of existing code. Numbers (coverage, mutation score, budgets) go in `CONSTRAINTS.md`; a rule that needs one links its row.
 4. **Know who reads and who proposes.** Glossary: `interview-me`, `spec-driven-development` and `documentation-and-adrs` propose terms; `code-review-and-quality` only flags drift. Standards: `code-review-and-quality` cites the rule ID in each finding (breaking ⚑ is Critical) and proposes a rule when the same finding keeps coming back; `/retro` proposes from repeated mistakes. Agents never edit either file on their own: add only after a yes.
@@ -1847,7 +1847,7 @@ then reply, for example: `all` or `1 3`.
 **Skill Chain:**
 ```text
 /onboard (lists records at legacy paths) ──► your yes ──► move-only PR (git-workflow-and-versioning)
-  ──► /spec, /planer, /build read the new paths
+  ──► /spec, /planner, /build read the new paths
 ```
 
 **What the skills say** (the [knowledge map](../../references/knowledge-map.md), "Legacy paths", is the source of truth):
@@ -1860,7 +1860,7 @@ then reply, for example: `all` or `1 3`.
 2. **Map each one:** `SPEC.md` → `docs/specs/<feature>.md`; `tasks/plan.md` + `tasks/todo.md` → `.engineering/plans/<feature>.md`; `docs/intent/` and `docs/ideas/` → `.engineering/intent/` and `.engineering/ideas/`; `.engineering/GLOSSARY.md` and `.engineering/CODING_STANDARDS.md` → the repo root; the `pr-assets` branch → `engineering-artifacts`. Old ADRs follow Scenario 25. A root `PERF.md` has no target: leave it and log new experiments in the PR body.
 3. **The plan and todo are the one join:** `git mv` the plan, paste the todo text under `## Task List`, delete `tasks/todo.md`. If both files hold a checklist, you pick which one is the task list. If `AGENTS.md` names an issue tracker, that section lists tracker links instead; never keep both.
 4. **Move in one PR with no other changes**, so `git log --follow` keeps history. Don't restyle old records into today's templates: only paths and names change. New work uses the new templates.
-5. **Fix every link** in `AGENTS.md`, `CLAUDE.md`, the README and other records, and replace any old `/plan` mention with `/planer`.
+5. **Fix every link** in `AGENTS.md`, `CLAUDE.md`, the README and other records, and replace any old `/plan` mention with `/planner`.
 
 **Copy-Paste Prompt:**
 ```text
@@ -1894,11 +1894,11 @@ reinstall (README, your host's section) ──► /onboard (read-only: what's mi
 ```
 
 **Steps:**
-1. **Update the install** the way the README's section for your host describes, then check that the new command (`/retro`) shows up.
+1. **Update the install** the way the README's section for your host describes, then check that the new command (`/retro`) shows up. Skills that were renamed need one more step, or the old copy stays next to the new one: see [Renamed skills](../getting-started.md#renamed-skills).
 2. **Run `/onboard` before changing anything.** It baselines tests, type-check, lint and build (`PASS` / `FAIL` / `NOT RUN`), lists records at legacy paths, and proposes missing foundations such as a first `GLOSSARY.md` or `CODING_STANDARDS.md` draft. It writes nothing without your yes.
 3. **Move legacy records first** (Scenarios 49 and 25), in their own PR, so later skills read one layout.
-4. **Refresh the rules file** (Scenario 24): about one page, a "Verifying your work" block, `/planer` in place of an old `/plan`, and a line moved up the ladder wherever a hook or lint rule now holds it.
-5. **Adopt the new pieces one at a time**, each in its own PR and each a gate that stays on: risk level in the PR body (anti-slop templates), `REVIEW.md` (Scenario 35), a guard hook for one or two rules with no exceptions (Scenario 34), affected-tests-only CI (Scenario 45), and a monthly `/retro` (Scenario 33). Loading everything at once is the "big bang" the adoption guide warns against.
+4. **Refresh the rules file** (Scenario 24): about one page, a "Verifying your work" block, `/planner` in place of an old `/plan`, and a line moved up the ladder wherever a hook or lint rule now holds it.
+5. **Adopt the new pieces one at a time**, each in its own PR and each a gate that stays on: risk level in the PR body (`evidence-and-decisions` templates), `REVIEW.md` (Scenario 35), a guard hook for one or two rules with no exceptions (Scenario 34), affected-tests-only CI (Scenario 45), and a monthly `/retro` (Scenario 33). Loading everything at once is the "big bang" the adoption guide warns against.
 
 **Copy-Paste Prompt:**
 ```text
@@ -1960,7 +1960,7 @@ characterization tests before touching untested code. Show me the PR list first.
 ```text
 Phase 1 context-engineering + code-review-and-quality (read-only value)
   ──► Phase 2 test-driven-development (characterization tests where change is planned)
-  ──► Phase 3 new work: /spec → /planer → /build → /review
+  ──► Phase 3 new work: /spec → /planner → /build → /review
   ──► Phase 4 deprecation-and-migration + observability-and-instrumentation
 ```
 
@@ -1995,21 +1995,21 @@ characterization tests each needs. Say which gate each phase adds. Don't refacto
 **Skill Chain:**
 ```text
 [cause unknown] debugging-and-error-recovery
-──► /issue ──► small, nothing to choose: short body, no anti-slop
-           └─► someone has to choose: anti-slop-engineering (issue mode)
+──► /issue ──► small, nothing to choose: short body, no evidence package
+           └─► someone has to choose: evidence-and-decisions (issue mode)
 ──► a person picks an option ──► [lasting choice] documentation-and-adrs (DEC-*) ──► /fix or /feature #N
 ```
 
 **Which skill writes the issue?** You type `/issue`; it picks the size.
 
-| You type | You get | Anti-slop |
+| You type | You get | Evidence package |
 |---|---|---|
 | `/issue <problem>` | Short for a small issue, full briefs when someone has to choose | Only when needed |
 | `/issue short <problem>` | Always short. A choice still gets one line per option with its up and down | Never |
 | `/issue full <problem>` | Always the full briefs | Always |
 | `/issue text <problem>` | The text only, nothing is created | As above |
 
-Asking in plain words ("write an issue about…") can load `anti-slop-engineering` directly. Issues that are only the tasks of a plan come from `planning-and-task-breakdown` (Scenario 7).
+Asking in plain words ("write an issue about…") can load `evidence-and-decisions` directly. Issues that are only the tasks of a plan come from `planning-and-task-breakdown` (Scenario 7).
 
 **Steps:**
 1. **Search first.** If an open issue covers it, add the evidence there.
@@ -2037,13 +2037,13 @@ Asking in plain words ("write an issue about…") can load `anti-slop-engineerin
 
 | # | Scenario | Key Skills | Command | Personas | Mode |
 |---|---|---|---|---|---|
-| 1 | Join a repo | `context-engineering`, `anti-slop-engineering` | — | — | `onboarding` |
+| 1 | Join a repo | `context-engineering`, `evidence-and-decisions` | — | — | `onboarding` |
 | 2 | Assess architecture | `code-review-and-quality` (+ security/perf/a11y) | `/review` | reviewer, security, test (+ perf, a11y) | Assessment |
 | 3 | Obsidian → Git + Issues | `documentation-and-adrs`, `context-engineering` | — | — | `onboarding` |
 | 4 | Conflicting docs | `doubt-driven-development`, `documentation-and-adrs` | — | — | `focused` |
 | 5 | Claude Code + Antigravity | `context-engineering`, `git-workflow-and-versioning` | — | opt. reviewer | `focused` / `full` |
 | 6 | Vague idea → spec | `interview-me`, `idea-refine`, `spec-driven-development` | `/spec` | opt. security | Define |
-| 7 | Spec → plan | `planning-and-task-breakdown` | `/planer` | opt. test | Planning |
+| 7 | Spec → plan | `planning-and-task-breakdown` | `/planner` | opt. test | Planning |
 | 8 | Improve architecture | `doubt-driven-development`, `api-and-interface-design`, `documentation-and-adrs` | — | opt. reviewer | Assessment → `full` |
 | 9 | DB schema + RLS | `security-and-hardening`, `test-driven-development` | `/build` | **security** | `full` |
 | 10 | Shared API contract | `api-and-interface-design`, `deprecation-and-migration` | `/build` | opt. reviewer | `full` |
@@ -2052,16 +2052,16 @@ Asking in plain words ("write an issue about…") can load `anti-slop-engineerin
 | 13 | Evaluate a library | `source-driven-development`, `documentation-and-adrs` | — | opt. security | Assessment + ADR |
 | 14 | Large refactor | `test-driven-development`, `code-simplification`, `doubt-driven-development` | `/code-simplify` | opt. reviewer, test | `full` / `focused` |
 | 15 | Pre-launch audit | `code-review-and-quality`, `security-and-hardening`, `performance-optimization`, `accessibility-engineering` | `/review` `/a11y` `/webperf` | **all 5** | Assessment |
-| 16 | Invariants | `anti-slop-engineering`, `constraint-driven-development` | `/constraints` | **security** | `full` |
-| 17 | Large feature (Anti-Slop) | `anti-slop-engineering` + build loop | `/build` → `/ship-check` | reviewer, security, test | `full` |
+| 16 | Invariants | `evidence-and-decisions`, `constraint-driven-development` | `/constraints` | **security** | `full` |
+| 17 | Large feature (evidence and decisions) | `evidence-and-decisions` + build loop | `/build` → `/ship-check` | reviewer, security, test | `full` |
 | 18 | ADR conflict | `doubt-driven-development`, `documentation-and-adrs` | — | opt. security | `full` |
-| 19 | New repo system | `anti-slop-engineering`, `ci-cd-and-automation`, `git-workflow-and-versioning` | `/constraints` | — | `onboarding` |
+| 19 | New repo system | `evidence-and-decisions`, `ci-cd-and-automation`, `git-workflow-and-versioning` | `/constraints` | — | `onboarding` |
 | 20 | Release prep | `planning-and-task-breakdown`, `shipping-and-launch`, `observability-and-instrumentation` | `/ship-check` | `/ship-check` fan-out | `full` P0 / `focused` P1 |
-| 21 | Open a PR | `git-workflow-and-versioning`, `anti-slop-engineering` (when the change needs it) | `/pr` (after `/ship-check` for a risky change) | `/ship-check` fan-out | by Merge Danger |
+| 21 | Open a PR | `git-workflow-and-versioning`, `evidence-and-decisions` (when the change needs it) | `/pr` (after `/ship-check` for a risky change) | `/ship-check` fan-out | by Merge Danger |
 | 22 | Review comments | `code-review-and-quality`, `test-driven-development` | `/review` | opt. reviewer | same as the PR |
-| 23 | Issue map | `planning-and-task-breakdown`, `incremental-implementation`, `anti-slop-engineering` | `/build` or `/feature` → `/ship-check` → `/pr` | `/ship-check` fan-out | per sub-issue |
+| 23 | Issue map | `planning-and-task-breakdown`, `incremental-implementation`, `evidence-and-decisions` | `/build` or `/feature` → `/ship-check` → `/pr` | `/ship-check` fan-out | per sub-issue |
 | 24 | Prune `AGENTS.md` | `context-engineering`, `documentation-and-adrs` | — | — | `focused` |
-| 25 | ADRs / glossary → `.engineering/` | `anti-slop-engineering`, `documentation-and-adrs` | — | — | `focused` (link) / `full` (move) |
+| 25 | ADRs / glossary → `.engineering/` | `evidence-and-decisions`, `documentation-and-adrs` | — | — | `focused` (link) / `full` (move) |
 | 26 | Add mutation testing | `mutation-testing`, `constraint-driven-development` | `/mutate setup` | opt. test | `focused` |
 | 27 | Mutation gate fails | `mutation-testing`, `test-driven-development` | `/mutate` (`files` for whole files) | opt. test | `focused` |
 | 28 | Bar was lowered | `constraint-driven-development` | `/constraints guard` | — | `focused` |
@@ -2069,9 +2069,9 @@ Asking in plain words ("write an issue about…") can load `anti-slop-engineerin
 | 30 | Simplify | `code-simplification` | `/code-simplify` | opt. reviewer | `focused` |
 | 31 | Remove a feature / API | `deprecation-and-migration`, `api-and-interface-design` | — | opt. security | `focused` → `full` |
 | 32 | Split messy changes | `git-workflow-and-versioning` | — | — | per concern |
-| 33 | Learn from shipped work | `anti-slop-engineering` (review mining), `context-engineering` (ladder) | `/retro` | — | read-only → `focused` per proposal |
+| 33 | Learn from shipped work | `evidence-and-decisions` (review mining), `context-engineering` (ladder) | `/retro` | — | read-only → `focused` per proposal |
 | 34 | Rule with no exceptions | `constraint-driven-development`, `context-engineering` | — (`hooks/guard.sh`) | — | `focused` |
-| 35 | Tune review (`REVIEW.md`) | `code-review-and-quality`, `anti-slop-engineering` | `/review`, `/retro` | reviewer | `focused` |
+| 35 | Tune review (`REVIEW.md`) | `code-review-and-quality`, `evidence-and-decisions` | `/review`, `/retro` | reviewer | `focused` |
 | 36 | Pick a skill or command | `using-agent-skills` | `/onboard` `/fix` `/feature` `/retro` | — | set by the skill you land on |
 | 37 | UI bug only in the browser | `browser-testing-with-devtools`, `debugging-and-error-recovery`, `test-driven-development`, `frontend-ui-engineering` | `/fix` | — | `focused` |
 | 38 | Page got slow | `performance-optimization`, `frontend-ui-engineering` (Modern Web Guidance) | `/webperf` | **perf** | Assessment → `focused` |
@@ -2079,17 +2079,17 @@ Asking in plain words ("write an issue about…") can load `anti-slop-engineerin
 | 40 | Production alert / incident | `observability-and-instrumentation`, `shipping-and-launch`, `debugging-and-error-recovery` | `/fix` → `/retro` | — | by Merge Danger |
 | 41 | Leaked secret or reported vulnerability | `security-and-hardening`, `constraint-driven-development` (gitleaks), guard hook | `/fix` | security | `focused` / `full`, risk `critical` |
 | 42 | Major dependency or framework upgrade | `source-driven-development`, `test-driven-development`, `incremental-implementation`, `deprecation-and-migration` | — | opt. security, reviewer | `full` |
-| 43 | Start `GLOSSARY.md` and `CODING_STANDARDS.md` | `anti-slop-engineering`, `interview-me`, `code-review-and-quality`, `documentation-and-adrs` | `/onboard` | — | `onboarding` |
+| 43 | Start `GLOSSARY.md` and `CODING_STANDARDS.md` | `evidence-and-decisions`, `interview-me`, `code-review-and-quality`, `documentation-and-adrs` | `/onboard` | — | `onboarding` |
 | 44 | Add tests to untested code | `test-driven-development`, `mutation-testing` | `/test`, `/mutate full` | test | `focused` |
 | 45 | Slow CI / agent step in CI | `ci-cd-and-automation`, `context-engineering` | — | — | `focused` / `full` (agent token) |
 | 46 | Ship the mobile build | `capacitor-mobile`, `browser-testing-with-devtools`, `shipping-and-launch` | — | opt. perf | `full` |
 | 47 | Version bump, tag, changelog | `git-workflow-and-versioning`, `documentation-and-adrs`, `deprecation-and-migration` | `/ship-check` | reviewer, security, test | `full` |
 | 48 | Capture decisions from a discussion | `interview-me`, `documentation-and-adrs`, `spec-driven-development` | — | — | Define |
-| 49 | Old skill layout → current layout | knowledge map, `anti-slop-engineering`, `git-workflow-and-versioning` | `/onboard` | — | `focused` (move-only) |
-| 50 | Bring a project up to a new skill version | `context-engineering`, `anti-slop-engineering`, the new pieces one at a time | `/onboard`, then `/retro` | — | `onboarding` → `focused` |
+| 49 | Old skill layout → current layout | knowledge map, `evidence-and-decisions`, `git-workflow-and-versioning` | `/onboard` | — | `focused` (move-only) |
+| 50 | Bring a project up to a new skill version | `context-engineering`, `evidence-and-decisions`, the new pieces one at a time | `/onboard`, then `/retro` | — | `onboarding` → `focused` |
 | 51 | Unify the codebase to standards and glossary | `code-review-and-quality`, `code-simplification`, `deprecation-and-migration`, `constraint-driven-development` | `/constraints ratchet` | opt. reviewer | `focused` / `full` |
-| 52 | Roll the skills out on an old codebase | `context-engineering`, `test-driven-development`, `deprecation-and-migration` | `/spec` → `/planer` → `/build` | reviewer (+ security) | read-only → by Merge Danger |
-| 53 | Write an issue that needs a decision | `anti-slop-engineering` (`issue` mode, when someone has to choose), `debugging-and-error-recovery` | `/issue` | — | short / `issue` |
+| 52 | Roll the skills out on an old codebase | `context-engineering`, `test-driven-development`, `deprecation-and-migration` | `/spec` → `/planner` → `/build` | reviewer (+ security) | read-only → by Merge Danger |
+| 53 | Write an issue that needs a decision | `evidence-and-decisions` (`issue` mode, when someone has to choose), `debugging-and-error-recovery` | `/issue` | — | short / `issue` |
 
 ### Golden Rules
 - **Assessment never edits code.** Fixes come later, each in its own mode.

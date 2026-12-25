@@ -14,7 +14,7 @@
   <a href="../lessons/0002-define-and-plan.html">2 Define &amp; plan</a>
   <a href="../lessons/0003-change-shared-contracts.html">3 Contracts</a>
   <a href="../lessons/0004-investigate-evaluate-refactor.html">4 Investigate</a>
-  <a href="../lessons/0005-quality-gates-and-anti-slop.html">5 Quality</a>
+  <a href="../lessons/0005-quality-gates-and-evidence.html">5 Quality</a>
   <a href="../lessons/0006-systems-and-release.html">6 Release</a>
   <a href="decision-tree.html" aria-current="page">Reference</a>
   <a href="../assessment.html">Assessment</a>
@@ -24,7 +24,7 @@
 <h1>Master workflow decision tree</h1>
 <p class="lede">Route any incoming request to its first action, skills, personas, artifacts, and mode without guessing.</p>
 
-<p class="note">Read a row left to right. The mode column is the default. <strong>Merge Danger picks the final mode</strong>: a one-way door, or a blast radius beyond the changed module, always means <code>full</code> mode with a human merge decision, whatever the line count (<a href="https://github.com/DaRkS0/agent-skills/blob/main/skills/anti-slop-engineering/SKILL.md">anti-slop-engineering/SKILL.md</a>). <code>Assessment</code> is the playbook's read-only diagnostic, not an <code>anti-slop-engineering</code> mode.</p>
+<p class="note">Read a row left to right. The mode column is the default. <strong>Merge Danger picks the final mode</strong>: a one-way door, or a blast radius beyond the changed module, always means <code>full</code> mode with a human merge decision, whatever the line count (<a href="https://github.com/DaRkS0/my-agent-skills/blob/main/skills/evidence-and-decisions/SKILL.md">evidence-and-decisions/SKILL.md</a>). <code>Assessment</code> is the playbook's read-only diagnostic, not an <code>evidence-and-decisions</code> mode.</p>
 
 <div class="wide">
 <table>
@@ -43,7 +43,7 @@
     <tr>
       <td><strong>New feature</strong> (approved spec)</td>
       <td>Break into vertical slices and freeze interfaces</td>
-      <td><code>planning-and-task-breakdown</code>, <code>incremental-implementation</code>, <code>test-driven-development</code>, <code>anti-slop-engineering</code></td>
+      <td><code>planning-and-task-breakdown</code>, <code>incremental-implementation</code>, <code>test-driven-development</code>, <code>evidence-and-decisions</code></td>
       <td><code>code-reviewer</code>, <code>test-engineer</code> (+ <code>security-auditor</code> if auth/data)</td>
       <td>Epic/Issues, <code>CHG-*</code>/<code>DEC-*</code> (if opted in), tests, 7-section PR</td>
       <td><code>full</code></td>
@@ -51,7 +51,7 @@
     <tr>
       <td><strong>Bug</strong></td>
       <td>Gather logs and evidence; build a failing repro test</td>
-      <td><code>debugging-and-error-recovery</code>, <code>observability-and-instrumentation</code>, <code>test-driven-development</code>, <code>anti-slop-engineering</code></td>
+      <td><code>debugging-and-error-recovery</code>, <code>observability-and-instrumentation</code>, <code>test-driven-development</code>, <code>evidence-and-decisions</code></td>
       <td>Optional <code>test-engineer</code></td>
       <td>Failing→passing regression test; compact focused PR body (Intent, Evidence on <code>&lt;short-sha&gt;</code>, Merge Danger, Decisions/Risks only if any; no <code>CHG-*</code>)</td>
       <td><code>focused</code></td>
@@ -59,7 +59,7 @@
     <tr>
       <td><strong>Repository onboarding</strong></td>
       <td>Read-only manifest, entry-point, and baseline discovery</td>
-      <td><code>context-engineering</code>, <code>anti-slop-engineering</code></td>
+      <td><code>context-engineering</code>, <code>evidence-and-decisions</code></td>
       <td>None</td>
       <td>Onboarding report, proposed opt-in <code>.engineering/</code> foundations</td>
       <td><code>onboarding</code></td>
@@ -83,7 +83,7 @@
     <tr>
       <td><strong>Refactoring</strong></td>
       <td>Pin existing behavior with characterization tests first</td>
-      <td><code>test-driven-development</code>, <code>code-simplification</code>, <code>doubt-driven-development</code>, <code>anti-slop-engineering</code></td>
+      <td><code>test-driven-development</code>, <code>code-simplification</code>, <code>doubt-driven-development</code>, <code>evidence-and-decisions</code></td>
       <td><code>code-reviewer</code>, optional <code>test-engineer</code></td>
       <td>PR #1 characterization tests; PR #2 pure behavior-preserving refactor</td>
       <td><code>full</code> (high-stakes, multi-file) or <code>focused</code> (isolated)</td>
@@ -91,7 +91,7 @@
     <tr>
       <td><strong>Database change</strong> (schema / RLS)</td>
       <td>Design constraints + RLS + positive/negative local tests</td>
-      <td><code>spec-driven-development</code>, <code>security-and-hardening</code>, <code>test-driven-development</code>, <code>anti-slop-engineering</code></td>
+      <td><code>spec-driven-development</code>, <code>security-and-hardening</code>, <code>test-driven-development</code>, <code>evidence-and-decisions</code></td>
       <td><code>security-auditor</code> (essential), <code>test-engineer</code></td>
       <td>Versioned migration SQL, RLS tests, <code>CHG-*</code> (if opted in), human approval before prod</td>
       <td><code>full</code></td>
@@ -99,7 +99,7 @@
     <tr>
       <td><strong>API change</strong> (shared contract)</td>
       <td>Audit all web/mobile consumers; design Expand-and-Contract</td>
-      <td><code>api-and-interface-design</code>, <code>deprecation-and-migration</code>, <code>test-driven-development</code>, <code>anti-slop-engineering</code> (+ <code>capacitor-mobile</code>)</td>
+      <td><code>api-and-interface-design</code>, <code>deprecation-and-migration</code>, <code>test-driven-development</code>, <code>evidence-and-decisions</code> (+ <code>capacitor-mobile</code>)</td>
       <td><code>code-reviewer</code></td>
       <td>Dual-version contract schema/tests, <code>DEC-*</code>, sunset Issue</td>
       <td><code>full</code></td>
@@ -131,7 +131,7 @@
     <tr>
       <td><strong>Documentation update</strong></td>
       <td>Verify claims against code and Git; preserve superseded ADRs</td>
-      <td><code>documentation-and-adrs</code>, <code>doubt-driven-development</code>, <code>anti-slop-engineering</code></td>
+      <td><code>documentation-and-adrs</code>, <code>doubt-driven-development</code>, <code>evidence-and-decisions</code></td>
       <td>None</td>
       <td>Updated docs + in-place <code>superseded</code> ADR lineage if needed</td>
       <td><code>focused</code></td>
@@ -139,7 +139,7 @@
     <tr>
       <td><strong>Release preparation</strong></td>
       <td>Freeze scope, burn down P0s, run regression and a go/no-go gate</td>
-      <td><code>planning-and-task-breakdown</code>, <code>shipping-and-launch</code>, <code>observability-and-instrumentation</code>, <code>anti-slop-engineering</code></td>
+      <td><code>planning-and-task-breakdown</code>, <code>shipping-and-launch</code>, <code>observability-and-instrumentation</code>, <code>evidence-and-decisions</code></td>
       <td>Parallel <code>/ship-check</code> fan-out (<code>code-reviewer</code>, <code>security-auditor</code>, <code>test-engineer</code>) + targeted a11y/perf re-checks</td>
       <td>Frozen milestone, deferred <code>v1.1</code> Issues, tested rollback, Go/No-Go report</td>
       <td><code>full</code> (P0s) / <code>focused</code> (P1s)</td>
@@ -148,13 +148,13 @@
 </table>
 </div>
 
-<p class="note">Used in lessons: <a href="../lessons/0001-orient-before-you-change.html">1 Orient</a> (onboarding, assessment, docs) · <a href="../lessons/0002-define-and-plan.html">2 Define &amp; plan</a> (idea, feature, architecture) · <a href="../lessons/0003-change-shared-contracts.html">3 Contracts</a> (database, API) · <a href="../lessons/0004-investigate-evaluate-refactor.html">4 Investigate</a> (bug, refactor) · <a href="../lessons/0005-quality-gates-and-anti-slop.html">5 Quality</a> (audits) · <a href="../lessons/0006-systems-and-release.html">6 Release</a> (release)</p>
+<p class="note">Used in lessons: <a href="../lessons/0001-orient-before-you-change.html">1 Orient</a> (onboarding, assessment, docs) · <a href="../lessons/0002-define-and-plan.html">2 Define &amp; plan</a> (idea, feature, architecture) · <a href="../lessons/0003-change-shared-contracts.html">3 Contracts</a> (database, API) · <a href="../lessons/0004-investigate-evaluate-refactor.html">4 Investigate</a> (bug, refactor) · <a href="../lessons/0005-quality-gates-and-evidence.html">5 Quality</a> (audits) · <a href="../lessons/0006-systems-and-release.html">6 Release</a> (release)</p>
 
 <nav class="pager" aria-label="Reference pages">
   <a href="../index.html">← Course home</a>
   <a href="skills-personas.html">Skills &amp; personas</a>
   <a href="knowledge-architecture.html">Knowledge</a>
-  <a href="anti-slop.html">Anti-Slop</a>
+  <a href="evidence-and-decisions.html">Evidence and decisions</a>
   <a href="glossary.html">Glossary</a>
 </nav>
 </main>

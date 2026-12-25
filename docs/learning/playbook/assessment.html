@@ -14,7 +14,7 @@
   <a href="lessons/0002-define-and-plan.html">2 Define &amp; plan</a>
   <a href="lessons/0003-change-shared-contracts.html">3 Contracts</a>
   <a href="lessons/0004-investigate-evaluate-refactor.html">4 Investigate</a>
-  <a href="lessons/0005-quality-gates-and-anti-slop.html">5 Quality</a>
+  <a href="lessons/0005-quality-gates-and-evidence.html">5 Quality</a>
   <a href="lessons/0006-systems-and-release.html">6 Release</a>
   <a href="reference/decision-tree.html">Reference</a>
   <a href="assessment.html" aria-current="page">Assessment</a>
@@ -191,7 +191,7 @@
   </div>
 
   <div class="quiz" data-id="fa-q16" data-answer="A">
-    <p class="q"><span class="tag">Q16 · Anti-Slop lifecycle · Lesson 5</span>During Step 2 (<code>Argue</code>) of a security-sensitive invitation feature, the Challenger surfaces a genuine security/product policy ambiguity: can an invite link be accepted by a different email address? What is the correct outcome?</p>
+    <p class="q"><span class="tag">Q16 · Evidence lifecycle · Lesson 5</span>During Step 2 (<code>Argue</code>) of a security-sensitive invitation feature, the Challenger surfaces a genuine security/product policy ambiguity: can an invite link be accepted by a different email address? What is the correct outcome?</p>
     <ol class="opts">
       <li>Log it as Human Decision Required; raise a <code>human-review-required</code> <code>DEC-*</code></li>
       <li>The Author quietly picks the most convenient option, marked Accepted</li>
@@ -252,10 +252,10 @@
   <table>
     <thead><tr><th>Score</th><th>Level</th><th>What it means</th></tr></thead>
     <tbody>
-      <tr><td><strong>90–100</strong> (18–20 correct)</td><td><strong>Principal Practitioner</strong></td><td>Ready to lead multi-agent, Anti-Slop workflows across Claude Code and Antigravity, triage releases, and enforce invariants safely.</td></tr>
+      <tr><td><strong>90–100</strong> (18–20 correct)</td><td><strong>Principal Practitioner</strong></td><td>Ready to lead multi-agent, evidence-backed workflows across Claude Code and Antigravity, triage releases, and enforce invariants safely.</td></tr>
       <tr><td><strong>75–89</strong> (15–17 correct)</td><td><strong>Solid Operator</strong></td><td>Strong grasp of core workflows. Review missed questions (especially RLS, ADR superseding, or persona boundaries) before running high-risk <code>full</code> mode tasks.</td></tr>
       <tr><td><strong>60–74</strong> (12–14 correct)</td><td><strong>Developing</strong></td><td>Understands the basics but still risks common traps: mixing refactors with bugfixes, skipping <code>Shadow</code> mode, or duplicating task state. Re-study the relevant scenarios.</td></tr>
-      <tr><td><strong>Below 60</strong> (fewer than 12)</td><td><strong>Foundation Needed</strong></td><td>Re-read Scenarios 1, 5, 9, 15, 16, and 17 (Lessons <a href="lessons/0001-orient-before-you-change.html">1</a>, <a href="lessons/0003-change-shared-contracts.html">3</a>, <a href="lessons/0005-quality-gates-and-anti-slop.html">5</a>) and the <a href="reference/decision-tree.html">reference pages</a> before applying the workflow to production code.</td></tr>
+      <tr><td><strong>Below 60</strong> (fewer than 12)</td><td><strong>Foundation Needed</strong></td><td>Re-read Scenarios 1, 5, 9, 15, 16, and 17 (Lessons <a href="lessons/0001-orient-before-you-change.html">1</a>, <a href="lessons/0003-change-shared-contracts.html">3</a>, <a href="lessons/0005-quality-gates-and-evidence.html">5</a>) and the <a href="reference/decision-tree.html">reference pages</a> before applying the workflow to production code.</td></tr>
     </tbody>
   </table>
 </section>
@@ -307,11 +307,11 @@
 </div>
 
 <div class="decide" data-id="fa-d2">
-  <div class="prompt"><strong>Parts 3–4 · Skills, personas, and mode.</strong> Which skills and personas are essential, optional, or unnecessary? Which Anti-Slop mode(s) apply, and why?</div>
+  <div class="prompt"><strong>Parts 3–4 · Skills, personas, and mode.</strong> Which skills and personas are essential, optional, or unnecessary? Which evidence mode(s) apply, and why?</div>
   <div class="expert">
     <p><strong>3. Skills and personas.</strong></p>
     <ul>
-      <li><strong>Essential skills:</strong> <code>interview-me</code>, <code>idea-refine</code>, <code>spec-driven-development</code>, <code>planning-and-task-breakdown</code>, <code>api-and-interface-design</code>, <code>documentation-and-adrs</code>, <code>doubt-driven-development</code>, <code>incremental-implementation</code>, <code>test-driven-development</code>, <code>security-and-hardening</code>, <code>frontend-ui-engineering</code>, <code>browser-testing-with-devtools</code>, <code>anti-slop-engineering</code>, <code>git-workflow-and-versioning</code>, <code>shipping-and-launch</code>.</li>
+      <li><strong>Essential skills:</strong> <code>interview-me</code>, <code>idea-refine</code>, <code>spec-driven-development</code>, <code>planning-and-task-breakdown</code>, <code>api-and-interface-design</code>, <code>documentation-and-adrs</code>, <code>doubt-driven-development</code>, <code>incremental-implementation</code>, <code>test-driven-development</code>, <code>security-and-hardening</code>, <code>frontend-ui-engineering</code>, <code>browser-testing-with-devtools</code>, <code>evidence-and-decisions</code>, <code>git-workflow-and-versioning</code>, <code>shipping-and-launch</code>.</li>
       <li><strong>Optional / scoped:</strong> <code>capacitor-mobile</code> (mobile submission slice), <code>accessibility-engineering</code> (grading/submission UI), <code>observability-and-instrumentation</code> (AI hint latency/quota logs).</li>
       <li><strong>Unnecessary:</strong> <code>performance-optimization</code> (unless an audit flags bottlenecks), <code>deprecation-and-migration</code> (new endpoints, unless they replace active ones).</li>
       <li><strong>Essential personas:</strong> <code>security-auditor</code> (RLS, unpublished grade isolation, prompt injection on uploaded rubrics), <code>code-reviewer</code>, <code>test-engineer</code> (negative auth and 1-hint limit tests). <strong>Optional:</strong> <code>accessibility-auditor</code> (teacher grading table, student submission form).</li>
@@ -378,7 +378,7 @@
 <h2>Go deeper</h2>
 <ul class="sources">
   <li>The original questions and challenge: <a href="../engineering-playbook-20-scenarios.md">playbook Part V</a>.</li>
-  <li>Reference: <a href="reference/decision-tree.html">decision tree</a> · <a href="reference/skills-personas.html">skills &amp; personas</a> · <a href="reference/knowledge-architecture.html">knowledge architecture</a> · <a href="reference/anti-slop.html">Anti-Slop</a> · <a href="reference/glossary.html">glossary</a></li>
+  <li>Reference: <a href="reference/decision-tree.html">decision tree</a> · <a href="reference/skills-personas.html">skills &amp; personas</a> · <a href="reference/knowledge-architecture.html">knowledge architecture</a> · <a href="reference/evidence-and-decisions.html">evidence and decisions</a> · <a href="reference/glossary.html">glossary</a></li>
 </ul>
 
 <p class="ask">Want your challenge answer graded? Paste it in the chat. For example: "grade my parts 5–7 against the expert solution."</p>
