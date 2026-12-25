@@ -6,7 +6,7 @@ Sources:
 - Article: "The AI-native SDLC playbook" https://claude.com/resources/articles/the-ai-native-sdlc-playbook
 
 ## Status (2026-12-20)
-Tasks 0–5 done, one commit each on `claude/wonderful-darwin-jhaefz`. DEC-001 is `Proposed` until a human accepts it. "Later" is not started.
+Tasks 0–5 done, one commit each on `claude/wonderful-darwin-jhaefz`. DEC-001 was accepted by @DaRkS0 on 2026-12-25. "Later" is not started.
 
 Company figures in these sources are the authors' claims, not verified evidence. Extend existing skills; anti-slop builds on the other skills and never overrides them. Each task is one small PR to DaRkS0/my-agent-skills main.
 
