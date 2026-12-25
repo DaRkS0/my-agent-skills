@@ -99,6 +99,7 @@ const USER_INVOKED_COMMAND_SKILLS = new Set([
   'onboard',
   'planer',
   'retro',
+  'pr',
   'review',
   'ship-check',
   'spec',

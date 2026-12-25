@@ -6,7 +6,7 @@ A file-by-file guide to what lives where in `agent-skills` and what each part do
 
 ```text
 You (or a command skill)          ← the WHEN: orchestration
-  │   /spec /planer /build /test /review /code-simplify /ship-check /constraints /a11y /webperf /mutate
+  │   /spec /planer /build /test /review /code-simplify /ship-check /constraints /a11y /webperf /mutate /pr
   │   /onboard /fix /feature /retro  (end-to-end chains of the commands and skills above)
   ▼
 Workflow skills (skills/<name>/)  ← the HOW: steps, exit criteria, verification
@@ -42,7 +42,8 @@ The same skills run at different moments of a change. Knowing the moment tells y
 | Every tool call (optional) | Block the few rules with no exceptions: protected files, production deploys, credentials | `hooks/guard.sh` (see `hooks/GUARD.md`) |
 | Every edit (seconds) | Fast checks: types, lint, secrets | `npm run check:fast` from `CONSTRAINTS.md` |
 | Every task (one commit) | Failing test first, code, full suite, build, mutation gate when configured | `/build`, `test-driven-development`, `incremental-implementation`, `check:task` (incl. `/mutate`) |
-| Every PR (one sub-issue) | One review of the finished change, then the PR body | `/review`, `/ship-check`, `anti-slop-engineering` (`focused` or `full` by Merge Danger), `git-workflow-and-versioning` |
+| Every PR (one sub-issue) | One review of the finished change, then the PR body | `/review`, `/ship-check`, then `/pr`, which uses `anti-slop-engineering` (`focused` or `full` by Merge Danger) when the change is risky or needs a decision |
+| Writing an issue | Show the problem, then explain each decision with ups, downs and a recommendation | `anti-slop-engineering` `issue` mode; `planning-and-task-breakdown` when the issues are the tasks of a plan |
 | End of a part / milestone | Look across what shipped | `/mutate full`, `anti-slop-engineering` `audit` mode, `documentation-and-adrs` drift check |
 | Release | Go/no-go, rollback, monitoring | `shipping-and-launch`, `observability-and-instrumentation`, `/ship-check` |
 | On a schedule (nightly) | Slow, project-wide checks | `check:mutation:full`, `check:full` (Semgrep, osv-scanner) in CI |
@@ -112,7 +113,7 @@ Each directory holds a `SKILL.md` with `name` and `description` frontmatter. An 
 | | `observability-and-instrumentation` | Logs, metrics, traces, alerts |
 | | `shipping-and-launch` | Pre-launch checklist, rollback, go/no-go; agents prepare the release, a human runs the production deploy |
 
-### `skills/` — command skills (15, user-invoked only)
+### `skills/` — command skills (16, user-invoked only)
 
 These set `disable-model-invocation: true`, so they run only when you type them. Each one chains workflow skills or personas; `/onboard`, `/fix` and `/feature` chain whole commands into one end-to-end flow, and `/retro` looks back over what already shipped. Use `/agent-skills:<name>` where the host has a built-in with the same name (for example `/review`).
 
@@ -126,6 +127,7 @@ These set `disable-model-invocation: true`, so they run only when you type them.
 | `/code-simplify` | `code-simplification` |
 | `/constraints` | `constraint-driven-development`; sub-commands `check`, `guard`, `ratchet` |
 | `/ship-check` | Parallel fan-out to `code-reviewer`, `security-auditor`, `test-engineer` → go/no-go → anti-slop PR body |
+| `/pr` | Opens or updates the branch's PR. Small, easy-to-undo change with nothing to decide → short body, no anti-slop. Anything else → `anti-slop-engineering`. Then checks for conflicts with the base and overlap with other open PRs. `draft`, `text` and `full` change what it does; never merges |
 | `/a11y` | `accessibility-auditor` persona |
 | `/webperf` | `web-performance-auditor` persona |
 | `/mutate` | `mutation-testing`: kill-rate gate on changed lines; `files` for whole changed files, `full` for the whole project, `setup` to add Stryker |
@@ -218,7 +220,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | Path | What it is |
 |---|---|
 | `engineering-playbook-20-scenarios.md` / `.pdf` | Full playbook: 20 real-world scenarios applying skills, personas, and anti-slop |
-| `scenarios-field-guide.md` | Copy-paste field guide of 52 scenarios: the 20 playbook scenarios condensed, plus 32 everyday operations (opening a PR, review comments, issue maps, pruning `AGENTS.md`, mutation testing, `/retro`, guard hooks, `REVIEW.md`, picking a skill, browser UI bugs, slow pages, accessibility, incidents, leaked secrets, major upgrades, glossary and standards, adding tests, CI speed, mobile and versioned releases, capturing decisions, moving from the old skill layout, updating to a new skill version, unifying a codebase, brownfield rollout, …). Its decision tree and Quick Index map every scenario to skills, commands, personas and mode |
+| `scenarios-field-guide.md` | Copy-paste field guide of 53 scenarios: the 20 playbook scenarios condensed, plus 33 everyday operations (opening a PR, writing an issue that needs a decision, review comments, issue maps, pruning `AGENTS.md`, mutation testing, `/retro`, guard hooks, `REVIEW.md`, picking a skill, browser UI bugs, slow pages, accessibility, incidents, leaked secrets, major upgrades, glossary and standards, adding tests, CI speed, mobile and versioned releases, capturing decisions, moving from the old skill layout, updating to a new skill version, unifying a codebase, brownfield rollout, …). Its decision tree and Quick Index map every scenario to skills, commands, personas and mode |
 | `playbook/` | Interactive HTML course built from the playbook (`index.html`, `lessons/`, `reference/`, `assessment.html`) |
 | `agent-factory-design.md` | Proposed design for unattended issue-to-PR agents |
 
@@ -239,7 +241,8 @@ These are not part of this repo. Skills write them into the project you're worki
 | `stryker.config.mjs`, `scripts/mutation-gate.mjs`, `check:mutation` / `check:mutation:files` / `check:mutation:full` npm scripts | `/mutate setup`, `mutation-testing` |
 | `reports/mutation/` (`gate.html`, `mutation.html`, `mutation.json`, `summary.md`; gitignored) | `/mutate`, `check:mutation`: the kill-rate gate's reports, written even when the gate fails |
 | `.engineering/` vault foundations (`INDEX.md`, `ARCHITECTURE.md`, `OWNERSHIP.md`, `invariants/registry.md`, `changes/CHG-*`) | `anti-slop-engineering` (or `/onboard`), only when the repo opts in through `onboarding` |
-| `.engineering/artifacts/<pr-or-issue>/` (gitignored; published on the `engineering-artifacts` branch) | `anti-slop-engineering`: staged screenshots and evidence notes for a PR |
+| `.engineering/artifacts/<pr-or-issue>/` (gitignored; published on the `engineering-artifacts` branch) | `anti-slop-engineering`: staged screenshots and evidence notes for a PR or an issue |
 | `REVIEW.md` (project root) | Humans approve (the tech lead owns it); `code-review-and-quality` and `/retro` propose changes |
 | `.claude/hooks/guard.sh`, `.claude/guard.conf` | You copy them from `hooks/` (see `hooks/GUARD.md`); agents never edit them |
-| PR body (not a file) | `anti-slop-engineering`, `/ship-check`, `/fix`, `/feature`: intent, evidence on clean `HEAD`, Merge Danger and risk level, and diagrams or tables from `visual-evidence.md` for schema, flow, contract, and behaviour changes |
+| Issue body (not a file) | `anti-slop-engineering` `issue` mode: plain summary, the problem shown with real evidence, each decision with ups, downs and a recommendation |
+| PR body (not a file) | `/pr` (short body for a small change), `anti-slop-engineering`, `/ship-check`, `/fix`, `/feature`: intent, evidence on clean `HEAD`, Merge Danger and risk level, and diagrams or tables from `visual-evidence.md` for schema, flow, contract, and behaviour changes |

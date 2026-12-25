@@ -45,7 +45,7 @@ agy plugin list
 
 ## Lifecycle Slash Commands
 
-All 15 lifecycle commands ship directly inside `skills/` as user-invoked skills (`disable-model-invocation: true`), so `agy plugin install` registers them natively alongside the workflow skills — no separate installer script and no TOML conversion issues:
+All 16 lifecycle commands ship directly inside `skills/` as user-invoked skills (`disable-model-invocation: true`), so `agy plugin install` registers them natively alongside the workflow skills — no separate installer script and no TOML conversion issues:
 
 | Command skill | Antigravity invocation | Purpose |
 |---|---|---|
@@ -59,9 +59,12 @@ All 15 lifecycle commands ship directly inside `skills/` as user-invoked skills 
 | `constraints` | `/agent-skills:constraints` | Define and enforce `CONSTRAINTS.md` (`check`, `guard`, `ratchet`) |
 | `a11y` | `/agent-skills:a11y` | Accessibility audit via `accessibility-auditor` |
 | `webperf` | `/agent-skills:webperf` | Web performance audit via `web-performance-auditor` |
+| `mutate` | `/agent-skills:mutate` | Mutation testing on the changed lines (add `files`, `full` or `setup`) |
+| `pr` | `/agent-skills:pr` | Open or update the branch's pull request: short body for a small change, anti-slop evidence when it needs it |
 | `onboard` | `/agent-skills:onboard` | Read-only first session in an unfamiliar repo: stack and command baseline, module/auth map, proposed foundations |
 | `fix` | `/agent-skills:fix` | Fix a bug end to end: reproduce, root cause, regression test, minimal fix, anti-slop PR body |
 | `feature` | `/agent-skills:feature` | Build a feature end to end: spec → plan → build → `/ship-check` → anti-slop PR body |
+| `retro` | `/agent-skills:retro` | Read-only look back at shipped work that proposes a rule, check or eval for each repeated mistake |
 
 Because each command skill sets `disable-model-invocation: true`, only you can invoke it explicitly; automatic intent routing continues to target the 29 workflow skills underneath.
 

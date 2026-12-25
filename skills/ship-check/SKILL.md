@@ -77,7 +77,7 @@ On GO, invoke the anti-slop-engineering skill to write the PR body. Reuse what t
 - **Decisions:** each acknowledged risk becomes a `human-review-required` decision. The agent does not accept its own risk.
 - **Challenge:** the Phase A reports are fresh-context reviews of the change; cite them instead of starting another challenger. When the fan-out was skipped and the mode is `full`, run the skill's own challenge step.
 
-Summarise the specialist reports in the PR body; don't paste them in. Append the PR body after the Ship Decision. Open the pull request only if the user asked for it, and never merge it.
+Summarise the specialist reports in the PR body; don't paste them in. Append the PR body after the Ship Decision. Open the pull request only if the user asked for it, and never merge it; otherwise point them to `/pr`, which publishes this body.
 
 ## Rules
 

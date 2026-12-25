@@ -175,6 +175,7 @@ When the user wants a whole workflow rather than one skill, point them to the co
 
 - `/feature`: an idea or spec through spec, quality bar, plan, build and ship gate to a review-ready PR
 - `/fix`: a bug through reproduction, proven root cause, regression test and minimal fix to a review-ready PR
+- `/pr`: a finished branch to an open pull request, with a short body for a small change and the evidence package when it is risky or needs a decision
 - `/onboard`: a read-only first pass over an unfamiliar repo (stack, command baseline, module and auth map, proposed foundations)
 - `/retro`: a read-only look back over recent commits, merged PR reviews and issues that proposes a rule, check or eval for each recurring mistake
 

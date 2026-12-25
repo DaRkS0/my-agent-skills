@@ -1,6 +1,6 @@
-# 52 Scenarios: Field Guide
+# 53 Scenarios: Field Guide
 
-> **Scope:** A condensed, copy-paste companion to [The Complete Engineering Playbook: 20 Practical Scenarios](engineering-playbook-20-scenarios.md), plus 32 everyday operations (scenarios 21–52, Part G) that the full playbook doesn't cover. Each scenario is mapped to the **29 workflow skills**, the **15 command skills**, the **5 personas**, and the `anti-slop-engineering` modes (`full` / `focused` / `onboarding` / `audit`). Where this guide and a skill disagree, the skill wins.
+> **Scope:** A condensed, copy-paste companion to [The Complete Engineering Playbook: 20 Practical Scenarios](engineering-playbook-20-scenarios.md), plus 33 everyday operations (scenarios 21–53, Part G) that the full playbook doesn't cover. Each scenario is mapped to the **29 workflow skills**, the **16 command skills**, the **5 personas**, and the `anti-slop-engineering` modes (`full` / `focused` / `onboarding` / `audit` / `issue`). Where this guide and a skill disagree, the skill wins.
 > **Designed for:** Quick lookup: pick your scenario, copy the prompt, follow the chain. For the reasoning behind each step, read the full playbook.
 > **Example stack:** SvelteKit 5 · TypeScript · Tailwind v4 · Node.js · Supabase Postgres · external AI · Capacitor (an LMS with scanned PDF textbooks, an AI student assistant, and subscriptions).
 
@@ -75,7 +75,8 @@ What are you facing?
     ├── "Old SPEC.md, tasks/, docs/intent"     → S49 Legacy layout       (focused)
     ├── "We updated the skills, now what?"     → S50 New skill version   (onboarding → focused)
     ├── "Make old code follow the new rules"   → S51 Unify the codebase  (focused / full)
-    └── "Adopt the skills on a legacy repo"    → S52 Brownfield rollout  (read-only → by Merge Danger)
+    ├── "Adopt the skills on a legacy repo"    → S52 Brownfield rollout  (read-only → by Merge Danger)
+    └── "Write an issue / need a decision"     → S53 Issue + decisions   (issue)
 ```
 
 ---
@@ -94,9 +95,10 @@ What are you facing?
 | **`focused`** | Small bugfixes, isolated tweaks, doc cleanups | No `CHG-*` or standalone `DEC-*`. Checks invariants and **always proves on `HEAD`**. 3-part PR (Intent, Evidence, Decisions/Risks only if any). |
 | **`onboarding`** | First-time opt-in (existing or new repo) | Read-only inspection. Proposes `.engineering/`, `Proposed` invariants, and `OWNERSHIP.md` for human approval. |
 | **`audit`** / Assessment | Audits, reviews, evaluations | Read-only. Pinned SHA. **Zero code edits.** `anti-slop-engineering` `audit` mode separates confirmed defects from inferred risks. Fixes come later in `full` or `focused` mode. |
+| **`issue`** | Reporting a problem, asking for a decision | Plain summary, the problem shown with real evidence, then each decision with ups, downs and a recommendation. No code edits. |
 
 **Command shortcuts** (user-invoked command skills; use `/agent-skills:<name>` where a host has a built-in with the same name, e.g. `/review`):
-`/spec` → `spec-driven-development` · `/planer` → `planning-and-task-breakdown` · `/build` → `incremental-implementation` + `test-driven-development` · `/test` → TDD / Prove-It · `/review` → `code-review-and-quality` · `/code-simplify` → `code-simplification` · `/constraints` → `constraint-driven-development` · `/ship-check` → persona fan-out + go/no-go + anti-slop PR body · `/a11y` → `accessibility-auditor` · `/webperf` → `web-performance-auditor` · `/mutate` → `mutation-testing` (`setup` / changed files / `full`) · `/onboard` → read-only first session · `/fix` → bug end to end · `/feature` → spec to PR body · `/retro` → look back at what shipped and propose a rule, check or eval for each repeated mistake (read-only)
+`/spec` → `spec-driven-development` · `/planer` → `planning-and-task-breakdown` · `/build` → `incremental-implementation` + `test-driven-development` · `/test` → TDD / Prove-It · `/review` → `code-review-and-quality` · `/code-simplify` → `code-simplification` · `/constraints` → `constraint-driven-development` · `/ship-check` → persona fan-out + go/no-go + anti-slop PR body · `/pr` → open or update the PR (short body for a small change, anti-slop when it needs evidence or a decision) · `/a11y` → `accessibility-auditor` · `/webperf` → `web-performance-auditor` · `/mutate` → `mutation-testing` (changed lines by default / `files` / `full` / `setup`) · `/onboard` → read-only first session · `/fix` → bug end to end · `/feature` → spec to PR body · `/retro` → look back at what shipped and propose a rule, check or eval for each repeated mistake (read-only)
 
 **The 7 steps (`full`):**
 ```text
@@ -838,7 +840,7 @@ and assign disjoint file ownership per track.
 
 # PART G — EVERYDAY OPERATIONS
 
-Scenarios 21–52 are the routine moves between the big scenarios above. They aren't in the full playbook; each one points to the skill that owns the rule.
+Scenarios 21–53 are the routine moves between the big scenarios above. They aren't in the full playbook; each one points to the skill that owns the rule.
 
 ## Scenario 21: Opening a Pull Request
 
@@ -846,29 +848,38 @@ Scenarios 21–52 are the routine moves between the big scenarios above. They ar
 
 **Skill Chain:**
 ```text
-/ship-check (persona fan-out → go/no-go) ──► anti-slop-engineering (focused or full) ──► git-workflow-and-versioning (push, open PR)
+[risky or production-bound] /ship-check (persona fan-out → go/no-go)
+──► /pr ──► small change: short body, no anti-slop
+        └─► anything else: anti-slop-engineering (focused or full)
 ```
 
 **Steps:**
-1. **Finish the change first.** Anti-slop writes **one** PR body for the finished branch, not one per task. Bodies written mid-branch go stale at the next commit.
-2. **Run `/ship-check`** on the branch. It fans out `code-reviewer`, plus `security-auditor` and `test-engineer` when the change touches their area, then gives GO or NO-GO.
-3. **On GO**, anti-slop picks the mode from **Merge Danger**: `focused` (3 parts) for an isolated, easy-to-revert change; `full` (7 sections, human merge decision) for a one-way door or a wide blast radius. It also states the **risk level** (`exploration`, `routine`, `critical`), which tells the reviewer how closely to read.
-4. **Evidence names the PR head commit.** Tests, build and `/mutate` results are from the commit being merged, on clean `HEAD`.
-5. **Push and open the PR** with that body. Agents never merge.
+1. **Finish the change first.** Write **one** PR body for the finished branch, not one per task. Bodies written mid-branch go stale at the next commit.
+2. **A small change** (docs, a rename, tests only, or a fix of about 30 lines in one module that is easy to undo and leaves nothing to decide) goes straight to `/pr`. It writes a short body and doesn't load anti-slop.
+3. **For anything else, run `/ship-check` first.** It fans out `code-reviewer`, plus `security-auditor` and `test-engineer` when the change touches their area, then gives GO or NO-GO.
+4. **On GO, run `/pr`.** It publishes the body anti-slop wrote. Anti-slop picks the mode from **Merge Danger**: `focused` (3 parts) for an isolated, easy-to-revert change; `full` (7 sections, human merge decision) for a one-way door or a wide blast radius. It also states the **risk level** (`exploration`, `routine`, `critical`), which tells the reviewer how closely to read.
+5. **Decisions are questions, not jargon.** Each one shows the question and the recommended option; opening it shows the ups and downs of every option.
+6. **Evidence names the PR head commit.** Tests, build and `/mutate` results are from the commit being merged, on clean `HEAD`.
+7. **`/pr` checks the result:** conflicts with the base, files shared with other open PRs, and whether CI really ran. Agents never merge.
 
 **Copy-Paste Prompt:**
 ```text
-Run /ship-check on this branch against origin/main. If GO, write the PR body with
-anti-slop-engineering, choosing focused or full from Merge Danger, with evidence run
-on the current HEAD commit (tests, build, check:mutation if configured). Then push and
-open the PR. Do not merge.
+/pr
+```
+
+For a risky or production-bound change:
+```text
+Run /ship-check on this branch against origin/main. If GO, run /pr with that body, with
+evidence from the current HEAD commit (tests, build, check:mutation if configured).
+Do not merge.
 ```
 
 **Personas:** whatever `/ship-check` picks for what the change touches.
 
 **Done Looks Like:**
-- A PR body whose Evidence line names the head commit
-- Merge Danger stated (door + blast radius + risk level), and the mode follows from it
+- A PR body whose evidence names the head commit
+- Small change: a body you can read in under a minute. Anything else: Merge Danger stated (door + blast radius + risk level), and the mode follows from it
+- Conflicts and overlaps with other open PRs named, or "none"
 - NO-GO means no PR body: blockers listed instead
 
 ---
@@ -910,7 +921,7 @@ questions; don't change code for preferences without asking me.
 
 **Skill Chain:**
 ```text
-per sub-issue: /build (or /feature #N) ──► /ship-check ──► anti-slop PR body
+per sub-issue: /build (or /feature #N) ──► /ship-check ──► /pr
 per part:      /mutate full + anti-slop-engineering audit (optional checkpoint)
 ```
 
@@ -923,7 +934,7 @@ per part:      /mutate full + anti-slop-engineering audit (optional checkpoint)
 **Copy-Paste Prompt:**
 ```text
 Take sub-issue #<N> from map #<map>. Plan its tasks, then /build them one commit each.
-When all tasks pass, run /ship-check and write the anti-slop PR body that closes #<N>.
+When all tasks pass, run /ship-check, then /pr #<N> so the PR closes it.
 Don't start the next sub-issue in this branch.
 ```
 
@@ -931,7 +942,7 @@ Don't start the next sub-issue in this branch.
 
 **Done Looks Like:**
 - Each sub-issue has exactly one PR that closes it
-- No anti-slop body written per task or per part
+- No PR body written per task or per part
 
 ---
 
@@ -1024,11 +1035,19 @@ until I say yes.
 ```
 
 **Steps:**
-1. **`/mutate setup`** (JS/TS projects): installs Stryker and the Vitest or Jest runner, writes `stryker.config.mjs` (HTML + JSON reports, 85/90 thresholds, incremental mode), copies `scripts/mutation-gate.mjs`, and adds `check:mutation`, `check:mutation:full` and the `check:task` hookup.
+1. **`/mutate setup`** (JS/TS projects): installs Stryker and the Vitest or Jest runner, writes `stryker.config.mjs` (HTML + JSON reports, 85/90 thresholds, incremental mode), copies `scripts/mutation-gate.mjs`, and adds `check:mutation`, `check:mutation:files`, `check:mutation:full` and the `check:task` hookup. A project that copied an older gate needs the new `mutation-gate.mjs` and the `check:mutation:files` script; run `/mutate` and it offers the update.
 2. **Leave data out of `mutate`:** i18n dictionaries, fixtures, generated clients and files only end-to-end tests reach get excluded once, at setup, with the reason in `CONSTRAINTS.md`. Otherwise one dictionary can hold most of the mutants and lift the score without proving anything.
-3. **Run `/mutate`** on the files changed since `origin/main`. Bands: below 85% **FAIL**, 85–90% **PASS (below target)**, 90% and above **PASS**.
+3. **Run `/mutate`.** Pick how much to test:
+
+   | Command | Tests | Use it |
+   |---|---|---|
+   | `/mutate` | Only the lines changed since `origin/main`, committed or not | By default. `/build` runs the same mode on each task's uncommitted edits |
+   | `/mutate files` | Every line of each changed file | When an edit sits inside a longer condition or block, which the default mode doesn't re-test as a whole. Can take hours on large files |
+   | `/mutate full` | The whole project | Nightly, or at the end of a milestone |
+
+   Bands: below 85% **FAIL**, 85–90% **PASS (below target)**, 90% and above **PASS**.
 4. **Read the reports:** `reports/mutation/gate.html` opens on the uncaught mutants, worst file first, each as a before/after diff of its line; `summary.md` lists them by file for the PR body. If its summary says one file holds most of the mutants, read the score without it first. The gate rewrites these files every run, so copy the folder to `.engineering/artifacts/<pr-or-issue>/` to keep a run as evidence.
-5. **Legacy code below 85%:** keep the 85% gate on changed files, and record today's project-wide score as a floor with `/constraints ratchet` so it can only rise.
+5. **Legacy code below 85%:** keep the 85% gate on changed lines, and record today's project-wide score as a floor with `/constraints ratchet` so it can only rise.
 6. **Add the nightly `check:mutation:full`** and the CI steps from the skill.
 
 **Copy-Paste Prompt:**
@@ -1039,7 +1058,7 @@ until I say yes.
 **Personas:** none (`test-engineer` if you want help writing the missing tests).
 
 **Done Looks Like:**
-- `npm run check:task` includes the mutation gate
+- `npm run check:task` includes the mutation gate on changed lines
 - The first report exists and lists killed and surviving mutants
 
 ---
@@ -1060,7 +1079,7 @@ mutation-testing (classify each survivor) ──► test-driven-development (kil
    - **Equivalent mutant** (same behavior either way): simplify the code, or add `// Stryker disable next-line <mutator>: <reason>`.
    - **Dead code:** delete it.
 3. **Never lower the 85% threshold** to make it pass. `/constraints guard` flags a lowered threshold and new `Stryker disable` comments.
-4. **Re-run `/mutate`** and put the new score in the PR evidence.
+4. **Re-run `/mutate` in the same mode** and put the new score and the mode in the PR evidence: a score on changed lines says nothing about the rest of the file. `NOT RUN` means nothing was there to test; it is not a pass.
 
 **Copy-Paste Prompt:**
 ```text
@@ -1072,7 +1091,7 @@ mutant), then re-run /mutate. Don't add Stryker disable comments without asking 
 **Personas:** optional `test-engineer`.
 
 **Done Looks Like:**
-- Score at or above 85% on the changed files
+- Score at or above 85% on the changed lines (or on whole files, if you ran `/mutate files`)
 - Every disable comment has a reason a reviewer agreed with
 
 ---
@@ -1145,7 +1164,7 @@ stale ones, supersede any outdated ADR instead of editing it, and open a focused
 **Steps:**
 1. **No behavior change.** If you find a bug, write it down and fix it in a separate PR.
 2. **Simplify in small steps**, running the covering tests after risky changes and the full suite before each commit.
-3. **Run `/mutate`** on the touched files if configured: a simplification shouldn't lower the score.
+3. **Run `/mutate`** if configured (`/mutate files` when the change reshapes a whole function): a simplification shouldn't lower the score.
 
 **Copy-Paste Prompt:**
 ```text
@@ -1342,7 +1361,7 @@ using-agent-skills (find the phase) ──► one skill, or one end-to-end comma
    - **`/fix`**: bug → reproduction → proven root cause → regression test → minimal fix → PR body (the quiz timer).
    - **`/feature`**: idea or spec → spec → quality bar → plan → build → ship gate → PR body, with a human checkpoint after the spec and the plan (the highlight sharing).
    - **`/retro`**: read-only look back that proposes a rule, check or eval for each repeated mistake.
-4. **Single-step commands map to one skill** (`/spec`, `/planer`, `/build`, `/test`, `/review`, `/code-simplify`, `/constraints`, `/ship-check`, `/mutate`, `/webperf`, `/a11y`). The full table is in `docs/getting-started.md`, Using Commands. Use `/agent-skills:<name>` where the host has a built-in with the same name.
+4. **Single-step commands map to one skill** (`/spec`, `/planer`, `/build`, `/test`, `/review`, `/code-simplify`, `/constraints`, `/ship-check`, `/pr`, `/mutate`, `/webperf`, `/a11y`). The full table is in `docs/getting-started.md`, Using Commands. Use `/agent-skills:<name>` where the host has a built-in with the same name.
 5. **The core behaviors apply whatever runs:** state assumptions first, stop and ask when confused, push back on a bad approach, touch only what was asked, and finish with evidence against the Definition of Done, never "seems right".
 
 **Copy-Paste Prompt:**
@@ -1636,7 +1655,7 @@ test-engineer (coverage analysis, what to test) ──► /test (test-driven-dev
 1. **Discover the stack first.** Find the test framework, where tests live, how files are named, and the focused and full-suite commands from `package.json`, the README and CI. Never assume `npm test`.
 2. **Plan with `test-engineer`.** It reads the code, finds the public interface, and returns a coverage analysis with recommended tests by priority (Critical: data loss or security; High: core business logic). Cover the happy path, empty input, boundary values (zero, negative, the last day of the month), error paths and concurrency. Test at the lowest level that captures the behavior: pure proration math is a small unit test.
 3. **Write them by `references/writing-good-tests.md`.** Test state, not interactions; DAMP over DRY; real implementations, then fakes, stubs, and mocks last, only at boundaries; Arrange-Act-Assert; one concept per test; names that read like a spec.
-4. **Prove they would fail.** Tests written for existing code pass on the first run, which proves nothing yet. With Stryker set up (`/mutate setup`, Scenario 26), run `/mutate full`, which can be slow on a large repo (`/mutate` on changed files reports `NOT RUN` for a test-only change), and read this file's row: below 85% fails, 90% is the target. Kill each survivor by adding the missing assertion. Without Stryker, invert one condition by hand, run the suite, and restore the file.
+4. **Prove they would fail.** Tests written for existing code pass on the first run, which proves nothing yet. With Stryker set up (`/mutate setup`, Scenario 26), run `/mutate full`, which can be slow on a large repo (`/mutate` and `/mutate files` report `NOT RUN` for a test-only change, because no source line changed), and read this file's row: below 85% fails, 90% is the target. Kill each survivor by adding the missing assertion. Without Stryker, invert one condition by hand, run the suite, and restore the file.
 5. **Don't fix bugs in this PR.** A test that shows a real bug becomes a `/fix` with its own Prove-It reproduction test. This PR only adds tests.
 
 **Copy-Paste Prompt:**
@@ -1954,6 +1973,42 @@ characterization tests each needs. Say which gate each phase adds. Don't refacto
 
 ---
 
+## Scenario 53: Writing an Issue That Needs a Decision
+
+**Situation:** Students can go over their monthly AI limit by sending several questions at once. Fixing it is a product choice, and the person who has to choose doesn't read code.
+
+**Skill Chain:**
+```text
+[cause unknown] debugging-and-error-recovery ──► anti-slop-engineering (issue mode)
+──► a person picks an option ──► [lasting choice] documentation-and-adrs (DEC-*) ──► /fix or /feature #N
+```
+
+**Which skill writes the issue?** `anti-slop-engineering` in `issue` mode, for a problem report or a question someone must answer. It loads when you ask for an issue in plain words; there is no command to type. Issues that are only the tasks of a plan come from `planning-and-task-breakdown` (Scenario 7).
+
+**Steps:**
+1. **Search first.** If an open issue covers it, add the evidence there.
+2. **Reproduce it.** Run the real code and keep the output. If you can't, the issue says so and calls the cause suspected.
+3. **Show it near the top.** A screenshot for anything visible, otherwise a small "you should get / you get now" table or a few lines of real output. Each has a line saying what to look at.
+4. **Explain each decision simply:** what happens today, why it matters, 2–4 options with ups and downs (the recommended one has downs too), one recommendation, and how to answer (`1A`).
+5. **Code goes last.** File names and causes sit in a final section for whoever picks it up.
+6. **Images** go on the `engineering-artifacts` branch, never on a feature branch. Check them for names, emails and tokens first.
+
+**Copy-Paste Prompt:**
+```text
+Write a GitHub issue for this problem: <describe it>. Reproduce it first and show it with
+a screenshot or real output. Explain each decision we need in very simple words, with the
+ups and downs of every option and your recommendation. Show me the text before you post it.
+```
+
+**Personas:** none. **Mode:** `issue` (no code edits).
+
+**Done Looks Like:**
+- Someone who has never seen the code can answer by replying `1A` or `1B`
+- The evidence is real and names the commit it was checked on
+- Every option has at least one up and one down, and exactly one is recommended
+
+---
+
 ## Quick Index: Scenario → Skills → Command → Personas → Mode
 
 | # | Scenario | Key Skills | Command | Personas | Mode |
@@ -1978,13 +2033,13 @@ characterization tests each needs. Say which gate each phase adds. Don't refacto
 | 18 | ADR conflict | `doubt-driven-development`, `documentation-and-adrs` | — | opt. security | `full` |
 | 19 | New repo system | `anti-slop-engineering`, `ci-cd-and-automation`, `git-workflow-and-versioning` | `/constraints` | — | `onboarding` |
 | 20 | Release prep | `planning-and-task-breakdown`, `shipping-and-launch`, `observability-and-instrumentation` | `/ship-check` | `/ship-check` fan-out | `full` P0 / `focused` P1 |
-| 21 | Open a PR | `anti-slop-engineering`, `git-workflow-and-versioning` | `/ship-check` | `/ship-check` fan-out | by Merge Danger |
+| 21 | Open a PR | `git-workflow-and-versioning`, `anti-slop-engineering` (when the change needs it) | `/pr` (after `/ship-check` for a risky change) | `/ship-check` fan-out | by Merge Danger |
 | 22 | Review comments | `code-review-and-quality`, `test-driven-development` | `/review` | opt. reviewer | same as the PR |
-| 23 | Issue map | `planning-and-task-breakdown`, `incremental-implementation`, `anti-slop-engineering` | `/build` or `/feature` → `/ship-check` | `/ship-check` fan-out | per sub-issue |
+| 23 | Issue map | `planning-and-task-breakdown`, `incremental-implementation`, `anti-slop-engineering` | `/build` or `/feature` → `/ship-check` → `/pr` | `/ship-check` fan-out | per sub-issue |
 | 24 | Prune `AGENTS.md` | `context-engineering`, `documentation-and-adrs` | — | — | `focused` |
 | 25 | ADRs / glossary → `.engineering/` | `anti-slop-engineering`, `documentation-and-adrs` | — | — | `focused` (link) / `full` (move) |
 | 26 | Add mutation testing | `mutation-testing`, `constraint-driven-development` | `/mutate setup` | opt. test | `focused` |
-| 27 | Mutation gate fails | `mutation-testing`, `test-driven-development` | `/mutate` | opt. test | `focused` |
+| 27 | Mutation gate fails | `mutation-testing`, `test-driven-development` | `/mutate` (`files` for whole files) | opt. test | `focused` |
 | 28 | Bar was lowered | `constraint-driven-development` | `/constraints guard` | — | `focused` |
 | 29 | Doc drift | `documentation-and-adrs` | — | — | `focused` |
 | 30 | Simplify | `code-simplification` | `/code-simplify` | opt. reviewer | `focused` |
@@ -2010,6 +2065,7 @@ characterization tests each needs. Say which gate each phase adds. Don't refacto
 | 50 | Bring a project up to a new skill version | `context-engineering`, `anti-slop-engineering`, the new pieces one at a time | `/onboard`, then `/retro` | — | `onboarding` → `focused` |
 | 51 | Unify the codebase to standards and glossary | `code-review-and-quality`, `code-simplification`, `deprecation-and-migration`, `constraint-driven-development` | `/constraints ratchet` | opt. reviewer | `focused` / `full` |
 | 52 | Roll the skills out on an old codebase | `context-engineering`, `test-driven-development`, `deprecation-and-migration` | `/spec` → `/planer` → `/build` | reviewer (+ security) | read-only → by Merge Danger |
+| 53 | Write an issue that needs a decision | `anti-slop-engineering` (`issue` mode), `debugging-and-error-recovery` | — (ask in plain words) | — | `issue` |
 
 ### Golden Rules
 - **Assessment never edits code.** Fixes come later, each in its own mode.
@@ -2019,6 +2075,7 @@ characterization tests each needs. Say which gate each phase adds. Don't refacto
 - **Keep refactors and behavior changes in separate PRs.**
 - **Personas never call personas.** Fan out in parallel and merge in the main agent.
 - **Go parallel only on disjoint files after interfaces are frozen.**
+- **Explain every decision simply:** ups and downs for each option, one recommendation, and evidence people can see.
 - **One PR body per PR, written when the branch is done.** Evidence names the head commit; re-run it after every push.
 - **Link existing docs, don't copy them.** One glossary, one decision log, one source per rule.
 - **Never lower a threshold to pass.** Fix the cause or record an exception with an owner and an expiry.

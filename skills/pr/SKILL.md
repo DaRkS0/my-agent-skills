@@ -1,0 +1,80 @@
+---
+name: pr
+description: Open or update the pull request for this branch with a short, plain body, and bring in the full evidence package only when the change needs it. Add "draft" to open it as a draft, "text" to get the body without publishing, or "full" to force the evidence package.
+disable-model-invocation: true
+---
+
+Turn the finished branch into a pull request a reviewer can understand without reading the code first. Typing `/pr` is the go-ahead to push this branch and open or update its PR. It is never a go-ahead to merge.
+
+`$ARGUMENTS` may hold a base branch, an issue to close (`#42`), and one of:
+
+- **`draft`**: open it as a draft.
+- **`text`**: print the title and body, and publish nothing.
+- **`full`**: use the evidence package whatever the size.
+
+## Step 1 — Look before writing
+
+1. **Branch and tree.** On the default branch, stop and offer to create a branch. With uncommitted changes, list them and ask whether they belong in this PR.
+2. **Existing PR.** If this branch already has an open PR, update that one. Keep what a person wrote in its body; replace only what the new commits made untrue. If its PR was already merged, say so and ask before opening another.
+3. **Base.** Use the base the user named, else the default branch. If this branch is built on another open PR, use that PR's branch as the base and say so in the body, so the diff shows only this change.
+4. **The diff.** Read the commits and the full diff against that base. If it holds two unrelated changes, say so and offer to split it (`git-workflow-and-versioning`).
+5. **Secrets.** Scan the diff the way `git-workflow-and-versioning` does before a commit. Stop on a hit.
+6. **House rules.** Use the repository's PR template when it has one, and match the title style of its recent merged PRs.
+
+## Step 2 — Does it need the evidence package?
+
+| The change | What to do |
+|---|---|
+| **Small:** docs, comments, formatting, a rename, tests only, or a fix of about 30 lines or fewer inside one module. Easy to undo, and nobody has to decide anything | Write the short body below. Don't load `anti-slop-engineering` |
+| **Everything else,** and always: auth, payments, data or schema, security, a public contract, CI or deploy settings, anything hard to undo, or an open decision | Invoke the agent-skills:anti-slop-engineering skill. It picks `focused` or `full` and writes the body |
+
+When unsure, use the package. Tell the user in one line which way it went and why. If `/ship-check`, `/fix` or `/feature` already wrote a body for the current `HEAD`, publish that one instead of writing a second.
+
+## Step 3 — Check, without repeating work
+
+Reuse a check result from this session only when it ran on the current `HEAD` with a clean tree. Run the rest: the project's own tests, lint, type check and build, as far as the change can affect them (a docs-only change needs the docs checks, not the full suite). A failing check stops the PR: report it, and offer a draft that says what fails.
+
+## Step 4 — The short body
+
+```markdown
+## What and why
+<2–3 plain sentences: what was wrong or missing, and what is different now.>
+
+## See it
+<One item, when it makes the change clearer: a before/after screenshot for anything visible, or a two-row before/after table. Otherwise leave this section out.>
+
+## Checked on `<short-sha>`
+- `<command>` → **PASS** (<result>)
+- <anything not run> → **NOT RUN** (<reason>)
+
+Closes #<issue>
+```
+
+Write for someone who has not seen the code: short sentences, no unexplained terms. If a question for the reviewer comes up while writing, the change is no longer small: go back to Step 2, which gives the question ups, downs and a recommendation.
+
+## Step 5 — Publish and look at the result
+
+1. Push the branch. Publish any images the way `anti-slop-engineering` publishes evidence, never on this branch.
+2. Open or update the PR, then read it back from the host:
+   - **Merges cleanly?** If it conflicts with its base, say which files, and offer to resolve it.
+   - **Collides with another open PR?** Compare changed files. Name the PR and the shared files, and suggest which should merge first.
+   - **Images and links open?**
+   - **CI state?** Tell a real failure from checks that never started (for example, a spending limit).
+3. Report what the host shows, not what you expect it to show.
+
+## Output
+
+```markdown
+**PR:** <link> — <opened | updated>, into `<base>`
+**Body:** short | anti-slop `focused` | anti-slop `full` — <one-line reason>
+**Checks:** <passed> passed, <not run, with reason>
+**Merge state:** clean | conflicts in <files> — <overlap with other open PRs, or "no overlap">
+**Needs you:** <decisions with the recommended option, or "nothing">
+```
+
+## Rules
+
+1. `/pr` never merges, never approves a decision for a person, and never force-pushes a branch someone else may be using.
+2. One PR per branch: update the open one, don't open a second.
+3. Size alone never makes a change small: a one-line auth fix still gets the evidence package.
+4. No result goes in the body unless it ran on the commit being reviewed.
