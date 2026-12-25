@@ -98,7 +98,7 @@ What are you facing?
 | **`issue`** | Reporting a problem, asking for a decision | Plain summary, the problem shown with real evidence, then each decision with ups, downs and a recommendation. No code edits. |
 
 **Command shortcuts** (user-invoked command skills; use `/agent-skills:<name>` where a host has a built-in with the same name, e.g. `/review`):
-`/spec` → `spec-driven-development` · `/planer` → `planning-and-task-breakdown` · `/build` → `incremental-implementation` + `test-driven-development` · `/test` → TDD / Prove-It · `/review` → `code-review-and-quality` · `/code-simplify` → `code-simplification` · `/constraints` → `constraint-driven-development` · `/ship-check` → persona fan-out + go/no-go + anti-slop PR body · `/pr` → open or update the PR (short body for a small change, anti-slop when it needs evidence or a decision) · `/issue` → write an issue (short, or full briefs when someone has to choose); `short` on either one skips anti-slop · `/a11y` → `accessibility-auditor` · `/webperf` → `web-performance-auditor` · `/mutate` → `mutation-testing` (changed lines by default / `files` / `full` / `setup`) · `/onboard` → read-only first session · `/fix` → bug end to end · `/feature` → spec to PR body · `/retro` → look back at what shipped and propose a rule, check or eval for each repeated mistake (read-only)
+`/spec` → `spec-driven-development` · `/planer` → `planning-and-task-breakdown` · `/build` → `incremental-implementation` + `test-driven-development` + the skills on the task's `Skills` line · `/test` → TDD / Prove-It · `/review` → `code-review-and-quality` · `/code-simplify` → `code-simplification` · `/constraints` → `constraint-driven-development` · `/ship-check` → persona fan-out + go/no-go + anti-slop PR body · `/pr` → open or update the PR (short body for a small change, anti-slop when it needs evidence or a decision) · `/issue` → write an issue (short, or full briefs when someone has to choose); `short` on either one, or on `/fix`, skips anti-slop · `/a11y` → `accessibility-auditor` · `/webperf` → `web-performance-auditor` · `/mutate` → `mutation-testing` (changed lines by default / `files` / `full` / `setup`) · `/onboard` → read-only first session · `/fix` → bug end to end · `/feature` → spec to PR body · `/retro` → look back at what shipped and propose a rule, check or eval for each repeated mistake (read-only)
 
 **The 7 steps (`full`):**
 ```text
@@ -339,7 +339,8 @@ planning-and-task-breakdown (+ api-and-interface-design for the contract issue)
 1. **Build the hierarchy:** Epic → Features (Access & Quota, Grounded Q&A, Chat UI) → Issues (sub-tasks only when an Issue needs 2–4 steps).
 2. **Freeze interfaces first:** Issue #1 = shared types/contracts + schema/RLS, then vertical slices (guarded endpoint → quota → chat drawer). Aim for about 100 lines per PR.
 3. **Draw the dependency graph:** `Blocked by #N` on every Issue, a Mermaid graph, and a file-ownership table showing what can run in parallel.
-4. **Make each Issue self-contained:** the relevant `AC-*`, verification commands, and suggested skills.
+4. **Make each Issue self-contained:** the relevant `AC-*`, verification commands, and a **`Skills` line** naming the specialist skills it needs.
+5. **Read the `Skills` lines before you approve.** `/build` loads what each task names, so this is where you catch a missing one: a screen needs `frontend-ui-engineering`, an endpoint `api-and-interface-design`, anything with sign-in or user data `security-and-hardening`. A task with nothing special says "None".
 
 **Copy-Paste Prompt:**
 ```text
@@ -347,13 +348,13 @@ Use planning-and-task-breakdown on docs/specs/student-book-ai-assistant.md.
 Produce: one Epic, Features, and ordered Issues as vertical slices (~100-line PRs),
 Issue #1 freezing contracts + schema/RLS, "Blocked by #N" on every Issue, a Mermaid
 dependency graph, a file-ownership table for parallel tracks, and per-Issue AC,
-verification commands, and suggested skills + anti-slop mode.
+verification commands, a Skills line, and the anti-slop mode.
 ```
 
 **Personas:** none (optionally `test-engineer` to check that every AC is testable).
 
 **Done Looks Like:**
-- Epic plus ordered Issues with dependencies, AC, file scopes, and skills
+- Epic plus ordered Issues with dependencies, AC, file scopes, and a `Skills` line on each
 - Contract/security Issues marked `full`, and post-freeze UI Issues marked `focused`
 
 ---
@@ -587,7 +588,8 @@ spec + plan (S6–S7) ──► anti-slop-engineering (full: Argue first)
 1. **Slices:** ① DB + RLS + Zod contract → ② API + AI timeout/quota → ③ Svelte UI → ④ Capacitor → ⑤ E2E proof.
 2. **Argue before coding:** if the AI times out after saving, **save the highlight atomically first and explain asynchronously.** Also decide what happens offline on mobile.
 3. **TDD per slice:** RLS, validation, timeout handling, and Svelte 5 runes.
-4. **Prove across layers:** real DB → API → AI → UI flow, before/after screenshots, a DOM snapshot, **0 console errors**, and a mobile viewport/touch check.
+4. **Let the plan carry the skills.** With a `Skills` line on each slice, `/build` or `/build auto` loads the database, API, UI and mobile skills by itself. The prompt below names them by hand for when you work without a plan.
+5. **Prove across layers:** real DB → API → AI → UI flow, before/after screenshots, a DOM snapshot, **0 console errors**, and a mobile viewport/touch check.
 
 **Copy-Paste Prompt:**
 ```text
@@ -855,12 +857,13 @@ Scenarios 21–53 are the routine moves between the big scenarios above. They ar
 
 **Steps:**
 1. **Finish the change first.** Write **one** PR body for the finished branch, not one per task. Bodies written mid-branch go stale at the next commit.
-2. **A small change** (docs, a rename, tests only, or a fix of about 30 lines in one module that is easy to undo and leaves nothing to decide) goes straight to `/pr`. It writes a short body and doesn't load anti-slop. **Want it short anyway?** `/pr short` skips anti-slop for any change; on a risky one it warns you and leaves a one-line `Risk` note for the reviewer.
-3. **For anything else, run `/ship-check` first.** It fans out `code-reviewer`, plus `security-auditor` and `test-engineer` when the change touches their area, then gives GO or NO-GO.
-4. **On GO, run `/pr`.** It publishes the body anti-slop wrote. Anti-slop picks the mode from **Merge Danger**: `focused` (3 parts) for an isolated, easy-to-revert change; `full` (7 sections, human merge decision) for a one-way door or a wide blast radius. It also states the **risk level** (`exploration`, `routine`, `critical`), which tells the reviewer how closely to read.
+2. **A small change** (docs, a rename, tests only, or a fix of about 30 lines in one module that is easy to undo and leaves nothing to decide) goes straight to `/pr`. It writes a short body and doesn't load anti-slop. **Want it short anyway?** `/pr short` skips anti-slop for any change; on a risky one it warns you and leaves a one-line `Risk` note for the reviewer. It also wins over a longer body that `/fix` or `/ship-check` already wrote.
+3. **For anything else, run `/ship-check` first.** It runs `code-reviewer`, `security-auditor` and `test-engineer` in parallel, then gives GO or NO-GO. It skips the three only for a tiny change (2 files or fewer, under 50 lines) that stays in one module and doesn't touch auth, payments, data or config. With a root `CONSTRAINTS.md` it also runs your quality bar, and a failing row means NO-GO.
+4. **On GO, run `/pr`.** It publishes the body anti-slop wrote. The mode comes from **Merge Danger**, never from the size of the diff: `focused` (3 parts) for an isolated, easy-to-revert change; `full` (7 sections, human merge decision) for a one-way door or a wide blast radius. It also states the **risk level** (`exploration`, `routine`, `critical`), which tells the reviewer how closely to read.
 5. **Decisions are questions, not jargon.** Each one shows the question and the recommended option; opening it shows the ups and downs of every option.
 6. **Evidence names the PR head commit.** Tests, build and `/mutate` results are from the commit being merged, on clean `HEAD`.
-7. **`/pr` checks the result:** conflicts with the base, files shared with other open PRs, and whether CI really ran. Agents never merge.
+7. **`/pr` looks for secrets first,** in every commit it would push, including one you added and later removed. It stops only on a real secret value, not on the word "token" in a doc.
+8. **`/pr` checks the result:** conflicts with the base, files shared with other open PRs, and whether CI really ran. Agents never merge.
 
 **Copy-Paste Prompt:**
 ```text
@@ -876,7 +879,7 @@ evidence from the current HEAD commit (tests, build, check:mutation if configure
 Do not merge.
 ```
 
-**Personas:** whatever `/ship-check` picks for what the change touches.
+**Personas:** `code-reviewer`, `security-auditor` and `test-engineer` through `/ship-check`; none when it skips them for a tiny change.
 
 **Done Looks Like:**
 - A PR body whose evidence names the head commit
@@ -929,14 +932,15 @@ per part:      /mutate full + anti-slop-engineering audit (optional checkpoint)
 
 **Steps:**
 1. **One sub-issue → one branch → one PR.** If a sub-issue is too big for one reviewable PR, split the sub-issue first (`planning-and-task-breakdown`).
-2. **Inside the sub-issue**, `/build` makes one commit per task: test first, code, full suite, build, mutation gate when configured.
+2. **Inside the sub-issue**, `/build` makes one commit per task: load the task's skills, test first, code, full suite, build, `check:fast` and the mutation gate when configured.
 3. **When the sub-issue is done**, open the PR (Scenario 21). The mode differs per sub-issue: deleting data or changing access → `full`; docs or an isolated fix → `focused`.
 4. **When a whole part is merged** (optional): run `/mutate full`, run anti-slop in `audit` mode on that part, and write the outcome into the map's decisions list. This is a checkpoint, not another PR body.
 
 **Copy-Paste Prompt:**
 ```text
-Take sub-issue #<N> from map #<map>. Plan its tasks, then /build them one commit each.
-When all tasks pass, run /ship-check, then /pr #<N> so the PR closes it.
+Take sub-issue #<N> from map #<map>. Plan its tasks, each with a Skills line, then
+/build them one commit each. When all tasks pass, run /ship-check and then
+/pr #<N> so the PR closes it.
 Don't start the next sub-issue in this branch.
 ```
 
@@ -1060,7 +1064,7 @@ until I say yes.
 **Personas:** none (`test-engineer` if you want help writing the missing tests).
 
 **Done Looks Like:**
-- `npm run check:task` includes the mutation gate on changed lines
+- `npm run check:task` includes the mutation gate on changed lines (`/build` runs that gate itself on each task's edits, so it calls `check:fast` instead)
 - The first report exists and lists killed and surviving mutants
 
 ---
@@ -1087,7 +1091,7 @@ mutation-testing (classify each survivor) ──► test-driven-development (kil
 ```text
 Read reports/mutation/summary.md. For each surviving mutant, say whether it's a missing
 test, an equivalent mutant, or dead code. Write the missing tests (they must fail on the
-mutant), then re-run /mutate. Don't add Stryker disable comments without asking me.
+mutant), then run /mutate again. Don't add Stryker disable comments without asking me.
 ```
 
 **Personas:** optional `test-engineer`.
@@ -1112,6 +1116,7 @@ mutant), then re-run /mutate. Don't add Stryker disable comments without asking 
 2. **Fix the cause** (flaky test → `debugging-and-error-recovery`; real lint error → fix the code), not the bar.
 3. **A justified exception** goes into the Exceptions table of `CONSTRAINTS.md` with an owner and an expiry date (default 90 days), not into a silent comment.
 4. **When a metric improves**, `/constraints ratchet` records the new floor.
+5. **You don't have to remember to run it.** With a root `CONSTRAINTS.md`, `/review` and `/ship-check` run the enforced checks and look for these same moves. Type `/constraints guard` when you want only this check.
 
 **Copy-Paste Prompt:**
 ```text
@@ -1360,11 +1365,12 @@ using-agent-skills (find the phase) ──► one skill, or one end-to-end comma
 2. **Find the phase in the discovery tree.** "Something broke?" → `debugging-and-error-recovery`. "UI work?" → `frontend-ui-engineering`. "Have a spec, need tasks?" → `planning-and-task-breakdown`. When the task is non-trivial and has no spec, start with `spec-driven-development`.
 3. **Want the whole workflow? Use an end-to-end command** instead of chaining skills by hand:
    - **`/onboard`**: read-only first pass over an unfamiliar repo (the billing module).
-   - **`/fix`**: bug → reproduction → proven root cause → regression test → minimal fix → PR body (the quiz timer).
+   - **`/fix`**: bug → reproduction → proven root cause → regression test → minimal fix → PR body (the quiz timer). `/fix short <bug>` keeps the PR body brief.
    - **`/feature`**: idea or spec → spec → quality bar → plan → build → ship gate → PR body, with a human checkpoint after the spec and the plan (the highlight sharing).
    - **`/retro`**: read-only look back that proposes a rule, check or eval for each repeated mistake.
 4. **Single-step commands map to one skill** (`/spec`, `/planer`, `/build`, `/test`, `/review`, `/code-simplify`, `/constraints`, `/ship-check`, `/pr`, `/issue`, `/mutate`, `/webperf`, `/a11y`). The full table is in `docs/getting-started.md`, Using Commands. Use `/agent-skills:<name>` where the host has a built-in with the same name.
-5. **The core behaviors apply whatever runs:** state assumptions first, stop and ask when confused, push back on a bad approach, touch only what was asked, and finish with evidence against the Definition of Done, never "seems right".
+5. **Writing a command inside a sentence?** In Claude Code, leave a space on both sides: "run /ship-check and then /pr" works, "run /ship-check, then…" doesn't, because the comma hides the command. The agent can never start a command you didn't type, so name it in your message.
+6. **The core behaviors apply whatever runs:** state assumptions first, stop and ask when confused, push back on a bad approach, touch only what was asked, and finish with evidence against the Definition of Done, never "seems right".
 
 **Copy-Paste Prompt:**
 ```text

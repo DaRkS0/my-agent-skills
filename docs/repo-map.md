@@ -41,8 +41,8 @@ The same skills run at different moments of a change. Knowing the moment tells y
 | Before any code | Make the ask clear and write it down | `interview-me`, `idea-refine`, `/spec`, `/planer`, `/constraints` |
 | Every tool call (optional) | Block the few rules with no exceptions: protected files, production deploys, credentials | `hooks/guard.sh` (see `hooks/GUARD.md`) |
 | Every edit (seconds) | Fast checks: types, lint, secrets | `npm run check:fast` from `CONSTRAINTS.md` |
-| Every task (one commit) | Failing test first, code, full suite, build, mutation gate when configured | `/build`, `test-driven-development`, `incremental-implementation`, `check:task` (incl. `/mutate`) |
-| Every PR (one sub-issue) | One review of the finished change, then the PR body | `/review`, `/ship-check`, then `/pr`, which uses `anti-slop-engineering` (`focused` or `full` by Merge Danger) when the change is risky or needs a decision |
+| Every task (one commit) | Load the skills on the task's `Skills` line, failing test first, code, full suite, build, `check:fast` and the mutation gate when configured | `/build`, `test-driven-development`, `incremental-implementation`; `check:task` when you work without `/build` |
+| Every PR (one sub-issue) | One review of the finished change (plus the enforced rows of `CONSTRAINTS.md`, when it exists), then the PR body | `/review`, `/ship-check`, then `/pr`, which uses `anti-slop-engineering` (`focused` or `full` by Merge Danger) when the change is risky or needs a decision |
 | Writing an issue | Show the problem, then explain each decision with ups, downs and a recommendation | `/issue`, which uses `anti-slop-engineering` `issue` mode when someone has to choose; `planning-and-task-breakdown` when the issues are the tasks of a plan |
 | End of a part / milestone | Look across what shipped | `/mutate full`, `anti-slop-engineering` `audit` mode, `documentation-and-adrs` drift check |
 | Release | Go/no-go, rollback, monitoring | `shipping-and-launch`, `observability-and-instrumentation`, `/ship-check` |
@@ -120,21 +120,21 @@ These set `disable-model-invocation: true`, so they run only when you type them.
 | Command | Runs |
 |---|---|
 | `/spec` | `spec-driven-development` → `docs/specs/<feature>.md` (or a delta spec `docs/specs/<feature>-<change>.md`) |
-| `/planer` | `planning-and-task-breakdown` → `.engineering/plans/<feature>.md` (plan plus task checklist). Named to avoid agy's built-in `/plan` |
-| `/build` | `incremental-implementation` + `test-driven-development`, one task at a time; `/build auto` runs the whole plan after one approval |
+| `/planer` | `planning-and-task-breakdown` → `.engineering/plans/<feature>.md` (plan plus task checklist, with a `Skills` line on every task). Named to avoid agy's built-in `/plan` |
+| `/build` | `incremental-implementation` + `test-driven-development`, one task at a time; `/build auto` runs the whole plan after one approval. Loads the skills on each task's `Skills` line first; an older plan without one gets its skills picked from `using-agent-skills` |
 | `/test` | TDD loop, or Prove-It for bugs |
-| `/review` | `code-review-and-quality` five-axis review |
+| `/review` | `code-review-and-quality` five-axis review, plus the quality bar when there is a `CONSTRAINTS.md` |
 | `/code-simplify` | `code-simplification` |
 | `/constraints` | `constraint-driven-development`; sub-commands `check`, `guard`, `ratchet` |
-| `/ship-check` | Parallel fan-out to `code-reviewer`, `security-auditor`, `test-engineer` → go/no-go → anti-slop PR body |
-| `/pr` | Opens or updates the branch's PR. Small, easy-to-undo change with nothing to decide → short body, no anti-slop. Anything else → `anti-slop-engineering`. Then checks for conflicts with the base and overlap with other open PRs. `short` never loads anti-slop, `full` always does; `draft` and `text` control publishing. Never merges |
+| `/ship-check` | Parallel fan-out to `code-reviewer`, `security-auditor`, `test-engineer` + quality bar → go/no-go → anti-slop PR body, mode by Merge Danger. Reviews the branch; deploys nothing (the launch checklist is `shipping-and-launch`) |
+| `/pr` | Opens or updates the branch's PR. Small, easy-to-undo change with nothing to decide → short body, no anti-slop. Anything else → `anti-slop-engineering`. Scans every commit it would push for secrets, then checks for conflicts with the base and overlap with other open PRs. `short` never loads anti-slop and wins over a longer body already written, `full` always loads it; `draft` and `text` control publishing. Never merges |
 | `/issue` | Writes an issue: plain summary, real evidence, what "done" means. Small and nothing to choose → short body, no anti-slop. Someone has to choose → `anti-slop-engineering` `issue` mode. `short`, `full` and `text` as in `/pr`; changes no code |
 | `/a11y` | `accessibility-auditor` persona |
 | `/webperf` | `web-performance-auditor` persona |
 | `/mutate` | `mutation-testing`: kill-rate gate on changed lines; `files` for whole changed files, `full` for the whole project, `setup` to add Stryker |
 | `/onboard` | Read-only first session in an unfamiliar repo: `context-engineering` inventory → trace one request end to end → baseline the test/type-check/lint/build commands (`PASS` / `FAIL` / `NOT RUN`) → `anti-slop-engineering` `onboarding` proposals; writes nothing without approval |
-| `/fix` | `debugging-and-error-recovery` root cause → failing regression test (`test-driven-development`) → minimal fix → Merge Danger → `anti-slop-engineering` PR body. Stops and points to `/feature` when the fix needs a redesign |
-| `/feature` | `/spec` (with `interview-me` / `idea-refine` when vague) → **approve** → `CONSTRAINTS.md` → `/planer` → **approve** → `/build` → `/ship-check` → `anti-slop-engineering` PR body (`full` by default) |
+| `/fix` | `debugging-and-error-recovery` root cause → failing regression test (`test-driven-development`) → minimal fix → Merge Danger → `anti-slop-engineering` PR body, or a short one with `/fix short`. Stops and points to `/feature` when the fix needs a redesign |
+| `/feature` | `/spec` (with `interview-me` / `idea-refine` when vague) → **approve** → `CONSTRAINTS.md` → `/planer` → **approve** → `/build` → `/ship-check` → `anti-slop-engineering` PR body (`full` by default). Reads the four command files, because the agent can't invoke user-only commands |
 | `/retro` | Read-only look back over a window: reverts, fix commits, hotspots, merged PR review comments, issues, incident notes → `anti-slop-engineering` review mining → one target and ladder rung per recurring finding (`CODING_STANDARDS.md`, `REVIEW.md`, `CONSTRAINTS.md`, invariant, regression test or eval, `DEC-*`, rules-file line) plus a rating of past AI review findings; writes only approved proposals |
 
 ### `skills/<name>/references/shared/` — generated copies

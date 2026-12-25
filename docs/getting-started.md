@@ -131,19 +131,19 @@ The 17 lifecycle commands ship under `skills/` as user-invoked skills (`disable-
 | `/spec` | spec-driven-development |
 | `/constraints` | constraint-driven-development |
 | `/planer` | planning-and-task-breakdown |
-| `/build` | incremental-implementation + test-driven-development |
-| `/build auto` | planning-and-task-breakdown → incremental-implementation + test-driven-development (whole plan, one approval) |
+| `/build` | incremental-implementation + test-driven-development + every skill on the task's `Skills` line |
+| `/build auto` | planning-and-task-breakdown → incremental-implementation + test-driven-development + each task's `Skills` line (whole plan, one approval) |
 | `/test` | test-driven-development |
-| `/review` | code-review-and-quality |
+| `/review` | code-review-and-quality (runs the `CONSTRAINTS.md` checks too, when the file exists) |
 | `/code-simplify` | code-simplification |
-| `/ship-check` | shipping-and-launch |
-| `/pr` | git-workflow-and-versioning for a small change; adds anti-slop-engineering when the change is risky or needs a decision (`short` never loads it, `full` always does) |
+| `/ship-check` | shipping-and-launch + the code-reviewer, security-auditor and test-engineer personas in parallel → anti-slop-engineering for the PR body on GO |
+| `/pr` | none for a small change; anti-slop-engineering when the change is risky or needs a decision (`short` never loads it, `full` always does) |
 | `/issue` | none for a small issue; anti-slop-engineering `issue` mode when someone has to choose (`short` never loads it, `full` always does) |
 | `/webperf` | web-performance-auditor (specialist agent, web apps only) |
 | `/a11y` | accessibility-engineering + accessibility-auditor (specialist audit, interfaces only) |
 | `/mutate` | mutation-testing (kill-rate gate with HTML + JSON reports; `files`, `full`, `setup`) |
 | `/onboard` | context-engineering → anti-slop-engineering `onboarding` mode (read-only first session in an unfamiliar repo) |
-| `/fix` | debugging-and-error-recovery → test-driven-development (Prove-It) → anti-slop-engineering (bug → review-ready PR) |
+| `/fix` | debugging-and-error-recovery → test-driven-development (Prove-It) → anti-slop-engineering (bug → review-ready PR; `short` writes a brief body without it) |
 | `/feature` | `/spec` → `CONSTRAINTS.md` → `/planer` → `/build` → `/ship-check` → anti-slop-engineering (idea → review-ready PR) |
 | `/retro` | git history, merged PR reviews and issues → anti-slop-engineering review mining → proposed rules, checks and evals (read-only until approved) |
 
