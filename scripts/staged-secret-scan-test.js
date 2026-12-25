@@ -137,8 +137,16 @@ test('the /pr branch scan knows the common kinds of secret, and looks inside mer
     'slack.txt': `hook: ${'xo' + 'xb-'}${x(12)}`,
     'jwt.txt': `t: ${'ey' + 'J'}${x(12)}`,
     'plain.txt': `password=${x(8)}`,
+    'redis.txt': `cache: redis://:${x(8)}@cache`,
+    'dbpass.txt': `DB_PASS=${x(8)}`,
+    'mysql.txt': `MYSQL_PWD=${x(8)}`,
+    'crypt.txt': `ENCRYPTION_KEY=${x(8)}`,
+    'azure.txt': `AccountKey=${x(8)}`,
+    'gitlab.txt': `ci: ${'gl' + 'pat-'}${x(20)}`,
+    'npm.txt': `ci: ${'np' + 'm_'}${x(36)}`,
+    'mail.txt': `send: ${'S' + 'G.'}${x(22)}`,
   };
-  const harmless = { 'a.md': 'Run the task-list check at https://example.com:8080/a and ask @team.\n', 'b.js': 'const monkey = risk_level(disk_usage);\n' };
+  const harmless = { 'a.md': 'Run the task-list check at https://example.com:8080/a and ask @team.\n', 'b.js': 'const monkey = risk_level(disk_usage); // task-test, disk-project, first-pass\n' };
 
   const dir = fixture('f.txt', 'base\n');
   const commit = (message) => { git(dir, 'add', '-A'); git(dir, 'commit', '-qm', message); };

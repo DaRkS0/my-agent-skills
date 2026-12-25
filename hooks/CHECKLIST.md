@@ -5,11 +5,11 @@ An optional Claude Code hook that notices when a commit leaves the plan behind. 
 It runs `checklist-gate.mjs --hook` after every `git commit` and looks at the plans and specs in `.engineering/plans/` and `docs/specs/`. The agent gets a message when:
 
 - the commit changed code but ticked nothing, and the plan this branch works on still has open boxes
-- the commit changed code while a plan or spec has ticks that aren't committed, or was never committed
+- the commit changed code while a plan or spec has ticks that aren't committed, or the branch's only plan was never committed
 - a task is ticked while a box under it is open, or a box was dropped or reworded together with code
 - it is the branch's first code commit and a plan already on the main branch has open boxes (said once, because the hook can't know which plan the branch is for)
 
-It never blocks or undoes a commit. After that first reminder it stays quiet on a branch that didn't touch a plan, and it always does when you commit straight to the main branch. It can't tell whether a ticked box is true; the review checks that.
+It never blocks or undoes a commit. After that first reminder it stays quiet on a branch that didn't touch a plan. On the main branch it speaks only about plans changed since the last push. It can't tell whether a ticked box is true; the review checks that.
 
 ## Setup
 
@@ -31,7 +31,7 @@ It never blocks or undoes a commit. After that first reminder it stays quiet on 
 
 ## In CI
 
-The gate that no agent can skip is the one in CI. It checks every plan and spec the pull request changed, in every commit: a task ticked over an open box fails, and so does a box dropped or reworded together with code.
+The gate that no agent can skip is the one in CI. It checks every plan and spec the pull request changed, in every commit: a task ticked over an open box fails, and so does a box dropped or reworded together with code, or an unfinished plan deleted that way.
 
 ```yaml
 - uses: actions/checkout@v6

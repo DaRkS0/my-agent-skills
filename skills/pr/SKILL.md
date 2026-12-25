@@ -22,7 +22,7 @@ Turn the finished branch into a pull request a reviewer can understand without r
 5. **Secrets.** Fetch the base, then scan every commit this push would publish, merges included, not only the final diff: a secret added and later removed is still in the history.
 
    ```bash
-   git log origin/<base>..HEAD --cc --format=%h --name-only -i -G'password|passwd|passphrase|secret|token|credential|bearer |(api|access|private|auth)[_-]?key|-----BEGIN |://[^/ :]+:[^/ @]+@|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|gh[pousr]_|github_pat_|xox[abprs]-|sk[_-](live|test|proj|ant)|eyJ[A-Za-z0-9_-]{10}'
+   git log origin/<base>..HEAD --cc --format=%h --name-only -i -G'password|passwd|passphrase|secret|token|credential|bearer |(api|access|account|auth|encryption|master|private|signing)[_-]?key|[_-](pass|pwd)"? *[:=]|-----BEGIN |://[^/ :]*:[^/ @]+@|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|gh[pousr]_|github_pat_|glpat-|npm_[A-Za-z0-9]{20}|SG\.[A-Za-z0-9_-]{16}|xox[abprs]-|hooks\.slack\.com/services/|(^|[^a-z])[rs]k[_-](live|test|proj|ant)[_-]|eyJ[A-Za-z0-9_-]{10}'
    ```
 
    It names commits and files, never values. Most hits are harmless words, so read the added lines of each one. An added `.env`, key or keystore file (`.pem`, `.p12`, `.jks`) needs the same look even when nothing matched. No output means the pattern found nothing, not that there is nothing. Stop only for a real secret value: push nothing, report the file and line without the value, and tell the user it has to come out of the history and be replaced. If the project has its own secret scanner, run that over the same commits too.
@@ -42,7 +42,7 @@ When unsure, use the package. Tell the user in one line which way it went and wh
 
 Reuse a check result from this session only when it ran on the current `HEAD` with a clean tree. Run the rest: the project's own tests, lint, type check and build, as far as the change can affect them (a docs-only change needs the docs checks, not the full suite). A failing check stops the PR: report it, and offer a draft that says what fails.
 
-When the branch implements a plan or spec, also run the gate from "Keep the Boxes True" in agent-skills:planning-and-task-breakdown: `<plan> --task <n>` for each task the branch covers, or `<plan> <spec>` when it finishes them, always with `--base origin/<base>`. A task ticked over an open box, or a box dropped together with code, stops the PR until the file is right. A box open with its reason goes in the body as **NOT DONE**, and you offer a draft; one open without a reason gets its check run now, or its reason written. When the gate notes a box dropped in a commit of its own, name it in the body so the reviewer sees it. Exit `2` means no boxes: check the criteria by hand and say so.
+When the branch implements a plan or spec, also run the gate from "Keep the Boxes True" in agent-skills:planning-and-task-breakdown twice: `--changed origin/<base>` for every commit of the branch, then `<plan> --task <n>` for each task it covers, or `<plan> <spec>` when it finishes them. A task ticked over an open box, or a box dropped together with code, stops the PR until the file is right. A box open with its reason goes in the body as **NOT DONE**, and you offer a draft; one open without a reason gets its check run now, or its reason written. When the gate notes a box dropped in a commit of its own, name it in the body so the reviewer sees it. Exit `2` means no boxes: check the criteria by hand and say so. Exit `3` means the gate could not run: fix what it names, never skip it.
 
 ## Step 4 — The short body
 

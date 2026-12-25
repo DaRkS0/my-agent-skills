@@ -6,13 +6,14 @@
 //   node checklist-gate.mjs <plan> <spec>                 every box in the files is ticked
 //   node checklist-gate.mjs <plan> --progress             open boxes are fine; only broken bookkeeping fails
 //   gh issue view 42 --json body -q .body | node checklist-gate.mjs -      a tracker item, read from stdin
-//   node checklist-gate.mjs --changed origin/main         CI: --progress on every plan and spec this branch changed
+//   node checklist-gate.mjs --changed origin/main         a whole branch, or CI: --progress --base on every changed plan and spec
 //   node checklist-gate.mjs --hook                        Claude Code PostToolUse hook (see hooks/CHECKLIST.md)
 // Every mode also fails on a ticked box with an open box under it, and on a box that is in the last commit but gone
 // or reworded in the working copy. Add --base <ref> to check every commit since the branch left <ref> as well.
 // Only noted, not failed: a ticked parent that was already wrong in the version compared with (unless it is the
 // task being checked), and a box dropped by a commit that changed nothing but plans and specs.
-// Exit 0: clean; 1: open boxes or broken bookkeeping; 2: no boxes to check, or a bad invocation.
+// Exit 0: clean; 1: open boxes or broken bookkeeping; 2: no boxes to check; 3: it could not run (bad arguments,
+// unreadable file, base branch or history missing).
 import { readFileSync, realpathSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -25,9 +26,12 @@ const FENCE_CLOSE = /^\s*(`{3,}|~{3,})\s*$/;
 const TASK = /^\**Task\s+#?([a-z]?\d+(?:\.\d+)*[a-z]?)\b/i;
 const CHECKPOINT = /^\**Checkpoint\b/i;
 // Notes the rules ask for at the end of a line: "(open: why)" and "(plan approval)".
-const NOTE = /\s*\((?:open:(?:[^()]|\([^()]*\))*\)?|plan approval\))\.?\s*$/i;
+const NOTE = /(?:\s*\((?:open:(?:[^()]|\([^()]*\))*\)?|plan approval\))\.?)+\s*$/i;
 const REASON = /\(open:\s*[^\s)]/i;
-const RECORD_DIRS = ['.engineering/plans', 'docs/specs'];
+// Plans and specs, at the root or in a package of a monorepo.
+const PLANS = ':(glob)**/.engineering/plans/**';
+const RECORDS = [PLANS, ':(glob)**/docs/specs/**'];
+const isPlan = (file) => /(^|\/)\.engineering\/plans\//.test(file);
 
 const git = (cwd, ...args) => spawnSync('git', ['-c', 'core.quotePath=false', ...args], { cwd, encoding: 'utf8', maxBuffer: 2 ** 28 });
 const gitLines = (cwd, ...args) => (git(cwd, ...args).stdout ?? '').split('\n').filter(Boolean);
@@ -56,7 +60,12 @@ export function parse(markdown) {
       return;
     }
     const m = line.match(ITEM);
-    if (!m) return;
+    if (!m) {
+      // An indented line under a box may finish its "(open: why)"; other text there is not the box's wording.
+      const last = stack.at(-1)?.box;
+      if (last && /^\s{2,}\S|^\t\S/.test(line)) last.more += ` ${line.trim()}`;
+      return;
+    }
     const indent = m[1].replace(/\t/g, '    ').length;
     while (stack.length && stack.at(-1).indent >= indent) stack.pop();
     if (m[2] === undefined) return;
@@ -64,7 +73,7 @@ export function parse(markdown) {
     // "Task 1 and Task 2 work together" under a checkpoint is the checkpoint's box, not Task 1's.
     const own = headings.some((x) => CHECKPOINT.test(x.text)) ? undefined : m[3].match(TASK)?.[1].toLowerCase();
     const box = {
-      line: i + 1, checked: m[2] !== ' ', text: m[3].trim(), headings: headings.map((x) => x.text), parent,
+      line: i + 1, checked: m[2] !== ' ', text: m[3].trim(), more: '', headings: headings.map((x) => x.text), parent,
       own: Boolean(own), task: own ?? parent?.task ?? headings.findLast((x) => x.task)?.task,
     };
     boxes.push(box);
@@ -81,7 +90,7 @@ export function inconsistent(boxes) {
 
 function fail(message) {
   console.error(`checklist-gate: ${message}`);
-  process.exit(2);
+  process.exit(3);
 }
 
 function read(file) {
@@ -97,7 +106,15 @@ const mergeBase = (cwd, ref) => {
   return r.status === 0 ? r.stdout.trim() : null;
 };
 function branchPoint(cwd, ref) {
-  return mergeBase(cwd, ref) ?? fail(`cannot find where this branch left ${ref}; fetch it with its full history (in GitHub Actions: fetch-depth: 0)`);
+  const hint = 'fetch the full history (git fetch --unshallow; in GitHub Actions: fetch-depth: 0)';
+  const base = mergeBase(cwd, ref) ?? fail(`cannot find where this branch left ${ref}; name a base branch that exists here, or ${hint}`);
+  // A shallow clone can know the base and still lack commits in between.
+  if (git(cwd, 'rev-parse', '--is-shallow-repository').stdout.trim() === 'true') {
+    const cut = readFileSync(resolve(cwd, git(cwd, 'rev-parse', '--git-path', 'shallow').stdout.trim()), 'utf8').split('\n').filter(Boolean);
+    const range = new Set(gitLines(cwd, 'rev-list', `${base}..HEAD`));
+    if (cut.some((hash) => range.has(hash))) fail(`commits of this branch are missing here; ${hint}`);
+  }
+  return base;
 }
 
 // `git diff/log --name-status` lines as { from, to }; null where the file did not exist.
@@ -131,16 +148,19 @@ function trace(file, boxes, base) {
     return null;
   };
 
+  // How many copies of a box should be there: as many as the parent has. For a merge, what both sides made of
+  // their common ancestor: a box one side added or dropped stays added or dropped.
   const missing = new Map();
-  const step = (parents, now, how) => {
-    const was = parents.filter(Boolean).map(count);
-    const is = count(now ?? []);
+  const step = (parents, ancestor, now, how) => {
+    const [was, origin, is] = [parents.map((p) => count(p ?? [])), count(ancestor ?? []), count(now ?? [])];
     for (const text of new Set([...was.flatMap((w) => [...w.keys()]), ...is.keys()])) {
-      const before = was.length ? was.map((w) => w.get(text) ?? 0) : [0];
+      const each = was.map((w) => w.get(text) ?? 0);
+      const expected = Math.max(0, each.reduce((a, b) => a + b, 0) - (each.length - 1) * (origin.get(text) ?? 0));
       const n = is.get(text) ?? 0;
       const list = missing.get(text) ?? [];
-      for (let i = n; i < Math.min(...before); i++) list.push(how);
-      for (let i = Math.max(...before); i < n; i++) list.pop();
+      // Both sides may have added the same box, so a merge never owes more copies than one side has.
+      for (let i = n; i < Math.min(expected, Math.max(0, ...each)); i++) list.push(how);
+      for (let i = expected; i < n; i++) list.pop();
       missing.set(text, list);
     }
   };
@@ -161,10 +181,13 @@ function trace(file, boxes, base) {
       for (const x of c.changes) if (x.from && names.has(x.to)) names.add(x.from);
       touching.unshift({ ...c, alone: c.parents.length === 1 && c.changes.every((x) => isRecord(x.from) && isRecord(x.to)) });
     }
-    for (const c of touching) step(c.parents.map(at), at(c.hash), { commit: c.hash.slice(0, 7), alone: c.alone });
+    for (const c of touching) {
+      const ancestor = c.parents.length > 1 ? git(dir, 'merge-base', '--octopus', ...c.parents).stdout.trim() : '';
+      step(c.parents.map(at), ancestor ? at(ancestor) : [], at(c.hash), { commit: c.hash.slice(0, 7), alone: c.alone });
+    }
   }
   const head = at('HEAD');
-  if (head) step([head], boxes, { commit: null, alone: false });
+  if (head) step([head], [], boxes, { commit: null, alone: false });
   return {
     before: (base ? at(base) : head) ?? [],
     gone: [...missing].flatMap(([text, list]) => list.map((how) => ({ text, ...how }))),
@@ -191,7 +214,7 @@ function bookkeeping(file, boxes, { base, task } = {}) {
 // An open box needs a reason. A task's own box may lean on the reason of a box under it, but not stay open for nothing.
 function unexplained(scope) {
   return scope.filter((b) => {
-    if (b.checked || REASON.test(b.text)) return false;
+    if (b.checked || REASON.test(`${b.text} ${b.more}`)) return false;
     const under = scope.filter((c) => c !== b && (c.parent === b || (b.own && !c.own && c.task === b.task)));
     return !under.some((c) => !c.checked);
   });
@@ -220,7 +243,7 @@ function check(file, opts) {
 
 function finish(results, emptyIsFine = false) {
   if (results.some((r) => r.failed)) {
-    console.error('Tick a box only after its check passed. Otherwise leave it open and report it. Restore a removed box; if the user agreed to drop it, commit that on its own.');
+    console.error('Tick a box only after its check passed. Otherwise leave it open and report it. Restore a removed box; if the user agreed to drop it, commit that on its own (after a squash: restore it, then drop it again alone).');
     process.exit(1);
   }
   process.exit(!emptyIsFine && results.some((r) => r.empty) ? 2 : 0);
@@ -252,22 +275,50 @@ function gate(argv) {
 function changed(ref) {
   const root = git(process.cwd(), 'rev-parse', '--show-toplevel').stdout?.trim() || fail('not a git repository');
   const base = branchPoint(root, ref);
-  const files = parseChanges(gitLines(root, 'diff', '-M', '--name-status', base, 'HEAD', '--', ...RECORD_DIRS));
-  for (const { from, to } of files) if (!to) console.log(`note: ${from} was deleted`);
-  const records = files.map((c) => c.to).filter((f) => f?.endsWith('.md'));
-  if (!records.length) console.log(`no plan or spec changed since ${ref}`);
+  // Files the branch's commits touched, too: a merge can put a file back to the base version and lose our box.
+  const names = new Set([
+    ...gitLines(root, 'diff', '--name-only', base, 'HEAD', '--', ...RECORDS),
+    ...gitLines(root, 'log', '--full-history', '--name-only', '--format=', `${base}..HEAD`, '--', ...RECORDS),
+  ]);
+  const results = deleted(root, base);
+  const records = [...names].filter((f) => f.endsWith('.md') && git(root, 'cat-file', '-e', `HEAD:${f}`).status === 0);
+  if (!records.length && !results.length) console.log(`no plan or spec changed since ${ref}`);
   process.chdir(root);
-  finish(records.map((file) => check(file, { progress: true, base })), true);
+  finish([...results, ...records.map((file) => check(file, { progress: true, base }))], true);
+}
+
+// A plan or spec deleted with boxes still open is a scope change like any other: noted alone, failed beside code.
+function deleted(root, base) {
+  const results = [];
+  const seen = new Set(); // newest first: after a restore, only the last deletion counts
+  for (const record of git(root, 'log', '--full-history', '--no-merges', '-M', '--diff-filter=D', '--name-status', '--format=%x00%h', `${base}..HEAD`, '--', ...RECORDS).stdout.split('\0').slice(1)) {
+    const [commit, ...lines] = record.split('\n');
+    const alone = !gitLines(root, 'show', '--name-only', '--no-renames', '--format=', commit, '--', '.', ...RECORDS.map((r) => r.replace('(glob)', '(exclude,glob)'))).length;
+    for (const { from } of parseChanges(lines)) {
+      if (!from.endsWith('.md') || seen.has(from) || git(root, 'cat-file', '-e', `HEAD:${from}`).status === 0) continue;
+      seen.add(from);
+      const open = parse(git(root, 'show', `${commit}^:${from}`).stdout).filter((b) => !b.checked).length;
+      if (!open) continue;
+      if (alone) console.log(`note: ${from} was deleted by ${commit}, a commit of its own, with ${open} open boxes (check that the user agreed)`);
+      else console.error(`${from}  deleted by ${commit}, together with other changes, with ${open} open boxes`);
+      results.push({ failed: !alone, empty: false });
+    }
+  }
+  return results;
 }
 
 // After a `git commit`: exit 2 shows the message to the agent. It never blocks or undoes the commit.
-const COMMIT = /\bgit((?:\s+-[cC]\s+(?:"[^"]*"|'[^']*'|\S+)|\s+-\S+)*)\s+commit(?![\w-])([^;&|\n]*)/;
+const COMMIT = /\bgit((?:\s+-[cC]\s+\S+|\s+-\S+)*)\s+commit(?![\w-])([^;&|\n]*)/;
+const QUOTED = /"[^"]*"|'[^']*'/g;
 function hook() {
   let input;
   try { input = JSON.parse(readFileSync(0, 'utf8')); } catch { return; }
-  const command = (input.tool_input?.command ?? '').match(COMMIT);
+  const typed = input.tool_input?.command ?? '';
+  // Blank out quoted text, same length, so "git commit" or "--dry-run" inside a message doesn't count.
+  const command = typed.replace(QUOTED, (q) => 'x'.repeat(q.length)).match(COMMIT);
   if (!command || /\s--dry-run\b/.test(command[2])) return;
-  const elsewhere = command[1].match(/-C\s+("[^"]*"|'[^']*'|\S+)/)?.[1].replace(/^["']|["']$/g, '');
+  const before = typed.slice(command.index, command.index + 'git'.length + command[1].length);
+  const elsewhere = before.match(/\s-C\s+("[^"]*"|'[^']*'|\S+)/)?.[1].replace(/^["']|["']$/g, '');
   const root = git(resolve(input.cwd || process.cwd(), elsewhere ?? '.'), 'rev-parse', '--show-toplevel').stdout?.trim();
   if (!root) return;
   const lines = (...args) => gitLines(root, ...args);
@@ -275,21 +326,31 @@ function hook() {
   if (!base) return;
   process.chdir(root);
   const load = (names) => names.filter((f) => f.endsWith('.md')).map((file) => ({ file, boxes: parse(read(file)) }));
-  const openPlans = (records) => records.filter(({ file, boxes }) => file.startsWith(RECORD_DIRS[0]) && boxes.some((b) => !b.checked)).map((r) => r.file);
+  const openPlans = (records) => records.filter(({ file, boxes }) => isPlan(file) && boxes.some((b) => !b.checked)).map((r) => r.file);
 
-  const touched = load(lines('diff', '--name-only', '--diff-filter=d', base, '--', ...RECORD_DIRS));
+  const branch = lines('symbolic-ref', '--short', 'HEAD')[0];
+  const onDefaultBranch = ['main', 'master', lines('symbolic-ref', '--short', 'refs/remotes/origin/HEAD')[0]?.replace('origin/', '')].includes(branch);
+  const codeCommits = () => git(root, 'log', '--no-merges', '--name-only', '--format=%x00', `${base}..HEAD`).stdout.split('\0')
+    .filter((c) => c.split('\n').some((f) => f && !f.endsWith('.md'))).length;
+
+  const touched = load(lines('diff', '--name-only', '--diff-filter=d', base, '--', ...RECORDS));
   const messages = touched.flatMap(({ file, boxes }) => bookkeeping(file, boxes, { base }).problems);
   const inCommit = lines('show', '--name-only', '--format=', 'HEAD');
   if (inCommit.some((f) => !f.endsWith('.md'))) {
-    const loose = load([...lines('diff', '--name-only', '--diff-filter=d', 'HEAD', '--', ...RECORD_DIRS), ...lines('ls-files', '--others', '--exclude-standard', '--', ...RECORD_DIRS)])
-      .filter((r) => r.boxes.length).map((r) => r.file);
+    const ticks = (boxes) => boxes.filter((b) => b.checked).length;
+    const edited = load(lines('diff', '--name-only', '--diff-filter=d', 'HEAD', '--', ...RECORDS))
+      .filter((r) => ticks(r.boxes) !== ticks(parse(git(root, 'show', `HEAD:${r.file}`).stdout ?? '')));
+    // A new file with nothing ticked is a draft, unless it is the only plan this branch has.
+    const added = load(lines('ls-files', '--others', '--exclude-standard', '--', ...RECORDS))
+      .filter((r) => ticks(r.boxes) || (r.boxes.length && isPlan(r.file) && !touched.some((t) => isPlan(t.file))));
+    const loose = [...edited, ...added].map((r) => r.file);
     const behind = openPlans(touched);
     if (loose.length) {
-      messages.push(`This commit changed code, but ${loose.join(', ')} has changes that are not committed. Ticks belong in the commit of the work they describe: add them if they do.`);
+      messages.push(`This commit changed code, but ${loose.join(', ')} has checkboxes that are not committed. Ticks belong in the commit of the work they describe: add them if they do.`);
     } else if (behind.length && !inCommit.some((f) => touched.some((r) => r.file === f))) {
       messages.push(`This commit changed code but ticked nothing in ${behind.join(', ')}. If it finished a task, tick the boxes whose checks passed and add them to the commit. If not, carry on.`);
-    } else if (!touched.length && lines('rev-list', '--no-merges', `${base}..HEAD`).length === 1) {
-      const waiting = openPlans(load(lines('ls-files', '--', RECORD_DIRS[0])));
+    } else if (!touched.length && !onDefaultBranch && codeCommits() === 1) {
+      const waiting = openPlans(load(lines('ls-files', '--', PLANS)));
       if (waiting.length) messages.push(`First code commit on this branch. Plans with open boxes: ${waiting.join(', ')}. If this branch builds one of them, tick the boxes whose checks passed and add them to the commit. If not, carry on.`);
     }
   }

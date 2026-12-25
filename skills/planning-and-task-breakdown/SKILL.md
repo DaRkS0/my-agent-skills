@@ -137,7 +137,7 @@ The boxes are the record of what is proven, so the next session, the reviewer an
 5. **Never delete, reword or tick a box to get past the gate.** When the scope really changes, ask the user, then commit the plan or spec change on its own, with no code in it, before the work continues. The gate lists such a commit as a note for the reviewer and fails a box dropped together with other changes.
 6. **Untick a box** when a later change breaks what it claimed.
 7. **Commit the ticks with the work they describe,** in the same commit.
-8. **Plans started before this rule** can have ticked tasks over open sub-boxes. The gate notes them and carries on with the task you are on. Don't tick them from memory: offer the user a catch-up, check each one against the code, and commit those ticks on their own.
+8. **Plans started before this rule** can have ticked tasks over open sub-boxes. The gate notes them and carries on with the task you are on. Don't tick them from memory: offer the user a catch-up, check each one against the code, and commit those ticks on their own. For tasks built on the current branch the catch-up has to happen before the pull request, because the whole-branch check fails on them.
 
 Run the gate before each task's commit. Resolve [scripts/checklist-gate.mjs](scripts/checklist-gate.mjs) relative to this skill's directory:
 
@@ -150,13 +150,13 @@ node "<absolute-skill-directory>/scripts/checklist-gate.mjs" .engineering/plans/
 | Before a task's commit | `<plan> --task <n>` |
 | The same, when a check can't run here | `<plan> --task <n> --progress`: a box may stay open, but only with its `(open: why)` |
 | At a checkpoint | `<plan> --section "<checkpoint heading>"`, with `--progress` as above |
-| Review or PR, plan finished | `<plan> <spec> --base origin/<base>` |
-| Review or PR, part of a plan | `<plan> --task <n> --base origin/<base>` for each task it covers |
-| CI | `--changed origin/<base>`: every plan and spec the branch changed |
+| Review or PR, first | `--changed origin/<base>`: every commit of the branch, in every plan and spec it changed. Open boxes pass here |
+| Review or PR, then | `<plan> <spec>` when the plan is finished, otherwise `<plan> --task <n>` for each task it covers |
+| CI | `--changed origin/<base>` |
 
-Without `--base` it compares with the last commit only, so a box dropped in an earlier commit goes unseen: always pass it once work is committed.
+The other modes compare with the last commit only, so a box dropped in an earlier commit shows up only with `--changed` (or `--base <ref>` for a file kept elsewhere). Fetch the base first; without a remote, name the local base branch.
 
-It exits `1` on an open box, on a ticked task with an open sub-box, and on a box that was removed or reworded. It exits `2` when it found nothing to check, which is neither a pass nor a failure: an older spec with plain criteria, or tasks not written as `Task <n>: …`. Then check those criteria by hand, say so in the report, and offer to turn them into checkboxes in a commit of their own. It cannot tell whether a ticked box is true: that rests on rule 1 and on the review. Without Node, list the open boxes with `grep -nE '^ *[-*] \[ \]' <plan>`. To have the host remind the agent after every commit, see `hooks/CHECKLIST.md` in the agent-skills repository.
+It exits `1` on an open box, on a ticked task with an open sub-box, and on a box that was removed or reworded. It exits `2` when it found nothing to check, which is neither a pass nor a failure: an older spec with plain criteria, or tasks not written as `Task <n>: …`. Then check those criteria by hand, say so in the report, and offer to turn them into checkboxes in a commit of their own. It exits `3` when it could not run: wrong arguments, or the base branch or its history is missing. Fix that and run it again; never go on without it. It cannot tell whether a ticked box is true: that rests on rule 1 and on the review. Without Node, list the open boxes with `grep -nE '^ *[-*] \[ \]' <plan>`. To have the host remind the agent after every commit, see `hooks/CHECKLIST.md` in the agent-skills repository.
 
 **External tracker:** the same rules apply to the boxes in the item's body. Read the body again just before you edit it, change only the boxes, and pipe it through the gate (`gh issue view <n> --json body -q .body | node …/checklist-gate.mjs -`). Close an item only when all its boxes are ticked. This covers items the plan's Task List names; for any other issue, ask before you edit it.
 
