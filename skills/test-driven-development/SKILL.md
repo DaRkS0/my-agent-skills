@@ -141,6 +141,8 @@ export async function completeTask(id: string): Promise<Task> {
 // Step 3: Test passes → bug fixed, regression guarded
 ```
 
+**Lock the reproduction test before the fix.** Commit the failing test on its own (or stage it, if commits are not yet authorized), so any later change to it shows in the diff. A fix that edits its own reproduction test has proven nothing. Where the team wants that enforced, a `PreToolUse` hook can block edits to the test until the fix lands (see `constraint-driven-development`, "Hooks for rules with no exceptions").
+
 ## The Test Pyramid
 
 Invest testing effort according to the pyramid — most tests should be small and fast, with progressively fewer tests at higher levels:

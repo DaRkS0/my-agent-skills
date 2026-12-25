@@ -90,10 +90,11 @@ Categorize every finding, using the same severity labels as the `code-review-and
 
 1. Review the tests first — they reveal intent and coverage
 2. Read the spec (`docs/specs/<feature>.md`) or the task in its plan (`.engineering/plans/<feature>.md`) before reviewing code
-3. Every Critical and Required finding should include a specific fix recommendation
-4. Don't approve code with Critical issues
-5. Acknowledge what's done well — specific praise motivates good practices
-6. If you're uncertain about something, say so and suggest investigation rather than guessing
+3. When the repository has a root `REVIEW.md`, follow its passes, skip list and nit cap
+4. Every Critical and Required finding should include a specific fix recommendation
+5. Don't approve code with Critical issues
+6. Acknowledge what's done well — specific praise motivates good practices
+7. If you're uncertain about something, say so and suggest investigation rather than guessing
 
 ## Composition
 

@@ -7,7 +7,7 @@ A file-by-file guide to what lives where in `agent-skills` and what each part do
 ```text
 You (or a command skill)          ← the WHEN: orchestration
   │   /spec /planer /build /test /review /code-simplify /ship-check /constraints /a11y /webperf /mutate
-  │   /onboard /fix /feature  (end-to-end chains of the commands and skills above)
+  │   /onboard /fix /feature /retro  (end-to-end chains of the commands and skills above)
   ▼
 Workflow skills (skills/<name>/)  ← the HOW: steps, exit criteria, verification
   │   loaded on demand by matching the frontmatter description
@@ -39,12 +39,14 @@ The same skills run at different moments of a change. Knowing the moment tells y
 | Moment | What runs | Typical skills and commands |
 |---|---|---|
 | Before any code | Make the ask clear and write it down | `interview-me`, `idea-refine`, `/spec`, `/planer`, `/constraints` |
+| Every tool call (optional) | Block the few rules with no exceptions: protected files, production deploys, credentials | `hooks/guard.sh` (see `hooks/GUARD.md`) |
 | Every edit (seconds) | Fast checks: types, lint, secrets | `npm run check:fast` from `CONSTRAINTS.md` |
 | Every task (one commit) | Failing test first, code, full suite, build, mutation gate when configured | `/build`, `test-driven-development`, `incremental-implementation`, `check:task` (incl. `/mutate`) |
 | Every PR (one sub-issue) | One review of the finished change, then the PR body | `/review`, `/ship-check`, `anti-slop-engineering` (`focused` or `full` by Merge Danger), `git-workflow-and-versioning` |
 | End of a part / milestone | Look across what shipped | `/mutate full`, `anti-slop-engineering` `audit` mode, `documentation-and-adrs` drift check |
 | Release | Go/no-go, rollback, monitoring | `shipping-and-launch`, `observability-and-instrumentation`, `/ship-check` |
 | On a schedule (nightly) | Slow, project-wide checks | `check:mutation:full`, `check:full` (Semgrep, osv-scanner) in CI |
+| Looking back (monthly, or after an incident) | Turn repeated mistakes into rules, checks or evals | `/retro` |
 
 High-stakes decisions (auth, irreversible migrations, unfamiliar code) can add `doubt-driven-development` at any moment. For worked examples of each moment, see the [field guide](learning/scenarios-field-guide.md).
 
@@ -71,6 +73,7 @@ See [agents.md](agents.md) and [references/orchestration-patterns.md](../referen
 | `.claude/rules/skills-contributing.md` | Path-scoped Claude Code rule: anti-duplication guardrail when editing `skills/**` |
 | `.github/workflows/test-plugin-install.yml` | CI: validates skill content, reference links, artifact paths, evals, and plugin install |
 | `.github/ISSUE_TEMPLATE/skill-gap.yml` | Issue form for proposing a missing skill |
+| `.engineering/decisions/` | This repo's own decision records (for example `DEC-001`, adding root `REVIEW.md` to the knowledge map). Not shipped to users |
 | `.gitattributes`, `.gitignore` | Git housekeeping |
 
 ## `skills/` — workflow skills (29, auto-routed)
@@ -80,38 +83,38 @@ Each directory holds a `SKILL.md` with `name` and `description` frontmatter. An 
 | Phase | Skill | What it does |
 |---|---|---|
 | Meta | `using-agent-skills` | Router: decides which skill applies to the task at hand (only needed on hosts without native description routing) |
-| Define | `interview-me` | One-question-at-a-time interview until intent is ~95% clear |
+| Define | `interview-me` | One-question-at-a-time interview until intent is ~95% clear. Reads root `GLOSSARY.md` and past `DEC-*` records first; ends with a Decisions line and one numbered next-steps menu (intent, glossary terms, `Proposed` decision records, spec) |
 | | `idea-refine` | Divergent → convergent refinement of a vague idea (`references/examples.md`, `references/frameworks.md`, `references/refinement-criteria.md`, `scripts/idea-refine.sh`) |
 | | `spec-driven-development` | Writes a spec/PRD with objectives, structure, testing, and boundaries before code |
-| | `constraint-driven-development` | Writes `CONSTRAINTS.md` (the project's quality bar with real numbers) and guards against agents weakening it (`references/floor-guard.md`, `scripts/quality-gate.mjs`) |
+| | `constraint-driven-development` | Writes `CONSTRAINTS.md` (the project's quality bar with real numbers) and guards against agents weakening it (`references/floor-guard.md`, `scripts/quality-gate.mjs`); rules for writing hooks for rules with no exceptions |
 | Plan | `planning-and-task-breakdown` | Breaks a spec into ordered, verifiable tasks with acceptance criteria and dependencies |
 | Build | `incremental-implementation` | Thin, verified vertical slices, one commit per slice |
-| | `test-driven-development` | Red-green-refactor; Prove-It pattern for bugs |
-| | `context-engineering` | Sets up rules files and progressive context loading for agents |
-| | `source-driven-development` | Grounds decisions in official docs, with citations |
+| | `test-driven-development` | Red-green-refactor; Prove-It pattern for bugs (`references/writing-good-tests.md`), with the failing reproduction test committed before the fix |
+| | `context-engineering` | Sets up rules files (about one page, with a "Verifying your work" block) and progressive context loading for agents; escalation ladder for repeated mistakes (rules-file line → skill → hook or lint) |
+| | `source-driven-development` | Grounds decisions in official docs, with citations; lists `modern-web-guidance` as a web-standards source |
 | | `doubt-driven-development` | Fresh-context adversarial review of non-trivial decisions |
-| | `frontend-ui-engineering` | Svelte 5 / SvelteKit / Tailwind v4 accessible, responsive UI |
+| | `frontend-ui-engineering` | Svelte 5 / SvelteKit / Tailwind v4 accessible, responsive UI. Uses the Chrome team's external `modern-web-guidance` skill when it is installed (or via `npx`) |
 | | `capacitor-mobile` | Capacitor iOS/Android wrappers around SvelteKit (`adapter-static`, safe areas, native guards) |
 | | `api-and-interface-design` | Stable APIs, contracts, module boundaries, error shapes |
 | Verify | `browser-testing-with-devtools` | Real-browser DOM, console, network, and screenshot evidence via Chrome DevTools MCP |
 | | `debugging-and-error-recovery` | Systematic root-cause debugging before fixing |
-| | `mutation-testing` | StrykerJS kill-rate gate on changed lines or whole changed files, HTML + JSON reports (`scripts/mutation-gate.mjs`) |
-| Review | `code-review-and-quality` | Five-axis review (correctness, readability, architecture, security, performance) with severity labels |
+| | `mutation-testing` | StrykerJS kill-rate gate on changed lines (default) or whole changed files, HTML + JSON reports and `summary.md` that lead with survived and uncovered mutants, worst file first (`scripts/mutation-gate.mjs`) |
+| Review | `code-review-and-quality` | Five-axis review (correctness, readability, architecture, security, performance) with severity labels (`references/review-checklist.md`); follows root `REVIEW.md` when present and checks the diff against its plan task |
 | | `code-simplification` | Reduces complexity without changing behavior |
 | | `security-and-hardening` | Vulnerability hardening, auth, input handling, secrets (`references/hardening-patterns.md`) |
 | | `performance-optimization` | Measure-first optimization, Core Web Vitals (`references/optimization-patterns.md`) |
 | | `accessibility-engineering` | WCAG 2.2 AA audit and remediation (`scripts/audit-a11y.sh`) |
 | Ship | `git-workflow-and-versioning` | Branching, atomic commits, versioning, secret scanning |
-| | `anti-slop-engineering` | Packages a PR around intent, acceptance criteria, decisions, invariants, and evidence on clean `HEAD`. Modes: `focused`, `full`, `onboarding`, `audit` (`references/workflow-protocols.md`, `record-templates.md`, `audit-protocol.md`, `visual-evidence.md`) |
-| | `ci-cd-and-automation` | CI/CD pipelines and quality gates |
+| | `anti-slop-engineering` | Packages a PR around intent, acceptance criteria, decisions, invariants, and evidence on clean `HEAD`. Modes: `focused`, `full`, `onboarding`, `audit`. Merge Danger sets the risk level (`exploration`, `routine`, `critical`) that says what the human reviews (`references/workflow-protocols.md`, `record-templates.md`, `audit-protocol.md`, `visual-evidence.md`) |
+| | `ci-cd-and-automation` | CI/CD pipelines and quality gates (`references/pipelines-and-deployment.md`); test impact analysis (affected tests on PRs, full suite on main) and agents as pipeline steps, tiered by environment |
 | | `deprecation-and-migration` | Safe removals, migrations, expand-and-contract |
 | | `documentation-and-adrs` | ADRs, docs, and doc-drift detection |
 | | `observability-and-instrumentation` | Logs, metrics, traces, alerts |
-| | `shipping-and-launch` | Pre-launch checklist, rollback, go/no-go |
+| | `shipping-and-launch` | Pre-launch checklist, rollback, go/no-go; agents prepare the release, a human runs the production deploy |
 
-### `skills/` — command skills (14, user-invoked only)
+### `skills/` — command skills (15, user-invoked only)
 
-These set `disable-model-invocation: true`, so they run only when you type them. Each one chains workflow skills or personas; the last three chain whole commands into one end-to-end flow. Use `/agent-skills:<name>` where the host has a built-in with the same name (for example `/review`).
+These set `disable-model-invocation: true`, so they run only when you type them. Each one chains workflow skills or personas; `/onboard`, `/fix` and `/feature` chain whole commands into one end-to-end flow, and `/retro` looks back over what already shipped. Use `/agent-skills:<name>` where the host has a built-in with the same name (for example `/review`).
 
 | Command | Runs |
 |---|---|
@@ -129,6 +132,7 @@ These set `disable-model-invocation: true`, so they run only when you type them.
 | `/onboard` | Read-only first session in an unfamiliar repo: `context-engineering` inventory → trace one request end to end → baseline the test/type-check/lint/build commands (`PASS` / `FAIL` / `NOT RUN`) → `anti-slop-engineering` `onboarding` proposals; writes nothing without approval |
 | `/fix` | `debugging-and-error-recovery` root cause → failing regression test (`test-driven-development`) → minimal fix → Merge Danger → `anti-slop-engineering` PR body. Stops and points to `/feature` when the fix needs a redesign |
 | `/feature` | `/spec` (with `interview-me` / `idea-refine` when vague) → **approve** → `CONSTRAINTS.md` → `/planer` → **approve** → `/build` → `/ship-check` → `anti-slop-engineering` PR body (`full` by default) |
+| `/retro` | Read-only look back over a window: reverts, fix commits, hotspots, merged PR review comments, issues, incident notes → `anti-slop-engineering` review mining → one target and ladder rung per recurring finding (`CODING_STANDARDS.md`, `REVIEW.md`, `CONSTRAINTS.md`, invariant, regression test or eval, `DEC-*`, rules-file line) plus a rating of past AI review findings; writes only approved proposals |
 
 ### `skills/<name>/references/shared/` — generated copies
 
@@ -138,7 +142,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 
 | Persona | Perspective |
 |---|---|
-| `code-reviewer.md` | Staff-level five-axis review |
+| `code-reviewer.md` | Staff-level five-axis review; follows root `REVIEW.md` when present |
 | `security-auditor.md` | Threat modelling, auth boundaries, OWASP |
 | `test-engineer.md` | Test strategy and coverage gaps |
 | `web-performance-auditor.md` | Core Web Vitals and runtime performance |
@@ -157,7 +161,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | `sveltekit-patterns.md` | SvelteKit / Svelte 5 patterns shared by UI, mobile, and shipping skills |
 | `agent-first-clis.md` | How to recommend and call CLI tools reliably from skills |
 | `orchestration-patterns.md` | Endorsed multi-agent patterns and anti-patterns (personas never call personas) |
-| `knowledge-map.md` | The one layout every skill reads and writes (Option A), legacy paths, and the move-only reorganization rule |
+| `knowledge-map.md` | The one layout every skill reads and writes (Option A), including root records such as `REVIEW.md`, legacy paths, and the move-only reorganization rule |
 
 ## `hooks/` — optional session automation
 
@@ -166,6 +170,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | `session-start.sh` | Injects `using-agent-skills` at session start (only for hosts that don't route skills natively; not wired by default) |
 | `sdd-cache-pre.sh` / `sdd-cache-post.sh` | WebFetch cache for `source-driven-development`, revalidated with HTTP ETag / Last-Modified (`SDD-CACHE.md` explains it) |
 | `simplify-ignore.sh` | Hides marked code blocks from the agent during simplification and restores them afterwards (`SIMPLIFY-IGNORE.md` explains it) |
+| `guard.sh` | Reference `PreToolUse` guard for rules with no exceptions: protected paths, deploy commands and tools, credentials. Protects its own config and the settings that register it, and blocks every call while a rule line is broken (`GUARD.md` explains it) |
 | `*-test.sh` | Tests for each hook |
 
 ## `scripts/` — validation and evals
@@ -213,7 +218,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | Path | What it is |
 |---|---|
 | `engineering-playbook-20-scenarios.md` / `.pdf` | Full playbook: 20 real-world scenarios applying skills, personas, and anti-slop |
-| `scenarios-field-guide.md` | Copy-paste field guide: the 20 playbook scenarios condensed, plus 12 everyday operations (opening a PR, review comments, issue maps, pruning `AGENTS.md`, moving ADRs into `.engineering/`, mutation testing, …) |
+| `scenarios-field-guide.md` | Copy-paste field guide of 52 scenarios: the 20 playbook scenarios condensed, plus 32 everyday operations (opening a PR, review comments, issue maps, pruning `AGENTS.md`, mutation testing, `/retro`, guard hooks, `REVIEW.md`, picking a skill, browser UI bugs, slow pages, accessibility, incidents, leaked secrets, major upgrades, glossary and standards, adding tests, CI speed, mobile and versioned releases, capturing decisions, moving from the old skill layout, updating to a new skill version, unifying a codebase, brownfield rollout, …). Its decision tree and Quick Index map every scenario to skills, commands, personas and mode |
 | `playbook/` | Interactive HTML course built from the playbook (`index.html`, `lessons/`, `reference/`, `assessment.html`) |
 | `agent-factory-design.md` | Proposed design for unattended issue-to-PR agents |
 
@@ -225,13 +230,16 @@ These are not part of this repo. Skills write them into the project you're worki
 |---|---|
 | `docs/specs/<feature>.md` / `docs/specs/<feature>-<change>.md` / `docs/specs/<initiative>/` | `/spec`, `/feature`, `spec-driven-development` |
 | `.engineering/plans/<feature>.md` | `/planer`, `/feature`, `planning-and-task-breakdown` |
-| `.engineering/intent/<topic>.md` | `interview-me` (only when you confirm) |
+| `.engineering/intent/<topic>.md` | `interview-me` (only when you pick it from its menu) |
 | `.engineering/ideas/<idea>.md` | `idea-refine` (only when you confirm) |
 | `docs/runbooks/<alert>.md` | `observability-and-instrumentation`: one runbook per alert |
 | `CONSTRAINTS.md` | `/constraints`, `constraint-driven-development` |
-| `.engineering/decisions/DEC-NNN-<slug>.md` | `documentation-and-adrs`, `anti-slop-engineering` |
+| `GLOSSARY.md` and `CODING_STANDARDS.md` (project root; never copied under `.engineering/`) | Humans approve. `interview-me`, `spec-driven-development`, `documentation-and-adrs` propose glossary terms; `code-review-and-quality`, `documentation-and-adrs` and `/retro` propose standards |
+| `.engineering/decisions/DEC-NNN-<slug>.md` | `documentation-and-adrs`, `anti-slop-engineering`; `interview-me` writes them as `Proposed` when you pick them from its menu |
 | `stryker.config.mjs`, `scripts/mutation-gate.mjs`, `check:mutation` / `check:mutation:files` / `check:mutation:full` npm scripts | `/mutate setup`, `mutation-testing` |
 | `reports/mutation/` (`gate.html`, `mutation.html`, `mutation.json`, `summary.md`; gitignored) | `/mutate`, `check:mutation`: the kill-rate gate's reports, written even when the gate fails |
 | `.engineering/` vault foundations (`INDEX.md`, `ARCHITECTURE.md`, `OWNERSHIP.md`, `invariants/registry.md`, `changes/CHG-*`) | `anti-slop-engineering` (or `/onboard`), only when the repo opts in through `onboarding` |
 | `.engineering/artifacts/<pr-or-issue>/` (gitignored; published on the `engineering-artifacts` branch) | `anti-slop-engineering`: staged screenshots and evidence notes for a PR |
-| PR body (not a file) | `anti-slop-engineering`, `/ship-check`, `/fix`, `/feature`: intent, evidence on clean `HEAD`, Merge Danger, and diagrams or tables from `visual-evidence.md` for schema, flow, contract, and behaviour changes |
+| `REVIEW.md` (project root) | Humans approve (the tech lead owns it); `code-review-and-quality` and `/retro` propose changes |
+| `.claude/hooks/guard.sh`, `.claude/guard.conf` | You copy them from `hooks/` (see `hooks/GUARD.md`); agents never edit them |
+| PR body (not a file) | `anti-slop-engineering`, `/ship-check`, `/fix`, `/feature`: intent, evidence on clean `HEAD`, Merge Danger and risk level, and diagrams or tables from `visual-evidence.md` for schema, flow, contract, and behaviour changes |

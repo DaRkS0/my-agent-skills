@@ -45,7 +45,7 @@ agy plugin list
 
 ## Lifecycle Slash Commands
 
-All 14 lifecycle commands ship directly inside `skills/` as user-invoked skills (`disable-model-invocation: true`), so `agy plugin install` registers them natively alongside the workflow skills — no separate installer script and no TOML conversion issues:
+All 15 lifecycle commands ship directly inside `skills/` as user-invoked skills (`disable-model-invocation: true`), so `agy plugin install` registers them natively alongside the workflow skills — no separate installer script and no TOML conversion issues:
 
 | Command skill | Antigravity invocation | Purpose |
 |---|---|---|

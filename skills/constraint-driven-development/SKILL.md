@@ -267,6 +267,25 @@ Constraints work at three levels of teeth. Start at the first.
 
 Most projects should stop at 2. Move to 3 when you're maintaining more than about thirty lines of check-running shell.
 
+### Hooks for rules with no exceptions
+
+A constraint checked at task end can still be broken mid-task. For the few rules that must hold on every tool call, add an agent hook that blocks the call before it runs (Claude Code `PreToolUse`):
+
+- **Reproduction tests** stay fixed while a bug is fixed (`test-driven-development`'s Prove-It pattern).
+- **Deploys** need a human: the agent prepares the release, a human runs it (`shipping-and-launch`).
+- **Protected and generated paths** are edited at their source, not in the output.
+- **Credentials** in known key shapes never reach a file.
+
+Rules for writing one:
+
+1. **Every block says why and how to get approval** ("ask the user to run it", "edit the schema instead"). A bare refusal teaches the agent to route around it.
+2. **Fast and scoped.** Check only the file or command in the call; never run a suite or scan the repository from a hook.
+3. **Cover every route.** A gate on the shell misses an MCP tool that deploys the same thing; match those tools by name too.
+4. **Must-hold gates go in managed settings.** Project hooks load from the project's settings, which a session started from another directory can miss. Put organization-wide gates in managed settings and back them with CI and branch protection; a hook is a guardrail against mistakes, not a security boundary.
+5. **Lift a rule by a human edit** to the rule list, never by a flag the agent can set.
+
+The agent-skills repository ships a reference implementation, `hooks/guard.sh`, with its rule format and test in `hooks/GUARD.md`.
+
 **A first run can be floor-only.** The floor guard is diff-only and needs no installs, so you can enforce the floor on day one and add numbered dimensions as you install each tool, rather than standing up every checker before the first commit is protected. Security tools that install machine-wide (gitleaks, osv-scanner) can also run CI-only if you'd rather keep laptops clean; declare where each dimension runs in the `Runs at` column.
 
 ## Common Rationalizations
