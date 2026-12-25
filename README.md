@@ -185,7 +185,7 @@ The commands above are entry points. The pack includes 29 skills total — 28 li
 |-------|-------------|----------|
 | [browser-testing-with-devtools](skills/browser-testing-with-devtools/SKILL.md) | Chrome DevTools MCP for live runtime data - DOM inspection, console logs, network traces, performance profiling | Building or debugging anything that runs in a browser |
 | [debugging-and-error-recovery](skills/debugging-and-error-recovery/SKILL.md) | Five-step triage: reproduce, localize, reduce, fix, guard. Stop-the-line rule, safe fallbacks | Tests fail, builds break, or behavior is unexpected |
-| [mutation-testing](skills/mutation-testing/SKILL.md) | StrykerJS on the changed files with HTML + JSON reports and a kill-rate gate (fail below 85%, target 90%) that lists killed and surviving mutants | A task's tests are green and need proof they catch bugs, or wiring a mutation score into `npm run check` / CI |
+| [mutation-testing](skills/mutation-testing/SKILL.md) | StrykerJS on the changed lines (or whole changed files) with HTML + JSON reports and a kill-rate gate (fail below 85%, target 90%) that lists killed and surviving mutants | A task's tests are green and need proof they catch bugs, or wiring a mutation score into `npm run check` / CI |
 
 ### Review - Quality gates before merge
 

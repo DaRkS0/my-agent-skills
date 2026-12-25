@@ -23,7 +23,7 @@ Pick the next pending task from the plan. Then:
 4. Implement the minimum code to pass the test (GREEN)
 5. Run the full test suite to check for regressions
 6. Run the build to verify compilation
-7. If the project has a `check:mutation` script, run it once on the task's changes (agent-skills:mutation-testing). Below the floor, add tests that kill the listed survivors (another RED → GREEN) and rerun; never lower the threshold to pass
+7. If the project has a `check:mutation` script, run it once on the task's uncommitted edits: `npm run check:mutation -- --base HEAD` (agent-skills:mutation-testing). Don't use the whole-file mode here. Below the floor, add tests that kill the listed survivors (another RED → GREEN) and rerun; never lower the threshold to pass
 8. Commit with a descriptive message
 9. Mark the task complete and stop
 
