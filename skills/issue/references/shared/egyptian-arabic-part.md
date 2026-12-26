@@ -12,12 +12,12 @@ Otherwise leave it out. A typed `en` turns it off for one run. In a repository t
 ## Rules
 
 1. **English first, then Arabic.** Finish the English body, then write the Arabic from it. It adds no fact, number, option or promise that the English lacks. When one changes later, change both.
-2. **Glossary term in brackets.** Read the root `GLOSSARY.md`. At the first mention of a term, write the Arabic word, then the exact glossary term in brackets: `المدرس (Teacher)`. After that, the Arabic word alone.
+2. **Glossary term in brackets.** Read the root `GLOSSARY.md`. At the first mention of a term, write the Arabic word, then the exact glossary term in brackets: `المدرس (Teacher)`. After that, the Arabic word alone. A mention inside a longer name counts as the first one: `صفحة الدرجات (Mark)`.
    - Use the Arabic word the glossary entry gives, when it gives one. Never use one listed under `_Avoid_`.
    - One Arabic word per term. If two terms would get the same word, such as **Grade** and **Mark**, pick two different words.
    - No `GLOSSARY.md`, or the term is not in it: put the name the screen or the code uses in the brackets. Don't call it a glossary term, and don't add it to the glossary here.
 3. **Egyptian, as people talk at work.** `مش` not `ليس`, `دلوقتي` not `الآن`, `علشان` not `لكي`. No slang or jokes. Keep common technical words that Egyptians say in English (`branch`, `test`).
-4. **Short.** What happens and who it affects, the decision, and what is needed from the reader. About 10 lines, plus one line per option. Leave file paths, commands and logs in the English part, and leave out a line that has nothing to say.
+4. **Short.** What happens and who it affects, and the decision when there is one. About 10 lines, plus one line per option. Leave file paths, commands and logs in the English part, and leave out a line that has nothing to say.
 5. **Start every line and table cell with an Arabic word.** The first word can decide the line's direction, so a line that starts with `Teacher` or `#42` can come out left to right. Keep the blank lines inside the `<div>`; without them the Markdown is not rendered.
 6. **Same option letters as the English**, written after an Arabic word: `اختيار A`. Then a reply of `A` means the same thing in both.
 
@@ -60,11 +60,9 @@ Keep the `القرار` lines only when there is a choice to make. This example 
 
 **المخاطرة:** قليلة، ونقدر نرجّع القديم بسهولة.
 
-**المطلوب منك:** مراجعة ودمج، ومفيش قرارات مفتوحة.
-
 </div>
 
-When the PR has open decisions, list them as in the issue example.
+Write `المخاطرة` only when the English states the risk. When the PR has open decisions, list them as in the issue example. When it has none, add no line about it: "review it, nothing to decide" is a claim the English does not make.
 
 ## Check before publishing
 
