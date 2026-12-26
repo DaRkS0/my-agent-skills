@@ -1,4 +1,4 @@
-# Visual & Structural Evidence for PR Bodies
+# Visual & Structural Evidence for PRs and Issues
 
 Some changes are faster to judge from a picture or a small table than from prose or a diff: a removed foreign key, a reordered auth flow, a new state, an API field that changed type. This reference says which visual or table fits which change, and how to keep each one honest and small. GitHub, GitLab, and Obsidian (the `.engineering/` vault) render fenced ` ```mermaid ` blocks as diagrams, in PR bodies and in tracked `.md` files alike.
 
@@ -25,6 +25,7 @@ Some changes are faster to judge from a picture or a small table than from prose
 | Changes a request, response, event, CLI, or other public contract | [7. API contract change](#7-api-contract-change) |
 | Fixes a bug or changes behaviour for specific inputs | [8. Before/after behaviour table](#8-beforeafter-behaviour-table) |
 | Touches more than ~10 files, or mixes mechanical and real changes | [9. Review guide](#9-review-guide) |
+| Is not made yet: an issue has to show the problem | [10. Showing the problem in an issue](#10-showing-the-problem-in-an-issue) |
 
 Place each item in the PR body section it serves: structure and flow diagrams under **Intent** (or next to the decision brief they explain), generated items and the behaviour table under **Evidence**, the migration card and rollout timeline under **Merge Danger**, and the review guide at the top of the body.
 
@@ -194,3 +195,23 @@ For large or mixed PRs, tell the reviewer where to look first and what can be sk
 ```
 
 List the mechanical files by pattern, and say how they were produced (codemod, generator, rename) so reviewers can trust skimming them.
+
+## 10. Showing the Problem in an Issue
+
+Pick the one item that makes the problem obvious; add a second only when it shows something the first cannot.
+
+| The problem is… | Show |
+|---|---|
+| Visible on a page or screen | A screenshot of the broken state, next to the expected state when it exists |
+| Visible only while it moves (flicker, wrong order, lost focus) | A short recording, or 2–4 numbered screenshots |
+| An error, failed command, or wrong response | The shortest real excerpt that shows it, with the command that produced it |
+| Wrong results for some inputs | The [behaviour table](#8-beforeafter-behaviour-table) with "should get" and "get now" columns |
+| Slow, large, or expensive | The measured number next to the target, with how it was measured |
+| A flow or timing problem (race, missing step) | A small [sequence diagram](#2-sequence-diagram) of the failing order, plus the code lines or output that prove it |
+
+- **Point at it.** Crop to the part that matters, mark the spot with a box or arrow, and add a one-line caption: `Look at: …`. Give the image alt text that says the same thing.
+- **Real captures only.** A mockup or generated image may show a proposed option, labelled `Mockup (not built)`. It never stands in for the problem itself.
+- **Text stays text.** Paste terminal output and logs as a code block, not a picture, so people can search and copy it.
+- **Say what you checked.** Name the short commit SHA or the deployed version, plus browser and screen size for a visual problem. If you could not capture it, write `NOT CAPTURED (<reason>)` and list the steps to reproduce.
+- **Publish images** as in the knowledge map's [Publishing evidence images](../references/shared/knowledge-map.md#publishing-evidence-images), under `issue-<number>/`. The number exists only after the issue does, so create the issue with the text first, then push the images and add them to the body. In a repository the user does not own, hand the image files over for the user to upload instead of pushing a branch.
+- **Redact first.** Anyone who can read the issue can open the image. Check every capture for names, emails, tokens, and customer data.

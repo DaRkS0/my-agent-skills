@@ -14,5 +14,7 @@ Review the current changes (staged or recent commits) across all five axes:
 4. **Security** — Input validated? Secrets safe? Auth checked? (Use security-and-hardening skill)
 5. **Performance** — No N+1 queries? No unbounded ops? (Use performance-optimization skill)
 
+When the repository has a root `CONSTRAINTS.md`, also run the skill's **Quality bar** check: every enforced row reported as `PASS`, `FAIL` or `NOT RUN`, plus the five ways a diff can loosen the bar.
+
 Categorize findings as Critical, Required, Optional, or Nit.
 Output a structured review with specific file:line references and fix recommendations.

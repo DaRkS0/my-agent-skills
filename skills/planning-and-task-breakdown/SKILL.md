@@ -86,7 +86,7 @@ Each task follows this structure, whether it lands in the markdown task list or 
 **Description:** One paragraph explaining what this task accomplishes.
 
 **Acceptance criteria:**
-- [ ] [Specific, testable condition]
+- [ ] [Specific, testable condition, with the spec criterion it proves, e.g. (AC-2)]
 - [ ] [Specific, testable condition]
 
 **Verification:**
@@ -96,12 +96,16 @@ Each task follows this structure, whether it lands in the markdown task list or 
 
 **Dependencies:** [Task numbers this depends on, or "None"]
 
+**Skills:** [specialist skills this task needs, e.g. `frontend-ui-engineering`, `api-and-interface-design`, or "None"]
+
 **Files likely touched:**
 - `src/path/to/file.ts`
 - `tests/path/to/test.ts`
 
 **Estimated scope:** [Small: 1-2 files | Medium: 3-5 files | Large: 5+ files]
 ```
+
+**Fill the Skills line for every task.** Whoever builds the task loads exactly what it names, so a skill left off here is easily missed. Take each layer the task touches (UI, API, sign-in or user input, database, mobile) through the Skill Discovery tree in `using-agent-skills` and list every match; a vertical slice often needs several. Leave out `incremental-implementation` and `test-driven-development`, which every task uses.
 
 ### Step 5: Order and Checkpoint
 
@@ -119,8 +123,42 @@ Add explicit checkpoints to the task list target:
 - [ ] All tests pass
 - [ ] Application builds without errors
 - [ ] Core user flow works end-to-end
-- [ ] Review with human before proceeding
+- [ ] Review with human before proceeding (under `/build auto`, approving the plan covers this line)
 ```
+
+### Step 6: Keep the Boxes True
+
+The boxes are the record of what is proven, so the next session, the reviewer and the user can trust them. This applies to whoever builds from the plan:
+
+1. **Tick a box right after its own check passes** on the current code, not from memory at the end. Tick the sub-boxes (acceptance criteria, verification) first and the task's own box in the Task List last.
+2. **Leave a box open when its check failed or could not run,** and say why at the end of the line: `- [ ] Works on a real iPhone (open: no device here)`. The task's own box then stays open too (it needs no note of its own), and you report it.
+3. **Checkpoint boxes** are ticked when that checkpoint's checks pass. "Review with human" is ticked only after a person approved. Under `/build auto` the approved plan counts: tick it and end the line with `(plan approval)`. The gate accepts these two notes; any other added text counts as rewording.
+4. **Spec success criteria** are ticked in `docs/specs/<feature>.md` when the last task that covers them passes.
+5. **Never delete, reword or tick a box to get past the gate.** When the scope really changes, ask the user, then commit the plan or spec change on its own, with no code in it, before the work continues. The gate lists such a commit as a note for the reviewer and fails a box dropped together with other changes.
+6. **Untick a box** when a later change breaks what it claimed.
+7. **Commit the ticks with the work they describe,** in the same commit.
+8. **Plans started before this rule** can have ticked tasks over open sub-boxes. The gate notes them and carries on with the task you are on. Don't tick them from memory: offer the user a catch-up, check each one against the code, and commit those ticks on their own. For tasks built on the current branch the catch-up has to happen before the pull request, because the whole-branch check fails on them.
+
+Run the gate before each task's commit. Resolve [scripts/checklist-gate.mjs](scripts/checklist-gate.mjs) relative to this skill's directory:
+
+```bash
+node "<absolute-skill-directory>/scripts/checklist-gate.mjs" .engineering/plans/<feature>.md --task 3
+```
+
+| Use | Arguments |
+|---|---|
+| Before a task's commit | `<plan> --task <n>` |
+| The same, when a check can't run here | `<plan> --task <n> --progress`: a box may stay open, but only with its `(open: why)` |
+| At a checkpoint | `<plan> --section "<checkpoint heading>"`, with `--progress` as above |
+| Review or PR, first | `--changed origin/<base>`: every commit of the branch, in every plan and spec it changed. Open boxes pass here |
+| Review or PR, then | `<plan> <spec>` when the plan is finished, otherwise `<plan> --task <n>` for each task it covers |
+| CI | `--changed origin/<base>` |
+
+The other modes compare with the last commit only, so a box dropped in an earlier commit shows up only with `--changed` (or `--base <ref>` for a file kept elsewhere). Fetch the base first; without a remote, name the local base branch.
+
+It exits `1` on an open box, on a ticked task with an open sub-box, and on a box that was removed or reworded. It exits `2` when it found nothing to check, which is neither a pass nor a failure: an older spec with plain criteria, or tasks not written as `Task <n>: …`. Then check those criteria by hand, say so in the report, and offer to turn them into checkboxes in a commit of their own. It exits `3` when it could not run: wrong arguments, or the base branch or its history is missing. Fix that and run it again; never go on without it. It cannot tell whether a ticked box is true: that rests on rule 1 and on the review. Without Node, list the open boxes with `grep -nE '^ *[-*] \[ \]' <plan>`. To have the host remind the agent after every commit, see `hooks/CHECKLIST.md` in the agent-skills repository.
+
+**External tracker:** the same rules apply to the boxes in the item's body. Read the body again just before you edit it, change only the boxes, and pipe it through the gate (`gh issue view <n> --json body -q .body | node …/checklist-gate.mjs -`). Close an item only when all its boxes are ticked. This covers items the plan's Task List names; for any other issue, ask before you edit it.
 
 ## Task Sizing Guidelines
 
@@ -158,7 +196,7 @@ The same rule applies to an external task list target: never bulk-close or delet
 The task list target is where tasks and checkpoints are recorded. It is defined once, here; every other reference in this skill defers to it.
 
 - **Default: the `## Task List` checklist inside `.engineering/plans/<feature>.md`.** This is the convention the `/build` command and other downstream tooling expect. Use it unless the project says otherwise.
-- **External tracker:** if the project's agent rules (`CLAUDE.md`, `AGENTS.md`, etc.) or the user designate an issue tracker (e.g. GitHub Issues, Jira, Linear, `bd`/beads), create one tracker item per task instead of checklist entries. Map the Step 4 structure onto the tracker's fields: acceptance criteria and verification steps in the item body, dependencies via the tracker's linking mechanism (`bd dep add`, "blocked by", etc.). Record Step 5 checkpoints as tracker items too, or as a checklist in the plan file if the tracker has no natural equivalent.
+- **External tracker:** if the project's agent rules (`CLAUDE.md`, `AGENTS.md`, etc.) or the user designate an issue tracker (e.g. GitHub Issues, Jira, Linear, `bd`/beads), create one tracker item per task instead of checklist entries. Map the Step 4 structure onto the tracker's fields: acceptance criteria, verification steps and the Skills line in the item body, dependencies via the tracker's linking mechanism (`bd dep add`, "blocked by", etc.). Record Step 5 checkpoints as tracker items too, or as a checklist in the plan file if the tracker has no natural equivalent. When an item asks someone to decide something, write that part as a decision brief from the `anti-slop-engineering` skill.
 
 When using an external tracker, note it in the plan file (e.g. "Tasks tracked in Linear project FOO") so downstream steps and future sessions know where to look, and keep the `## Task List` section as an ordered index of tracker item IDs or links rather than a duplicate checklist.
 
@@ -200,6 +238,9 @@ Source spec: [path to the spec this plan was generated from, e.g. docs/specs/<fe
 - [ ] All acceptance criteria met
 - [ ] Ready for review
 
+## Task Details
+[One `### Task N: <title>` entry per line above, in the Step 4 structure. Its boxes belong to that line's box]
+
 ## Risks and Mitigations
 | Risk | Impact | Mitigation |
 |------|--------|------------|
@@ -227,6 +268,7 @@ When multiple agents or sessions are available:
 | "The tasks are obvious" | Write them down anyway. Explicit tasks surface hidden dependencies and forgotten edge cases. |
 | "Planning is overhead" | Planning is the task. Implementation without a plan is just typing. |
 | "I can hold it all in my head" | Context windows are finite. Written plans survive session boundaries and compaction. |
+| "The tests pass, I'll tick the plan at the end" | By then nobody knows which box was really checked. Tick each one when its check passes; the gate runs before the commit. |
 | "The old plan file is stale, I'll just replace it" | Unchecked tasks may be mid-build in another session. Overwriting them destroys work state that exists nowhere else. Stop and ask. |
 
 ## Red Flags
@@ -234,6 +276,8 @@ When multiple agents or sessions are available:
 - Starting implementation without a written task list
 - Overwriting a plan file that still has unchecked tasks for different work, without asking
 - Writing a checklist when the project has designated an external tracker (or scattering tasks across both)
+- A finished task with open sub-boxes, or boxes ticked in one batch at the end
+- A box deleted or reworded after the plan was approved, without asking
 - Tasks that say "implement the feature" without acceptance criteria
 - No verification steps in the plan
 - All tasks are XL-sized

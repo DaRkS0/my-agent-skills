@@ -1,6 +1,6 @@
 ---
 name: planer
-description: Break work into small verifiable tasks with acceptance criteria and dependency ordering
+description: Plan the work as small verifiable tasks with acceptance criteria, dependency ordering, and the skills each task needs. Named planer because some hosts have a built-in /plan
 disable-model-invocation: true
 ---
 
@@ -11,7 +11,7 @@ Read the feature's spec (`docs/specs/<feature>.md`) and the relevant codebase se
 1. Enter plan mode — read only, no code changes
 2. Identify the dependency graph between components
 3. Slice work vertically (one complete path per task, not horizontal layers)
-4. Write tasks with acceptance criteria and verification steps
+4. Write tasks with acceptance criteria and verification steps as checkboxes, and the specialist skills each one needs (its `**Skills:**` line)
 5. Add checkpoints between phases
 6. Present the plan for human review
 

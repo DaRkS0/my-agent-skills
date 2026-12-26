@@ -1,0 +1,78 @@
+---
+name: issue
+description: Write a GitHub issue that shows the problem in plain words, and bring in full decision briefs only when someone has to choose. Add "short" to always keep it brief, "text" to get it without publishing, or "full" to force the briefs.
+disable-model-invocation: true
+---
+
+Turn a problem or an open question into an issue anyone can understand without reading the code. Typing `/issue` is the go-ahead to create it (or update the one named). It is never a go-ahead to fix the problem.
+
+`$ARGUMENTS` describes the problem, or names an issue to rewrite (`#42`), and may start with one of:
+
+- **`short`**: keep it brief and don't load `anti-slop-engineering`, whatever the issue is.
+- **`full`**: write full decision briefs even for a small issue.
+- **`text`**: print the title and body, and publish nothing. It combines with the other two.
+
+## Step 1 — Look before writing
+
+1. **Already reported?** Search open and closed issues. If one covers it, offer to add the new evidence there instead.
+2. **See it happen.** Reproduce the problem, or find the state that proves it, and note the short commit SHA. If you can't, the issue says `Not reproduced` and why, and calls any cause suspected. Never invent output.
+3. **House rules.** When the repository has an issue form that fits, fill in its fields with the same content.
+4. **One problem per issue.** If there are two, say so and offer two issues.
+
+## Step 2 — Short or full?
+
+| The issue | What to do |
+|---|---|
+| **Small:** a clear bug, typo, task or request. What "fixed" means is obvious, and nobody has to choose anything | Write the short body below. Don't load `anti-slop-engineering` |
+| **Needs a choice,** or the reader must weigh a risk (security, money, data, breaking users) | Invoke the agent-skills:anti-slop-engineering skill in `issue` mode; it writes the body |
+| **`short` was given** | Write the short body, with the `Decision` part when there is a choice. For a security, money or data problem, tell the user in one line that a full brief would normally be used |
+
+Tell the user in one line which way it went and why. A security hole in a public repository doesn't go in a public issue: stop and suggest a private report.
+
+## Step 3 — The short body
+
+Title: the problem in plain words, about 70 characters at most.
+
+```markdown
+<1–2 plain sentences: what is wrong and who it affects.>
+
+**See it:** <one item: a captioned screenshot for anything visible, otherwise the shortest real output or a "should get / get now" line.> Checked on `<short-sha>`.
+
+**Done when:** <one result someone can check.>
+
+**Where:** <file or page, only if known.>
+```
+
+When there is a choice to make, add this before `Done when`:
+
+```markdown
+**Decision: <the question, in plain words>?**
+- **A. <name>:** up: <what gets better>; down: <what it costs>.
+- **B. <name>:** up: <what gets better>; down: <what it costs>.
+
+Recommended: **<letter>**, because <one short reason>. Reply `A` or `B`.
+```
+
+Short sentences, no unexplained terms, and no section left empty.
+
+## Step 4 — Publish and look at the result
+
+1. Check the text and every image for names, emails, tokens and customer data.
+2. Create or update the issue. Publish images as in [Publishing evidence images](references/shared/knowledge-map.md#publishing-evidence-images), never on a feature branch.
+3. Read it back from the host: the text is complete, and the images and links open.
+
+## Output
+
+```markdown
+**Issue:** <link> — <opened | updated>, or "text only"
+**Body:** short | full — <one-line reason>
+**Evidence:** <what shows the problem, or "not reproduced: reason">
+**Needs you:** <the decision with the recommended option, or "nothing">
+```
+
+## Rules
+
+1. `/issue` changes no code. To fix the problem, use `/fix` or `/feature` with the issue number.
+2. Every choice gets an up and a down for each option and one recommendation, in the short body too.
+3. `short` cuts length, never honesty: the evidence is still real, and what was not checked is still said.
+4. Issues that are only the tasks of a plan come from `/planer`, not from here.

@@ -2,11 +2,11 @@
 id: DEC-001
 type: decision
 title: "Add a root REVIEW.md to the knowledge map"
-approval: agent-recommended
-decided_by: human-review-required
+approval: human-approved
+decided_by: "@DaRkS0"
 origin: coding-session
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-25
 supersedes: []
 superseded_by: null
 related:
@@ -18,7 +18,7 @@ tags:
 # DEC-001: Add a root REVIEW.md to the knowledge map
 
 ## Status
-Proposed
+Accepted
 
 ## Date
 2026-12-20

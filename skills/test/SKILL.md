@@ -1,6 +1,6 @@
 ---
 name: test
-description: Run TDD workflow — write failing tests, implement, verify. For bugs, use the Prove-It pattern.
+description: Write failing tests first, then the code that makes them pass (TDD). For bugs, use the Prove-It pattern. It changes code; it is not a way to just run the existing suite.
 disable-model-invocation: true
 ---
 
@@ -17,5 +17,7 @@ For bug fixes (Prove-It pattern):
 3. Implement the fix
 4. Confirm the test passes
 5. Run the full test suite for regressions
+
+When the repository has a root `CONSTRAINTS.md` with a coverage rule, finish by running that row's `Checked by` command and report the result for the changed lines.
 
 For browser-related issues, also invoke agent-skills:browser-testing-with-devtools to verify with Chrome DevTools MCP.

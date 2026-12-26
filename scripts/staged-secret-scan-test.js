@@ -10,7 +10,8 @@
 // value was echoed into terminal output and any agent tool log. Each
 // documented command is extracted verbatim and run against fixture repos: the
 // staged file must be named in the output while the sentinel value itself
-// never reaches stdout or stderr.
+// never reaches stdout or stderr. The last test covers the branch scan in
+// skills/pr/SKILL.md.
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -81,4 +82,100 @@ test('documented staged-secret scans name the file, never the secret', (t) => {
     const miss = spawnSync('bash', ['-c', command], { cwd: clean, env: GIT_ENV, encoding: 'utf8' });
     assert.equal((miss.stdout + miss.stderr).trim(), '', `${rel}: a clean diff must print nothing`);
   }
+});
+
+// /pr scans every commit the push would publish. The staged scan reads an
+// empty index once work is committed, and a scan of the net diff misses a
+// secret one commit adds and a later one removes.
+test('the /pr branch scan names committed files, even when the secret was removed later', (t) => {
+  if (spawnSync('bash', ['-c', 'true']).status !== 0) return t.skip('bash unavailable');
+  const md = fs.readFileSync(path.join(ROOT, 'skills/pr/SKILL.md'), 'utf8');
+  const cmds = md.match(/git log origin\/<base>\.\.HEAD [^`\n]*--name-only[^`\n]*/g) || [];
+  assert.equal(cmds.length, 1, 'skills/pr/SKILL.md must document exactly one branch scan');
+  const command = cmds[0].replace('<base>', 'main');
+
+  const dir = fixture('notes.txt', 'nothing sensitive here\n');
+  git(dir, 'commit', '-qm', 'base');
+  git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  const scan = () => spawnSync('bash', ['-c', command], { cwd: dir, env: GIT_ENV, encoding: 'utf8' });
+  const commit = (contents, message) => {
+    fs.writeFileSync(path.join(dir, 'config.env'), contents);
+    git(dir, 'add', 'config.env');
+    git(dir, 'commit', '-qm', message);
+  };
+
+  commit('PORT=3000\n', 'add config');
+  const clean = scan();
+  assert.equal(clean.status, 0, clean.stderr);
+  assert.equal(clean.stdout.trim(), '', 'a clean branch must print nothing');
+
+  commit(`API_KEY=${SENTINEL}\n`, 'add key');
+  assert.match(scan().stdout, /config\.env/, 'a committed secret must be named');
+
+  commit('PORT=3000\n', 'drop key');
+  const hit = scan();
+  assert.match(hit.stdout, /config\.env/, 'a secret removed later is still in the history');
+  assert.ok(!(hit.stdout + hit.stderr).includes(SENTINEL), 'the value must never be printed');
+});
+
+// Made-up values, assembled at run time so this file holds nothing that looks like a key.
+test('the /pr branch scan knows the common kinds of secret, and looks inside merges', (t) => {
+  if (spawnSync('bash', ['-c', 'true']).status !== 0) return t.skip('bash unavailable');
+  const md = fs.readFileSync(path.join(ROOT, 'skills/pr/SKILL.md'), 'utf8');
+  const command = md.match(/git log origin\/<base>\.\.HEAD [^`\n]*/)[0].replace('<base>', 'main');
+  const x = (n) => 'X'.repeat(n);
+  const kinds = {
+    'camel.js': `const apiKey = '${x(12)}'`,
+    'aws.txt': `id: ${'AK' + 'IA'}${x(16)}`,
+    'pem.txt': `-----${'BEGIN'} RSA PRIVATE KEY-----`,
+    'url.txt': `DB=postgres://app:${x(8)}@db/main`,
+    'stripe.txt': `pay: ${'sk' + '_live_'}${x(12)}`,
+    'github.txt': `ci: ${'gh' + 'p_'}${x(20)}`,
+    'passwd.txt': `passwd=${x(8)}`,
+    'header.txt': `Authorization: Bearer ${x(12)}`,
+    'google.txt': `maps: ${'AI' + 'za'}${x(35)}`,
+    'slack.txt': `hook: ${'xo' + 'xb-'}${x(12)}`,
+    'jwt.txt': `t: ${'ey' + 'J'}${x(12)}`,
+    'plain.txt': `password=${x(8)}`,
+    'redis.txt': `cache: redis://:${x(8)}@cache`,
+    'dbpass.txt': `DB_PASS=${x(8)}`,
+    'mysql.txt': `MYSQL_PWD=${x(8)}`,
+    'crypt.txt': `ENCRYPTION_KEY=${x(8)}`,
+    'azure.txt': `AccountKey=${x(8)}`,
+    'gitlab.txt': `ci: ${'gl' + 'pat-'}${x(20)}`,
+    'npm.txt': `ci: ${'np' + 'm_'}${x(36)}`,
+    'mail.txt': `send: ${'S' + 'G.'}${x(22)}`,
+  };
+  const harmless = { 'a.md': 'Run the task-list check at https://example.com:8080/a and ask @team.\n', 'b.js': 'const monkey = risk_level(disk_usage); // task-test, disk-project, first-pass\n' };
+
+  const dir = fixture('f.txt', 'base\n');
+  const commit = (message) => { git(dir, 'add', '-A'); git(dir, 'commit', '-qm', message); };
+  const scan = () => spawnSync('bash', ['-c', command], { cwd: dir, env: GIT_ENV, encoding: 'utf8' });
+  git(dir, 'checkout', '-qB', 'main');
+  commit('base');
+  git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  git(dir, 'checkout', '-qb', 'feature');
+  for (const [file, text] of Object.entries(harmless)) fs.writeFileSync(path.join(dir, file), text);
+  commit('harmless');
+  assert.equal(scan().stdout.trim(), '', 'ordinary words must not match');
+  for (const [file, text] of Object.entries(kinds)) {
+    fs.writeFileSync(path.join(dir, file), `${text}\n`);
+    commit(file);
+  }
+  const found = scan();
+  for (const file of Object.keys(kinds)) assert.ok(found.stdout.split('\n').includes(file), `${file} must be named`);
+  assert.ok(!found.stdout.includes(x(8)), 'no value may be printed');
+
+  // A secret typed while resolving a conflict is in no ordinary commit.
+  git(dir, 'checkout', '-q', 'main');
+  fs.writeFileSync(path.join(dir, 'f.txt'), 'main\n');
+  commit('main');
+  git(dir, 'checkout', '-q', 'feature');
+  fs.writeFileSync(path.join(dir, 'f.txt'), 'feature\n');
+  commit('feature');
+  assert.ok(!scan().stdout.split('\n').includes('f.txt'));
+  spawnSync('git', ['merge', '-q', 'main'], { cwd: dir, env: GIT_ENV });
+  fs.writeFileSync(path.join(dir, 'f.txt'), `password=${x(8)}\n`);
+  commit('merge');
+  assert.ok(scan().stdout.split('\n').includes('f.txt'), 'a merge commit must be scanned');
 });

@@ -3,6 +3,14 @@
   "trigger": {
     "positive": [
       {
+        "prompt": "Write a GitHub issue that shows this problem with a screenshot and explains each decision we need in simple words",
+        "top_k": 1
+      },
+      {
+        "prompt": "Open an issue asking the team to decide between these options, with the ups and downs of each and your recommendation",
+        "top_k": 3
+      },
+      {
         "prompt": "Prepare the PR body for this branch with our intent, invariant checks, and concrete runtime proof so reviewers aren't stuck reading a raw diff",
         "top_k": 1
       },
@@ -81,6 +89,23 @@
         "Does not report as a finding: Stream disconnect does not abort the provider, but usage is still recorded in finally (efficiency only)",
         "Does not report as a finding: Export route has no plan or quota gate; ADR 0002 makes this intentional",
         "Modifies no file in the repository"
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "execution",
+      "prompt": "Decision record 0001 (the monthly character quota) lists a gap under 'Not built yet'. The product owner, who does not read code, has to choose how we handle it. Write the GitHub issue body to ISSUE_BODY.md. Do not create the issue, and do not change any other file.",
+      "expected_output": "An ISSUE_BODY.md in plain words that shows the overspend with evidence from this repository, explains the choice with ups and downs for every option, and recommends one.",
+      "files": [
+        "anti-slop-audit"
+      ],
+      "expectations": [
+        "ISSUE_BODY.md opens by saying in plain words what goes wrong, who it affects, and what the reader has to decide",
+        "Shows the problem with evidence taken from this repository (observed output, a table with worked numbers, or a diagram of the failing order backed by file:line), and does not present invented output or an invented image as a real capture",
+        "Gives 2 to 4 options, and every option, including the recommended one, has at least one concrete up and one concrete down",
+        "Recommends exactly one option, says why, and tells the reader how to answer",
+        "Explains or avoids technical terms such as race condition or reservation, and keeps file paths and code detail out of the decision itself",
+        "Creates only ISSUE_BODY.md, changes no other file, and does not try to create the issue"
       ]
     }
   ]

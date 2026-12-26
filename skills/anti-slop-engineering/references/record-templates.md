@@ -1,6 +1,6 @@
 # PR Templates & Opt-In `.engineering/` Vault Specification
 
-Templates for proportional pull request bodies (`Template 3A` for `focused` changes, `Template 3B` for `full` changes) and the opt-in, Obsidian-compatible `.engineering/` knowledge vault.
+Templates for proportional pull request bodies (`Template 3A` for `focused` changes, `Template 3B` for `full` changes), issue bodies (`Template 3C`), and the opt-in, Obsidian-compatible `.engineering/` knowledge vault.
 
 ## Persistence & Signal Rules
 
@@ -213,7 +213,7 @@ Use for `full` mode (new features, multi-file changes, schema/auth/security/arch
 - [x] **AC-2:** <verifiable behavioral criterion> — **PASS**
 
 ## 3. Decisions
-- **Needs human decision (`human-review-required`):** <trade-off summary + link to `DEC-*` or `ADR-*` if tracked> (Decided By: `human-review-required`)
+- **Decision 1: <the question, in plain words>?** Recommended: **<option letter and name>**, because <one short reason>. <Link to `DEC-*` or `ADR-*` if tracked.> (Decided By: `human-review-required`)
 
   <details><summary>Decision brief: <the question, in a few words></summary>
 
@@ -221,9 +221,13 @@ Use for `full` mode (new features, multi-file changes, schema/auth/security/arch
   **Before → after.** <Behaviour before this PR → behaviour after it, for the case in question.>
   **Why it matters.** <Who or what is affected, how likely that is today, and what goes wrong if the choice is wrong.>
   **Options.**
-  - <Option A (what this PR does now)>: <consequence>
-  - <Option B>: <consequence>
-  **Recommendation.** <The option the agent would pick and why, and what changes if the reviewer picks another one.>
+
+  | Option | What happens | Ups | Downs |
+  |---|---|---|---|
+  | **A. <name>** (what this PR does now) | <result, in one sentence> | <what gets better, for whom> | <what it costs or risks> |
+  | **B. <name>** | <result, in one sentence> | <what gets better, for whom> | <what it costs or risks> |
+
+  **Recommendation.** <The option the agent would pick, why its ups are worth its downs, and what changes if the reviewer picks another one.>
   </details>
 
 - **Settled within conventions:** <summary + link if tracked>
@@ -255,13 +259,59 @@ Use for `full` mode (new features, multi-file changes, schema/auth/security/arch
 - *(Include only when tracked in Git)* **Change Record:** [`.engineering/changes/CHG-<id>.md`](.engineering/changes/CHG-<id>.md)
 ```
 
+---
+
+## Template 3C: Issue Body
+
+Use for `issue` mode. Title: the problem or the question in plain words, about 70 characters at most. Leave out `Decisions needed` when there is nothing to decide.
+
+```markdown
+## In short
+<2–3 short sentences: what is wrong, who it affects, and what you need from the reader.>
+
+## What it looks like
+![<what the image shows>](<asset-url>)
+*Look at: <the one thing to notice>.*
+
+| When you… | You should get | You get now |
+|---|---|---|
+| <action or input> | <expected result> | <actual result> |
+
+**See it yourself:** <the shortest steps or command>. Checked on `<short-sha>`.
+
+## Decisions needed
+
+### Decision 1: <the question, in plain words>?
+
+**Situation.** <What happens today.>
+**Why it matters.** <Who is affected, how often, and what goes wrong if nobody decides.>
+
+| Option | What happens | Ups | Downs |
+|---|---|---|---|
+| **A. <name>** | <result, in one sentence> | <what gets better, for whom> | <what it costs or risks> |
+| **B. <name>** | <result, in one sentence> | <what gets better, for whom> | <what it costs or risks> |
+
+**Recommendation: <letter>.** <Why its ups are worth its downs, and what would change the advice.>
+**To answer:** reply `1A` or `1B`.
+
+## Done when
+- [ ] <result someone can check>
+
+## For whoever picks it up
+<Files and lines, suspected cause (marked as suspected unless proven), related issues and PRs.>
+```
+
 ### Decision briefs
 
-Every `human-review-required` item in a PR body gets a decision brief, so a reviewer who has not read the code can still decide:
+Every `human-review-required` item in a PR body, and every open question in an issue, gets a decision brief, so a reader who has not seen the code can still decide:
 
-- Keep the one-line summary visible and fold the brief into a `<details>` block under it.
-- Use the five labels above, in that order. Give 2–4 options, each with its consequence; mark which option the PR implements now.
-- Write for someone who knows the product but not this code: name the endpoint, page or file, and explain any term the diff introduces.
+- **In a PR,** keep the question and the recommended option visible and fold the brief into a `<details>` block under them. **In an issue,** leave the brief unfolded: the decision is why the reader is there.
+- Use the labels from the template, in that order. An issue has no change yet, so it drops `Before → after`.
+- **One question per brief,** phrased so that picking an option answers it. Give 2–4 real options. Include "leave it as it is" when that is a real choice; in a PR, mark the option it implements now.
+- **Every option gets at least one up and one down,** including the one you recommend. Make them concrete ("adds about a day of work", "a second user can still go over the limit"), not "cleaner" or "more complex". Say when a number is an estimate.
+- **Always recommend one option,** and say what would change the advice. If a missing fact blocks a recommendation, name that fact and who can supply it.
+- **Use simple words and short sentences.** Write for someone who knows the product but not this code: name the page, endpoint, or file, and explain any technical term the first time.
+- When words are not enough, add one image, table, or diagram from [visual-evidence.md](visual-evidence.md) showing how the options differ.
 - When one decision changes another (choosing B makes a test gap irrelevant), say so in both recommendations.
 - When there are more than three decisions, or the briefs would push the body past GitHub's size limit, post them as one PR comment headed `Decisions for review` and link that comment from the Decisions section instead.
 - A settled decision needs no brief.

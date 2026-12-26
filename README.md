@@ -35,7 +35,9 @@ Skills encode the workflows, quality gates, and best practices that senior engin
 | Audit accessibility | `/a11y` | Automation is a smoke test; manual verification completes the audit |
 | Check the tests catch bugs | `/mutate` | A test that never fails proves nothing |
 | Simplify the code | `/code-simplify` | Clarity over cleverness |
-| Ship to production | `/ship-check` | Faster is safer |
+| Check a branch is ready to ship | `/ship-check` | Faster is safer |
+| Report a problem or ask for a decision | `/issue` | Show the problem; explain every choice simply |
+| Open or update a pull request | `/pr` | Small change, short body; risky change, full evidence |
 | Learn an unfamiliar repo | `/onboard` | Read before you change |
 | Fix a bug end to end | `/fix` | Root cause before code |
 | Build a feature end to end | `/feature` | Spec → plan → build → ship gate |
@@ -43,7 +45,7 @@ Skills encode the workflows, quality gates, and best practices that senior engin
 
 These ship inside `skills/` as user-invoked skills (`disable-model-invocation: true`), so Claude Code, Antigravity CLI, Codex, and other skill-capable hosts discover them natively on install. Where a built-in command has the same name, as `/review` does, use the namespaced form: `/agent-skills:review`.
 
-Want fewer manual steps once the spec exists? **`/build auto`** generates the plan and implements every task in a single approved pass — you approve the plan once, then it runs autonomously. It removes the human stepping *between* tasks, not the verification: every task is still test-driven and committed individually, and it pauses on failures or risky steps.
+Want fewer manual steps once the spec exists? **`/build auto`** generates the plan and implements every task in a single approved pass — you approve the plan once, then it runs autonomously. It removes the human stepping *between* tasks, not the verification: every task loads the skills the plan names for it, is still test-driven and committed individually, ticks its boxes in the plan and spec only for checks that passed, and it pauses on failures or risky steps.
 
 Skills also activate automatically based on what you're doing — designing an API triggers `api-and-interface-design`, building UI triggers `frontend-ui-engineering`, and so on.
 
@@ -102,7 +104,7 @@ claude --plugin-dir /path/to/agent-skills
 <details>
 <summary><b>Antigravity CLI</b></summary>
 
-Install as a native plugin for skills, user-invoked slash-command skills (`/spec`, `/planer`, `/build`, `/test`, `/review`, `/code-simplify`, `/ship-check`, `/constraints`, `/a11y`, `/webperf`, `/mutate`, `/onboard`, `/fix`, `/feature`, `/retro`), and subagents. See [docs/antigravity-setup.md](docs/antigravity-setup.md).
+Install as a native plugin for skills, user-invoked slash-command skills (`/spec`, `/planer`, `/build`, `/test`, `/review`, `/code-simplify`, `/ship-check`, `/constraints`, `/a11y`, `/webperf`, `/mutate`, `/onboard`, `/fix`, `/feature`, `/retro`, `/pr`, `/issue`), and subagents. See [docs/antigravity-setup.md](docs/antigravity-setup.md).
 
 **Install from the repo:**
 
@@ -202,7 +204,7 @@ The commands above are entry points. The pack includes 29 skills total — 28 li
 | Skill | What It Does | Use When |
 |-------|-------------|----------|
 | [git-workflow-and-versioning](skills/git-workflow-and-versioning/SKILL.md) | Trunk-based development, atomic commits, change sizing (~100 lines), the commit-as-save-point pattern | Making any code change (always) |
-| [anti-slop-engineering](skills/anti-slop-engineering/SKILL.md) | Proportional PR packaging around intent, acceptance criteria, trade-offs, invariant checks, and clean-HEAD proof, with an opt-in `.engineering/` vault | Opening or updating a pull request with verifiable accountability and runtime evidence |
+| [anti-slop-engineering](skills/anti-slop-engineering/SKILL.md) | Proportional PR packaging around intent, acceptance criteria, trade-offs, invariant checks, and clean-HEAD proof, with an opt-in `.engineering/` vault; issues that show the problem and explain each decision in plain words | Opening or updating a pull request with verifiable accountability and runtime evidence, or writing an issue that needs a decision |
 | [ci-cd-and-automation](skills/ci-cd-and-automation/SKILL.md) | Shift Left, Faster is Safer, feature flags, quality gate pipelines, failure feedback loops | Setting up or modifying build and deploy pipelines |
 | [deprecation-and-migration](skills/deprecation-and-migration/SKILL.md) | Code-as-liability mindset, compulsory vs advisory deprecation, migration patterns, zombie code removal | Removing old systems, migrating users, or sunsetting features |
 | [documentation-and-adrs](skills/documentation-and-adrs/SKILL.md) | Architecture Decision Records, API docs, inline documentation standards - document the *why* | Making architectural decisions, changing APIs, or shipping features |
@@ -280,7 +282,7 @@ The portable core stays in shared directories. Host-specific paths are native di
 
 | Layer / consumer | Repository paths | Purpose |
 |---|---|---|
-| Shared workflow core | `skills/` (29 auto-routed skills + 15 user-invoked command skills) | Portable `SKILL.md` workflows and `/<command>` entry points (`disable-model-invocation: true`) used by every integration |
+| Shared workflow core | `skills/` (29 auto-routed skills + 17 user-invoked command skills) | Portable `SKILL.md` workflows and `/<command>` entry points (`disable-model-invocation: true`) used by every integration |
 | Shared review material | `agents/` (5 personas), `references/` (9 checklists) | Specialist reviewers and pack-level checklists carried by whole-repo installs |
 | Claude Code adapter | `.claude-plugin/`, `hooks/` | Marketplace metadata and lifecycle hooks; Claude Code discovers both workflow skills and command skills from `skills/` |
 | Antigravity CLI adapter | `plugin.json` | Root plugin manifest; Antigravity discovers all workflow skills, user-invoked command skills, and personas from `skills/` and `agents/` |
