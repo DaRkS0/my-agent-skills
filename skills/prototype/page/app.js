@@ -16,17 +16,19 @@ const icon = (name) => {
 	svg.append(use);
 	return svg;
 };
-const frame = $('frame');
 const form = $('form');
 const SIZES = { desktop: [1440], phone: [390, 844], small: [360, 780] };
 const narrow = matchMedia('(max-width: 800px)'); // the same width as in style.css
 
 // ---------- What is remembered ----------
 const KEY = 'prototype-review';
-let store = { list: [], lang: 'ar', size: narrow.matches ? 'phone' : 'desktop', proto: '' };
+// `shown` holds the ids on the board, in order. More than one is a comparison.
+let store = { list: [], lang: 'ar', size: narrow.matches ? 'phone' : 'desktop', shown: [] };
 function load() {
 	try {
-		store = { ...store, ...JSON.parse(localStorage.getItem(KEY)) };
+		const { proto, ...saved } = JSON.parse(localStorage.getItem(KEY)) ?? {};
+		if (proto) store.shown = [proto]; // saved before prototypes could be compared
+		store = { ...store, ...saved };
 	} catch (error) {
 		console.warn('Saved ratings could not be read.', error);
 	}
@@ -46,59 +48,152 @@ function say(text) {
 	if ($('status').textContent !== text) $('status').textContent = text;
 }
 
-// ---------- The prototype in the frame ----------
+// ---------- The prototypes on the board ----------
 let protos = [];
-const proto = () => protos.find((p) => p.id === store.proto) ?? protos[0];
+let panes = []; // in the order they are shown
+const byId = (id) => protos.find((p) => p.id === id);
 const mode = () => document.querySelector('[name=mode]:checked').value;
-const doc = () => frame.contentDocument;
+const doc = (pane) => pane.frame.contentDocument;
+const options = () => protos.map((p) => new Option(`${p.id.split('/').at(-1)} (${p.title})`, p.id));
+const SMALLEST = 300; // px on this page. Below it a prototype is too small to judge, so the board scrolls.
 
-function route() {
-	const { pathname, hash } = frame.contentWindow.location;
-	return pathname.replace(proto().base, '').replace(/^index\.html$/, '') + hash || '/';
+/** One prototype on the board: its frame, and the outlines over it. */
+function makePane() {
+	const el = $('pane').content.cloneNode(true).firstElementChild;
+	const part = (selector) => el.querySelector(selector);
+	const pane = {
+		el,
+		select: part('select'),
+		close: part('button'),
+		stage: part('.stage'),
+		frame: part('iframe'),
+		marks: part('.marks'),
+		hover: part('.hover'),
+		picked: part('.picked'),
+		pool: [],
+		scale: 1,
+		proto: null
+	};
+	pane.select.append(...options());
+	pane.select.onchange = (e) => choose(panes.indexOf(pane), e.target.value);
+	pane.close.onclick = () => {
+		show(panes.filter((x) => x !== pane).map((x) => x.proto.id));
+		$('compare').focus();
+	};
+	pane.frame.addEventListener('load', () => {
+		hovered = null;
+		watch(pane);
+		pane.frame.contentWindow.addEventListener('hashchange', () => {
+			if (picked?.pane === pane) drop();
+			follow(pane);
+		});
+	});
+	return pane;
 }
-const here = () => ({ proto: proto().id, route: route(), size: store.size });
 
-function open(at) {
-	frame.src = proto().base + (at === '/' ? '' : at);
+function route(pane) {
+	const { pathname, hash } = pane.frame.contentWindow.location;
+	return pathname.replace(pane.proto.base, '').replace(/^index\.html$/, '') + hash || '/';
+}
+const here = (pane) => ({ proto: pane.proto.id, route: route(pane), size: store.size });
+const hashOf = (pane) => pane.frame.contentWindow?.location.hash ?? '';
+
+function open(pane, proto, at) {
+	pane.proto = proto;
+	pane.frame.title = proto.title;
+	pane.frame.src = proto.base + (at === '/' ? '' : at);
 }
 
-let scaleNow = 1;
+/** Prototypes of one set share their page addresses, so the ones beside this pane open the same screen. */
+function follow(pane) {
+	const hash = hashOf(pane);
+	for (const next of panes) {
+		if (!hash || next === pane || next.proto.set !== pane.proto.set) continue;
+		const { location } = next.frame.contentWindow;
+		if (!location.pathname.startsWith(next.proto.base) || location.hash === hash) continue;
+		// A bare hash would be read as an address of this page, so give the whole one.
+		location.replace(location.href.split('#')[0] + hash);
+	}
+}
+
+/** Puts these prototypes on the board. A narrow screen has room for the first one only. */
+function show(ids) {
+	const known = [...new Set(ids)].filter(byId);
+	store.shown = known.length ? known : [protos[0].id];
+	save();
+	const wanted = store.shown.slice(0, narrow.matches ? 1 : undefined).map(byId);
+	const from = panes[0] && { set: panes[0].proto.set, hash: hashOf(panes[0]) };
+	const spare = panes.filter((pane) => !wanted.includes(pane.proto));
+	if (picked && spare.includes(picked.pane)) drop();
+	panes = wanted.map((proto) => {
+		const kept = panes.find((pane) => pane.proto === proto);
+		if (kept) return kept;
+		const pane = spare.shift() ?? makePane();
+		open(pane, proto, proto.set === from?.set ? from.hash : '');
+		return pane;
+	});
+	for (const pane of spare) pane.el.remove();
+	panes.forEach((pane, i) => {
+		// Moving a frame in the page would reload it, so only its place in the grid changes.
+		pane.el.style.order = i;
+		if (!pane.el.isConnected) $('canvas').append(pane.el);
+	});
+	showControls();
+}
+
+/** Changes the prototype in one place. If it is already on the board, the two swap places. */
+function choose(place, id) {
+	const next = [...store.shown];
+	const at = next.indexOf(id);
+	if (at >= 0) next[at] = next[place];
+	next[place] = id;
+	show(next);
+}
+
 function fit() {
 	const [width, full] = SIZES[store.size];
 	// On a narrow screen, fill the width and let the prototype scroll, so its text stays readable.
 	const height = narrow.matches ? undefined : full;
 	const css = getComputedStyle($('canvas'));
-	const roomX = $('canvas').clientWidth - parseFloat(css.paddingLeft) * 2;
-	const roomY = $('canvas').clientHeight - parseFloat(css.paddingTop) * 2;
-	const scale = Math.min(1, roomX / width, height ? roomY / height : 1);
-	const tall = height ?? roomY / scale;
-	$('stage').classList.toggle('phone', !!full && !narrow.matches);
-	const stage = $('stage').style;
-	stage.width = `${width}px`;
-	stage.height = `${tall}px`;
-	stage.transform = `scale(${scale})`;
-	// The box keeps its full size after scaling, so give the extra room back.
-	stage.marginRight = `${width * (scale - 1)}px`;
-	stage.marginBottom = `${tall * (scale - 1)}px`;
-	stage.setProperty('--scale', scale);
-	scaleNow = scale;
+	const gaps = parseFloat(css.columnGap) * (panes.length - 1);
+	const room = ($('canvas').clientWidth - parseFloat(css.paddingLeft) * 2 - gaps) / panes.length;
+	const crowded = panes.length > 1 && room < SMALLEST;
+	$('canvas').classList.toggle('crowded', crowded);
+	for (const pane of panes) {
+		const roomX = crowded ? SMALLEST : room;
+		const roomY = $('canvas').clientHeight - parseFloat(css.paddingTop) * 2 - pane.stage.offsetTop;
+		const scale = Math.min(1, roomX / width, height ? roomY / height : 1);
+		const tall = height ?? roomY / scale;
+		pane.scale = scale;
+		pane.stage.classList.toggle('phone', !!full && !narrow.matches);
+		const { style } = pane.stage;
+		style.width = `${width}px`;
+		style.height = `${tall}px`;
+		style.transform = `scale(${scale})`;
+		// The box keeps its full size after scaling, so give the extra room back.
+		style.marginRight = `${width * (scale - 1)}px`;
+		style.marginBottom = `${tall * (scale - 1)}px`;
+		style.setProperty('--scale', scale);
+		pane.el.style.width = `${width * scale}px`;
+	}
 }
 
 // ---------- Picking ----------
-let hovered = null;
+let hovered = null; // { el, pane }
 let pointed = ''; // the key of the rating whose row is under the pointer or has the focus
-// { el, chain, rating, before, key }. `el` is null for a saved part that is not on the page, `before` is
+// { pane, el, chain, rating, before, key }. `el` is null for a saved part that is not on the page, `before` is
 // the rating the part had when it was picked, and `key` is where the list holds it now.
 let picked = null;
 
-function watch(win) {
+function watch(pane) {
+	const win = pane.frame.contentWindow;
 	const rating = () => mode() === 'rate';
 	const isEl = (x) => x?.nodeType === 1;
 	let start = null; // where a finger went down
 	win.addEventListener(
 		'pointermove',
 		(e) => {
-			hovered = rating() && isEl(e.target) ? partIn(chainOf(e.target)) : null;
+			hovered = rating() && isEl(e.target) ? { el: partIn(chainOf(e.target)), pane } : null;
 		},
 		true
 	);
@@ -120,7 +215,7 @@ function watch(win) {
 					if (moved > 10) return;
 				} else if (type !== 'pointerdown') return;
 				const chain = chainOf(e.target);
-				pick(partIn(chain), chain);
+				pick(pane, partIn(chain), chain);
 			},
 			true
 		);
@@ -128,10 +223,10 @@ function watch(win) {
 	win.addEventListener('keydown', onKey);
 }
 
-function describe(el) {
-	const root = doc().documentElement;
+function describe(pane, el) {
+	const root = doc(pane).documentElement;
 	return {
-		...here(),
+		...here(pane),
 		selector: selectorOf(el),
 		kind: kindOf(el),
 		label: labelOf(el),
@@ -151,11 +246,11 @@ function typed() {
 	};
 }
 
-function pick(el, chain = chainOf(el), carry = {}) {
-	const found = describe(el);
+function pick(pane, el, chain = chainOf(el), carry = {}) {
+	const found = describe(pane, el);
 	const old = onPage(store.list, found).find((r) => r.selector === found.selector);
 	const blank = { ...found, reasons: [], note: '', mix: false, ...carry, everywhere: isShared(el) };
-	picked = { el, chain, rating: old ?? blank, before: old, key: old && keyOf(old) };
+	picked = { pane, el, chain, rating: old ?? blank, before: old, key: old && keyOf(old) };
 	showForm();
 	if (!old && carry.verdict) keep();
 }
@@ -198,7 +293,7 @@ function showMore() {
 }
 
 function showChain() {
-	const { el, chain } = picked;
+	const { pane, el, chain } = picked;
 	$('gone').hidden = !!el;
 	$('chainbox').hidden = !el || chain.length < 2;
 	$('chain').replaceChildren(
@@ -209,10 +304,10 @@ function showChain() {
 			b.onclick = () => {
 				const carry = typed();
 				undo();
-				pick(x, chain, carry);
+				pick(pane, x, chain, carry);
 				$('chain').children[chain.indexOf(x)].focus();
 			};
-			b.onpointerenter = () => (hovered = x);
+			b.onpointerenter = () => (hovered = { el: x, pane });
 			b.onpointerleave = () => (hovered = null);
 			return b;
 		})
@@ -257,7 +352,7 @@ $('delete').onclick = () => {
 	showList();
 	if (save()) say(t('removed'));
 };
-$('whole').onclick = () => pick(doc().body);
+$('whole').onclick = () => pick(panes[0], doc(panes[0]).body);
 
 function onKey(e) {
 	if (e.key === 'Escape' && picked) cancel();
@@ -265,7 +360,7 @@ function onKey(e) {
 addEventListener('keydown', onKey);
 
 // ---------- Outlines over the prototype ----------
-function place(box, el) {
+function place(pane, box, el) {
 	const r = el?.isConnected ? el.getBoundingClientRect() : null;
 	box.hidden = !r || (!r.width && !r.height);
 	if (box.hidden) return;
@@ -273,37 +368,40 @@ function place(box, el) {
 	box.style.width = `${r.width}px`;
 	box.style.height = `${r.height}px`;
 	// Its number sits beside the corner, but never outside the frame. In pixels of this page.
-	box.style.setProperty('--x', `${Math.max(-r.left * scaleNow, -27)}px`);
-	box.style.setProperty('--y', `${Math.max(-r.top * scaleNow, -8)}px`);
+	box.style.setProperty('--x', `${Math.max(-r.left * pane.scale, -27)}px`);
+	box.style.setProperty('--y', `${Math.max(-r.top * pane.scale, -8)}px`);
 }
-const pool = [];
 /** Every frame, because prototypes redraw, scroll and animate without telling this page. */
 function outline() {
 	requestAnimationFrame(outline);
-	if (!protos.length || !doc()?.body) return;
+	for (const pane of panes) if (doc(pane)?.body) outlineIn(pane);
+}
+function outlineIn(pane) {
 	const rating = mode() === 'rate';
+	const holds = picked?.pane === pane;
 	// A redraw replaces the element; find its new copy.
-	if (picked && !picked.el?.isConnected) {
+	if (holds && !picked.el?.isConnected) {
 		const before = picked.el;
-		picked.el = find(doc(), picked.rating.selector);
+		picked.el = find(doc(pane), picked.rating.selector);
 		picked.chain = picked.el ? chainOf(picked.el) : [];
 		if (picked.el !== before) showChain();
 	}
-	place($('hover'), rating && hovered !== picked?.el ? hovered : null);
-	place($('picked'), picked?.el);
-	const mine = rating ? onPage(store.list, here()) : [];
-	while (pool.length < mine.length) {
+	const over = rating && hovered?.pane === pane ? hovered.el : null;
+	place(pane, pane.hover, over !== picked?.el ? over : null);
+	place(pane, pane.picked, holds ? picked.el : null);
+	const mine = rating ? onPage(store.list, here(pane)) : [];
+	while (pane.pool.length < mine.length) {
 		const box = make('div');
-		pool.push(box);
-		$('marks').prepend(box);
+		pane.pool.push(box);
+		pane.marks.prepend(box);
 	}
-	pool.forEach((box, i) => {
+	pane.pool.forEach((box, i) => {
 		box.className = mine[i]?.verdict ?? '';
 		if (mine[i]) {
 			box.dataset.n = numberOf(store.list, mine[i]);
 			box.classList.toggle('lit', keyOf(mine[i]) === pointed);
 		}
-		place(box, mine[i] && find(doc(), mine[i].selector));
+		place(pane, box, mine[i] && find(doc(pane), mine[i].selector));
 	});
 }
 
@@ -349,20 +447,26 @@ function row(r) {
 
 /** Goes back to where a rating was made, and waits for the page to draw it. */
 async function revisit(r) {
-	const moved = r.proto !== proto().id;
-	store.proto = r.proto;
+	drop();
 	store.size = r.size;
-	save();
-	showControls();
-	const shown = r.everywhere && !moved;
-	if (!shown && (moved || route() !== r.route)) open(r.route);
+	// Use the place that already shows this prototype, else bring it into the first one.
+	const moved = !panes.some((x) => x.proto.id === r.proto);
+	if (moved) choose(0, r.proto);
+	else {
+		save();
+		showControls();
+	}
+	const pane = panes.find((x) => x.proto.id === r.proto);
+	const stays = r.everywhere && !moved;
+	if (!stays && (moved || route(pane) !== r.route)) open(pane, pane.proto, r.route);
 	let el = null;
 	for (let i = 0; i < 30 && !el; i++) {
 		await new Promise((done) => setTimeout(done, 100));
-		if (doc()?.body && (shown || route() === r.route)) el = find(doc(), r.selector);
+		if (!panes.includes(pane) || pane.proto.id !== r.proto) return; // taken off the board meanwhile
+		if (doc(pane)?.body && (stays || route(pane) === r.route)) el = find(doc(pane), r.selector);
 	}
 	el?.scrollIntoView({ block: 'center' });
-	picked = { el, chain: el ? chainOf(el) : [], rating: r, before: r, key: keyOf(r) };
+	picked = { pane, el, chain: el ? chainOf(el) : [], rating: r, before: r, key: keyOf(r) };
 	showForm();
 	$('part').focus();
 }
@@ -406,7 +510,20 @@ function panelLabel() {
 	$('panel').setAttribute('aria-expanded', !wide);
 }
 function showControls() {
-	$('proto').value = proto().id;
+	const several = panes.length > 1;
+	document.body.classList.toggle('several', several);
+	$('which').hidden = several; // each one has its own menu then
+	$('proto').value = panes[0].proto.id;
+	for (const pane of panes) {
+		pane.select.value = pane.proto.id;
+		pane.select.setAttribute('aria-label', t('proto'));
+		pane.close.title = t('close');
+		pane.close.setAttribute('aria-label', `${t('close')}: ${pane.proto.title}`);
+	}
+	$('compare').hidden = protos.length < 2;
+	$('compare').disabled = panes.length === protos.length;
+	$('compare').lastElementChild.textContent = t(several ? 'add' : 'compare');
+	$('whole').hidden = several; // it would not say which page
 	document.querySelector(`[name=size][value=${store.size}]`).checked = true;
 	$('hint').textContent = t(mode() === 'rate' ? 'hintRate' : 'hintBrowse');
 	fit();
@@ -426,15 +543,14 @@ function showText() {
 	panelLabel();
 }
 
-$('proto').onchange = (e) => {
-	const before = proto();
-	const hash = frame.contentWindow.location.hash;
-	store.proto = e.target.value;
-	save();
-	drop();
-	// Prototypes of one set share their page addresses, so the same screen stays open to compare.
-	open(proto().set === before.set ? hash : '');
+$('proto').onchange = (e) => choose(0, e.target.value);
+$('compare').onclick = () => {
+	const rest = protos.filter((p) => !store.shown.includes(p.id));
+	const next = rest.find((p) => p.set === panes[0].proto.set) ?? rest[0];
+	show([...store.shown, next.id]);
+	panes.at(-1).el.scrollIntoView({ inline: 'nearest' });
 };
+narrow.addEventListener('change', () => protos.length && show(store.shown));
 $('size').onchange = (e) => {
 	store.size = e.target.value;
 	save();
@@ -469,12 +585,6 @@ addEventListener('storage', (e) => {
 	store.list = JSON.parse(e.newValue)?.list ?? [];
 	showList();
 });
-frame.addEventListener('load', () => {
-	hovered = null;
-	watch(frame.contentWindow);
-	frame.contentWindow.addEventListener('hashchange', drop);
-});
-
 load();
 showText();
 try {
@@ -484,10 +594,8 @@ try {
 	say(t('failed'));
 }
 if (protos.length) {
-	$('proto').append(...protos.map((p) => new Option(`${p.id.split('/').at(-1)} (${p.title})`, p.id)));
-	store.proto = proto().id;
-	showControls();
+	$('proto').append(...options());
+	show(store.shown);
 	showList();
-	open('');
 	outline();
 }

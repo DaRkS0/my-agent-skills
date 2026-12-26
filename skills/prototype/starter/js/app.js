@@ -16,6 +16,8 @@ function toast(text) {
 function draw() {
 	const asked = location.hash.replace(/^#\//, '');
 	const route = SCREENS[asked] ? asked : Object.keys(SCREENS)[0];
+	// One address per screen, so the review finds a rating again however the screen was opened.
+	if (asked !== route) history.replaceState(null, '', `#/${route}`);
 	const role = route.split('/')[0];
 	const screen = SCREENS[route];
 	const root = document.documentElement;

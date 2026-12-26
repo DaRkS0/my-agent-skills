@@ -1,7 +1,7 @@
 // The page's words, Arabic first. `kinds` names a part by its tag or role.
 const words = {
 	ar: {
-		title: 'تقييم التصميمات', proto: 'التصميم', size: 'المقاس', desktop: 'كمبيوتر', phone: 'موبايل', small: 'موبايل صغير',
+		title: 'تقييم التصميمات', proto: 'التصميم', compare: 'مقارنة', add: 'ضيف تصميم', close: 'شيله من المقارنة', size: 'المقاس', desktop: 'كمبيوتر', phone: 'موبايل', small: 'موبايل صغير',
 		mode: 'الوضع', browse: 'تصفّح', rate: 'تقييم', other: 'English', hide: 'إخفاء القايمة', show: 'إظهار القايمة',
 		hintRate: 'اضغط على أي جزء في التصميم عشان تقيّمه.', hintBrowse: 'دلوقتي بتتصفّح. حوّل لوضع التقييم عشان تختار جزء.',
 		page: 'قيّم الصفحة كلها', widen: 'كبّر أو صغّر الاختيار', verdict: 'رأيك', keep: 'عاجبني', change: 'يتعدّل', drop: 'مش عاجبني',
@@ -14,7 +14,7 @@ const words = {
 		inMix: 'في الميكس', all: 'كل الصفحات'
 	},
 	en: {
-		title: 'Prototype review', proto: 'Prototype', size: 'Size', desktop: 'Desktop', phone: 'Phone', small: 'Small phone',
+		title: 'Prototype review', proto: 'Prototype', compare: 'Compare', add: 'Add a prototype', close: 'Remove from the comparison', size: 'Size', desktop: 'Desktop', phone: 'Phone', small: 'Small phone',
 		mode: 'Mode', browse: 'Browse', rate: 'Rate', other: 'العربية', hide: 'Hide list', show: 'Show list',
 		hintRate: 'Click any part of the design to rate it.', hintBrowse: 'You are browsing. Switch to Rate to pick a part.',
 		page: 'Rate the whole page', widen: 'Pick a bigger or smaller part', verdict: 'Your view', keep: 'Like it', change: 'Change it', drop: 'Dislike it',

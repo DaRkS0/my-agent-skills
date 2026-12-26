@@ -61,7 +61,7 @@ For visual craft, use a design skill if one is installed.
 **Files**
 
 - Plain HTML, CSS and JS modules. No framework, no build step, no script from a CDN unless the user agrees to one.
-- A link for every screen: `#/<role>/<screen>`. Directions of one set use the same addresses, so the same screen can be compared.
+- A link for every screen: `#/<role>/<screen>`, the first one included. The review ties each rating to its address. Directions of one set use the same addresses, so the same screen can be compared.
 - Every part has a meaningful class, and the menu, top bar and content use `nav`, `header` and `main`. The review names parts by these.
 - The theme is `data-theme` on `<html>`, next to `lang` and `dir`.
 - The prototype bar (role, language, theme, all screens) looks separate from the product.

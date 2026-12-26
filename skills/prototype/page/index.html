@@ -12,6 +12,7 @@
 			<symbol id="i-desktop" viewBox="0 0 24 24"><path d="M3 5h18v11H3zM8 20h8M12 16v4"/></symbol>
 			<symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
 			<symbol id="i-small" viewBox="0 0 24 24"><rect x="7.5" y="6" width="9" height="15" rx="2"/><path d="M11.5 18.5h1"/></symbol>
+			<symbol id="i-compare" viewBox="0 0 24 24"><rect x="3" y="4.5" width="7.5" height="15" rx="1.5"/><rect x="13.5" y="4.5" width="7.5" height="15" rx="1.5"/></symbol>
 			<symbol id="i-rate" viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-2 6z"/></symbol>
 			<symbol id="i-browse" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.5"/></symbol>
 			<symbol id="i-keep" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.5A4.2 4.2 0 0 1 12 7.5 4.2 4.2 0 0 1 20 9.5C20 15 12 20 12 20z"/></symbol>
@@ -19,7 +20,8 @@
 			<symbol id="i-drop" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 		</svg>
 		<header>
-			<label class="which"><span data-t="proto" id="protoname"></span><select id="proto" aria-labelledby="protoname"></select></label>
+			<label class="which" id="which"><span data-t="proto" id="protoname"></span><select id="proto" aria-labelledby="protoname"></select></label>
+			<button type="button" id="compare" hidden><svg aria-hidden="true"><use href="#i-compare"/></svg><span></span></button>
 			<fieldset id="size">
 				<legend data-t="size"></legend>
 				<label><input type="radio" name="size" value="desktop"><svg aria-hidden="true"><use href="#i-desktop"/></svg><span data-t="desktop"></span></label>
@@ -36,15 +38,22 @@
 				<button type="button" id="lang" data-t="other"></button>
 			</div>
 		</header>
-		<div id="canvas">
-			<div id="stage" dir="ltr">
-				<iframe id="frame" title="Prototype"></iframe>
-				<div id="marks" aria-hidden="true">
-					<div id="hover" hidden></div>
-					<div id="picked" hidden></div>
+		<div id="canvas"></div>
+		<template id="pane">
+			<div class="pane" dir="ltr">
+				<div class="bar">
+					<select></select>
+					<button type="button"><svg aria-hidden="true"><use href="#i-drop"/></svg></button>
+				</div>
+				<div class="stage">
+					<iframe></iframe>
+					<div class="marks" aria-hidden="true">
+						<div class="hover" hidden></div>
+						<div class="picked" hidden></div>
+					</div>
 				</div>
 			</div>
-		</div>
+		</template>
 		<aside id="side">
 			<div id="scroll">
 				<div id="idle">
