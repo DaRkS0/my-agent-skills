@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Prototype review</title>
+		<link rel="icon" href="data:,">
+		<link rel="stylesheet" href="style.css">
+	</head>
+	<body>
+		<svg hidden>
+			<symbol id="i-desktop" viewBox="0 0 24 24"><path d="M3 5h18v11H3zM8 20h8M12 16v4"/></symbol>
+			<symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+			<symbol id="i-small" viewBox="0 0 24 24"><rect x="7.5" y="6" width="9" height="15" rx="2"/><path d="M11.5 18.5h1"/></symbol>
+			<symbol id="i-compare" viewBox="0 0 24 24"><rect x="3" y="4.5" width="7.5" height="15" rx="1.5"/><rect x="13.5" y="4.5" width="7.5" height="15" rx="1.5"/></symbol>
+			<symbol id="i-rate" viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-2 6z"/></symbol>
+			<symbol id="i-browse" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+			<symbol id="i-keep" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.5A4.2 4.2 0 0 1 12 7.5 4.2 4.2 0 0 1 20 9.5C20 15 12 20 12 20z"/></symbol>
+			<symbol id="i-change" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></symbol>
+			<symbol id="i-drop" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+		</svg>
+		<header>
+			<label class="which" id="which"><span data-t="proto" id="protoname"></span><select id="proto" aria-labelledby="protoname"></select></label>
+			<button type="button" id="compare" hidden><svg aria-hidden="true"><use href="#i-compare"/></svg><span></span></button>
+			<fieldset id="size">
+				<legend data-t="size"></legend>
+				<label><input type="radio" name="size" value="desktop"><svg aria-hidden="true"><use href="#i-desktop"/></svg><span data-t="desktop"></span></label>
+				<label><input type="radio" name="size" value="phone"><svg aria-hidden="true"><use href="#i-phone"/></svg><span data-t="phone"></span></label>
+				<label><input type="radio" name="size" value="small"><svg aria-hidden="true"><use href="#i-small"/></svg><span data-t="small"></span></label>
+			</fieldset>
+			<fieldset id="mode">
+				<legend data-t="mode"></legend>
+				<label><input type="radio" name="mode" value="rate" checked><svg aria-hidden="true"><use href="#i-rate"/></svg><span data-t="rate"></span></label>
+				<label><input type="radio" name="mode" value="browse"><svg aria-hidden="true"><use href="#i-browse"/></svg><span data-t="browse"></span></label>
+			</fieldset>
+			<div class="end">
+				<button type="button" id="panel" aria-expanded="true" aria-controls="side"></button>
+				<button type="button" id="lang" data-t="other"></button>
+			</div>
+		</header>
+		<div id="canvas"></div>
+		<template id="pane">
+			<div class="pane" dir="ltr">
+				<div class="bar">
+					<select></select>
+					<button type="button"><svg aria-hidden="true"><use href="#i-drop"/></svg></button>
+				</div>
+				<div class="stage">
+					<iframe></iframe>
+					<div class="marks" aria-hidden="true">
+						<div class="hover" hidden></div>
+						<div class="picked" hidden></div>
+					</div>
+				</div>
+			</div>
+		</template>
+		<aside id="side">
+			<div id="scroll">
+				<div id="idle">
+					<p id="hint"></p>
+					<button type="button" id="whole" data-t="page"></button>
+				</div>
+				<form id="form" hidden>
+					<h1 id="part" tabindex="-1"></h1>
+					<p id="gone" class="warn" data-t="gone" hidden></p>
+					<div id="chainbox">
+						<p class="name" data-t="widen"></p>
+						<div id="chain"></div>
+					</div>
+					<fieldset class="verdict">
+						<legend data-t="verdict"></legend>
+						<label class="keep"><input type="radio" name="verdict" value="keep" required><svg aria-hidden="true"><use href="#i-keep"/></svg><span data-t="keep"></span></label>
+						<label class="change"><input type="radio" name="verdict" value="change"><svg aria-hidden="true"><use href="#i-change"/></svg><span data-t="change"></span></label>
+						<label class="drop"><input type="radio" name="verdict" value="drop"><svg aria-hidden="true"><use href="#i-drop"/></svg><span data-t="drop"></span></label>
+					</fieldset>
+					<div id="more">
+						<fieldset>
+							<legend data-t="why"></legend>
+							<div id="reasons"></div>
+						</fieldset>
+						<label class="block"><span class="name" data-t="note"></span><textarea name="note" rows="3" dir="auto"></textarea></label>
+						<label class="check"><input type="checkbox" name="mix"><span data-t="mix"></span></label>
+						<label class="check"><input type="checkbox" name="everywhere"><span data-t="everywhere"></span></label>
+					</div>
+				</form>
+				<section aria-labelledby="listname">
+					<h2 id="listname"><span data-t="list"></span> <span id="count"></span></h2>
+					<p id="none" data-t="none"></p>
+					<div id="list"></div>
+				</section>
+			</div>
+			<footer>
+				<p id="status" role="status"></p>
+				<div class="row" id="acts" hidden>
+					<button type="submit" form="form" id="done" class="primary" data-t="done"></button>
+					<button type="button" id="cancel" data-t="cancel"></button>
+					<button type="button" id="delete" class="danger" data-t="del"></button>
+				</div>
+				<div class="row" id="export">
+					<button type="button" id="copy" class="primary" data-t="copy"></button>
+					<button type="button" id="download" data-t="download"></button>
+					<button type="button" id="clear" class="danger" data-t="clear"></button>
+				</div>
+			</footer>
+		</aside>
+		<script type="module" src="app.js"></script>
+	</body>
+</html>

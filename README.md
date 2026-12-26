@@ -56,7 +56,7 @@ Skills also activate automatically based on what you're doing — designing an A
 **Fastest path — any agent, one command.** The open [skills CLI](https://github.com/vercel-labs/skills) installs into Claude Code, Codex, and other agents:
 
 ```bash
-npx skills add DaRkS0/agent-skills            # install all 29 skills
+npx skills add DaRkS0/agent-skills            # install all 30 skills
 npx skills add DaRkS0/agent-skills --list     # browse before installing
 ```
 
@@ -143,9 +143,9 @@ Already installed? How you roll the pack out depends on your codebase. The **[Ad
 
 ---
 
-## All 27 Skills
+## All 30 Skills
 
-The commands above are entry points. The pack includes 29 skills total — 28 lifecycle skills plus the `using-agent-skills` meta-skill. Each skill is a structured workflow with steps, verification gates, and anti-rationalization tables. You can also reference any skill directly.
+The commands above are entry points. The pack includes 30 skills total — 29 lifecycle skills plus the `using-agent-skills` meta-skill. Each skill is a structured workflow with steps, verification gates, and anti-rationalization tables. You can also reference any skill directly.
 
 ### Meta - Discover which skill applies
 
@@ -159,6 +159,7 @@ The commands above are entry points. The pack includes 29 skills total — 28 li
 |-------|-------------|----------|
 | [interview-me](skills/interview-me/SKILL.md) | One-question-at-a-time interview that extracts what the user actually wants instead of what they think they should want, until ~95% confidence | The ask is underspecified, or the user invokes "interview me" / "grill me" |
 | [idea-refine](skills/idea-refine/SKILL.md) | Structured divergent/convergent thinking to turn vague ideas into concrete proposals | You have a rough concept that needs exploration |
+| [prototype](skills/prototype/SKILL.md) | Clickable plain-HTML prototypes in one or several directions, a local page where the user compares them side by side and rates their parts, and an approved plan or mix from the copied list. The review page needs only python3 and git | You want to see, compare or rate a design before it is built |
 | [spec-driven-development](skills/spec-driven-development/SKILL.md) | Write a PRD covering objectives, commands, structure, code style, testing, and boundaries before any code | Starting a new project, feature, or significant change |
 | [constraint-driven-development](skills/constraint-driven-development/SKILL.md) | Interviews you for a quality bar with sane default thresholds, writes CONSTRAINTS.md, places each check by cost, and catches agents silencing checks or skipping tests to get green | No standards are written down, or an agent is producing more than anyone reads |
 
@@ -283,12 +284,12 @@ The portable core stays in shared directories. Host-specific paths are native di
 
 | Layer / consumer | Repository paths | Purpose |
 |---|---|---|
-| Shared workflow core | `skills/` (29 auto-routed skills + 17 user-invoked command skills) | Portable `SKILL.md` workflows and `/<command>` entry points (`disable-model-invocation: true`) used by every integration |
+| Shared workflow core | `skills/` (30 auto-routed skills + 17 user-invoked command skills) | Portable `SKILL.md` workflows and `/<command>` entry points (`disable-model-invocation: true`) used by every integration |
 | Shared review material | `agents/` (5 personas), `references/` (9 checklists) | Specialist reviewers and pack-level checklists carried by whole-repo installs |
 | Claude Code adapter | `.claude-plugin/`, `hooks/` | Marketplace metadata and lifecycle hooks; Claude Code discovers both workflow skills and command skills from `skills/` |
 | Antigravity CLI adapter | `plugin.json` | Root plugin manifest; Antigravity discovers all workflow skills, user-invoked command skills, and personas from `skills/` and `agents/` |
 | Codex adapter | `.codex-plugin/`, `.agents/plugins/` | Codex plugin metadata and marketplace registration; Codex consumes `skills/` directly |
-| Contributor tooling | `scripts/`, `evals/` (28 case files), `.github/workflows/` | Validation, routing evals, and CI |
+| Contributor tooling | `scripts/`, `evals/` (30 case files), `.github/workflows/` | Validation, routing evals, and CI |
 | Documentation | `docs/` | Universal guidance and setup guides for Claude Code, Antigravity, and Codex |
 
 This pack supports three hosts: Claude Code, Antigravity, and Codex. The [Quick Start](#quick-start) links the setup guide for each.

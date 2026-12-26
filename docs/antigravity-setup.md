@@ -67,7 +67,7 @@ All 17 lifecycle commands ship directly inside `skills/` as user-invoked skills 
 | `feature` | `/agent-skills:feature` | Build a feature end to end: spec → plan → build → `/ship-check` → evidence-backed PR body |
 | `retro` | `/agent-skills:retro` | Read-only look back at shipped work that proposes a rule, check or eval for each repeated mistake |
 
-Because each command skill sets `disable-model-invocation: true`, only you can invoke it explicitly; automatic intent routing continues to target the 29 workflow skills underneath.
+Because each command skill sets `disable-model-invocation: true`, only you can invoke it explicitly; automatic intent routing continues to target the 30 workflow skills underneath.
 
 ---
 

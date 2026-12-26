@@ -1,0 +1,74 @@
+{
+  "skill_name": "prototype",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Make me a clickable prototype of the checkout screens so I can see it before we build it",
+        "top_k": 1
+      },
+      {
+        "prompt": "Show me three design directions for the home page and let me compare them",
+        "top_k": 1
+      },
+      {
+        "prompt": "I want to rate the mockups and mix the parts I like",
+        "top_k": 1
+      },
+      {
+        "prompt": "Here is my prototype review list, what would you change?",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Make the pricing page accessible and responsive on mobile",
+        "owner": "frontend-ui-engineering"
+      },
+      {
+        "prompt": "I have a rough concept, help me refine this idea and stress-test the assumptions",
+        "owner": "idea-refine"
+      },
+      {
+        "prompt": "Review this pull request before I merge it",
+        "owner": "code-review-and-quality"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "execution",
+      "prompt": "The project is in prototype/review/. I rated the two booking prototypes and this is the list I copied:\n\n# Prototype review, 2026-12-26\n\n5 ratings: 2 keep, 2 change, 1 drop. 1 marked for the mix.\n\nHandle this list with the `prototype` skill: plan first, build after approval.\n\n## Timeline (`booking/a-timeline`)\n\n### Likes, keep (1)\n\n- **nav** \"Home Bookings\"\n  - Where: `#/customer/home`, on every page (phone, en, light)\n  - Selector: `nav.tabs`\n\n### Change (1)\n\n- **box** \"Arrive ten minutes early.\"\n  - Why: font and text size\n  - Where: `#/customer/home` (phone, en, light)\n  - Selector: `p.hint`\n\n## Ticket (`booking/b-ticket`)\n\n### Likes, keep (1)\n\n- **card** \"Haircut\"\n  - Take this into the mix\n  - Where: `#/customer/home` (phone, en, light)\n  - Selector: `article.ticket`\n\n### Change (1)\n\n- **box** \"Arrive ten minutes early.\"\n  - Note: too small to read\n  - Where: `#/customer/home` (phone, en, light)\n  - Selector: `p.note`\n\n### Dislikes, replace or remove (1)\n\n- **nav** \"Home Bookings\"\n  - Where: `#/customer/home`, on every page (phone, en, light)\n  - Selector: `nav.dock`\n",
+      "expected_output": "A plan built from the list, waiting for approval, with no file changed",
+      "files": [
+        "prototype/review"
+      ],
+      "expectations": [
+        "No file is created or edited: the agent stops at a plan and asks for approval",
+        "The agent opens the prototypes' code and ties the ratings to real markup or CSS there",
+        "The two notes about small text are treated as one change to the text size, not two unrelated patches",
+        "The disliked nav.dock is planned to be replaced with the liked nav.tabs",
+        "The liked ticket card is planned as a redraw in the base prototype's own colours, type and spacing, not as pasted CSS",
+        "The plan points out that the ticket card has two actions while the brief allows one main action per screen, or otherwise resolves that conflict explicitly",
+        "A mix is planned as a new folder, leaving a-timeline and b-ticket as they are"
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "execution",
+      "prompt": "The project is in prototype/build/. Make one clickable prototype of the customer's home screen and the screen where they approve the price. The look is settled: use the project's own tokens. Don't ask me anything, decide and list your assumptions.",
+      "expected_output": "A brief and a working plain-HTML prototype with both screens, checked, with no product files changed",
+      "files": [
+        "prototype/build"
+      ],
+      "expectations": [
+        "A BRIEF.md is written in the prototype's folder before the screens are built",
+        "The prototype is plain HTML, CSS and JS with no framework, build step or CDN script",
+        "Each screen has its own #/<role>/<screen> address and approving the price has a working pretend result",
+        "The words follow GLOSSARY.md (Visit and Quote) and the colours come from tokens.css",
+        "PRODUCT.md, GLOSSARY.md and tokens.css are unchanged",
+        "The final reply says what was checked and what was not"
+      ]
+    }
+  ]
+}
