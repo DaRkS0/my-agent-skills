@@ -60,7 +60,7 @@ const EXEMPT = [
   (rel) => rel.startsWith('docs/learning/'),
   // This spec records the migration, so it names the legacy paths it retires.
   (rel) => rel === 'docs/specs/option-a-knowledge-map.md',
-  // Fixtures stand in for third-party repos (the evidence-and-decisions audit fixture keeps its docs/adr/).
+  // Fixtures stand in for third-party repos (the prove-and-explain audit fixture keeps its docs/adr/).
   (rel) => rel.startsWith('evals/fixtures/'),
 ];
 

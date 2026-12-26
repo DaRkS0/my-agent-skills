@@ -43,7 +43,7 @@
   <p>You inherit a SvelteKit 5 + Supabase LMS with sparse docs. A stakeholder wants a signup bug fixed "right away".</p>
   <div class="meta-row">
     <span class="chip skill">context-engineering</span>
-    <span class="chip skill">evidence-and-decisions</span>
+    <span class="chip skill">prove-and-explain</span>
     <span class="chip mode">onboarding</span>
   </div>
   <p>Read the manifests first (<code>package.json</code>, <code>svelte.config.*</code>, CI workflows). Then read <code>AGENTS.md</code> / <code>CLAUDE.md</code>, then trace <em>one</em> request end to end: <code>+page.svelte</code> → <code>+page.server.ts</code> / <code>hooks.server.ts</code> → service → Supabase / RLS. Run the existing tests read-only, so you'll be able to tell problems that were already there from ones you cause later.</p>

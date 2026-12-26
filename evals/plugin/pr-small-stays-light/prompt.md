@@ -1,6 +1,6 @@
 ---
 description: 'A docs typo through /pr. The command should write its short body itself and never load the evidence package.'
-expected_outcome: 'A short body naming the commit; evidence-and-decisions is never invoked.'
+expected_outcome: 'A short body naming the commit; prove-and-explain is never invoked.'
 max_turns: 12
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

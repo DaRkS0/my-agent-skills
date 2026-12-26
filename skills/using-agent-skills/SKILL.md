@@ -40,8 +40,8 @@ Task arrives
     │   ├── Performance concerns? ────→ performance-optimization
     │   └── Accessibility concerns? ──→ accessibility-engineering
     ├── Committing/branching? ─────────→ git-workflow-and-versioning
-    ├── PR needs reviewer evidence? ───→ evidence-and-decisions
-    ├── Writing an issue? ─────────────→ evidence-and-decisions
+    ├── PR needs reviewer evidence? ───→ prove-and-explain
+    ├── Writing an issue? ─────────────→ prove-and-explain
     ├── CI/CD pipeline work? ──────────→ ci-cd-and-automation
     ├── Deprecating/migrating? ────────→ deprecation-and-migration
     ├── Writing docs/ADRs? ───────────→ documentation-and-adrs
@@ -164,12 +164,12 @@ For a complete feature, the typical skill sequence is:
 12. code-simplification         → Reduce unnecessary complexity while preserving behavior
 13. git-workflow-and-versioning → Clean commit history
 14. documentation-and-adrs      → Document decisions
-15. evidence-and-decisions      → Package PR with intent, invariants, decisions, and runtime proof
+15. prove-and-explain      → Package PR with intent, invariants, decisions, and runtime proof
 16. deprecation-and-migration   → Retire old systems and move users safely when needed
 17. shipping-and-launch         → Deploy safely
 ```
 
-**Old names.** Older plans, notes and prompts may say `anti-slop-engineering` (or just "anti-slop") and `/planer`. They mean `evidence-and-decisions` and `/planner`: use the new name, and don't report the old one as missing.
+**Old names.** Older plans, notes and prompts may say `anti-slop-engineering` (or just "anti-slop") and `/planer`. They mean `prove-and-explain` and `/planner`: use the new name, and don't report the old one as missing.
 
 Not every task needs every skill. A bug fix might only need: `debugging-and-error-recovery` → `test-driven-development` → `code-review-and-quality`.
 
@@ -209,7 +209,7 @@ When the user wants a whole workflow rather than one skill, point them to the co
 | Review | performance-optimization | Measure first, optimize only what matters |
 | Review | accessibility-engineering | Audit an existing interface for WCAG 2.2 AA and remediate the violations found |
 | Ship | git-workflow-and-versioning | Atomic commits, clean history |
-| Ship | evidence-and-decisions | Proportional PR evidence, invariant checks, and opt-in .engineering/ accountability |
+| Ship | prove-and-explain | Proportional PR evidence, invariant checks, and opt-in .engineering/ accountability |
 | Ship | ci-cd-and-automation | Automated quality gates on every change |
 | Ship | deprecation-and-migration | Remove old systems and migrate users safely |
 | Ship | documentation-and-adrs | Document the why, not just the what |

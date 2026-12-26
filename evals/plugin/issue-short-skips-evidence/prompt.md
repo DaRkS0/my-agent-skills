@@ -1,6 +1,6 @@
 ---
 description: 'The same product choice with `short`. No evidence package, but the choice still gets ups, downs and a recommendation.'
-expected_outcome: 'A short issue with one line per option; evidence-and-decisions is never invoked.'
+expected_outcome: 'A short issue with one line per option; prove-and-explain is never invoked.'
 max_turns: 12
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

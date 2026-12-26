@@ -42,9 +42,9 @@ The same skills run at different moments of a change. Knowing the moment tells y
 | Every tool call (optional) | Block the few rules with no exceptions: protected files, production deploys, credentials | `hooks/guard.sh` (see `hooks/GUARD.md`) |
 | Every edit (seconds) | Fast checks: types, lint, secrets | `npm run check:fast` from `CONSTRAINTS.md` |
 | Every task (one commit) | Load the skills on the task's `Skills` line, failing test first, code, full suite, build, `check:fast` and the mutation gate when configured, then the task's boxes ticked in the plan and spec (`checklist-gate.mjs`) in the same commit | `/build`, `test-driven-development`, `incremental-implementation`; `check:task` when you work without `/build` |
-| Every PR (one sub-issue) | One review of the finished change (plus the enforced rows of `CONSTRAINTS.md`, when it exists), then the PR body | `/review`, `/ship-check`, then `/pr`, which uses `evidence-and-decisions` (`focused` or `full` by Merge Danger) when the change is risky or needs a decision |
-| Writing an issue | Show the problem, then explain each decision with ups, downs and a recommendation | `/issue`, which uses `evidence-and-decisions` `issue` mode when someone has to choose; `planning-and-task-breakdown` when the issues are the tasks of a plan |
-| End of a part / milestone | Look across what shipped | `/mutate full`, `evidence-and-decisions` `audit` mode, `documentation-and-adrs` drift check |
+| Every PR (one sub-issue) | One review of the finished change (plus the enforced rows of `CONSTRAINTS.md`, when it exists), then the PR body | `/review`, `/ship-check`, then `/pr`, which uses `prove-and-explain` (`focused` or `full` by Merge Danger) when the change is risky or needs a decision |
+| Writing an issue | Show the problem, then explain each decision with ups, downs and a recommendation | `/issue`, which uses `prove-and-explain` `issue` mode when someone has to choose; `planning-and-task-breakdown` when the issues are the tasks of a plan |
+| End of a part / milestone | Look across what shipped | `/mutate full`, `prove-and-explain` `audit` mode, `documentation-and-adrs` drift check |
 | Release | Go/no-go, rollback, monitoring | `shipping-and-launch`, `observability-and-instrumentation`, `/ship-check` |
 | On a schedule (nightly) | Slow, project-wide checks | `check:mutation:full`, `check:full` (Semgrep, osv-scanner) in CI |
 | Looking back (monthly, or after an incident) | Turn repeated mistakes into rules, checks or evals | `/retro` |
@@ -107,7 +107,7 @@ Each directory holds a `SKILL.md` with `name` and `description` frontmatter. An 
 | | `performance-optimization` | Measure-first optimization, Core Web Vitals (`references/optimization-patterns.md`) |
 | | `accessibility-engineering` | WCAG 2.2 AA audit and remediation (`scripts/audit-a11y.sh`) |
 | Ship | `git-workflow-and-versioning` | Branching, atomic commits, versioning, secret scanning |
-| | `evidence-and-decisions` | Packages a PR around intent, acceptance criteria, decisions, invariants, and evidence on clean `HEAD`. Modes: `focused`, `full`, `onboarding`, `audit`, `issue`. In `issue` mode it writes issues: the problem shown with evidence, and each open decision with ups, downs and a recommendation. Merge Danger sets the risk level (`exploration`, `routine`, `critical`) that says what the human reviews (`references/workflow-protocols.md`, `record-templates.md`, `audit-protocol.md`, `visual-evidence.md`) |
+| | `prove-and-explain` | Packages a PR around intent, acceptance criteria, decisions, invariants, and evidence on clean `HEAD`. Modes: `focused`, `full`, `onboarding`, `audit`, `issue`. In `issue` mode it writes issues: the problem shown with evidence, and each open decision with ups, downs and a recommendation. Merge Danger sets the risk level (`exploration`, `routine`, `critical`) that says what the human reviews (`references/workflow-protocols.md`, `record-templates.md`, `audit-protocol.md`, `visual-evidence.md`) |
 | | `ci-cd-and-automation` | CI/CD pipelines and quality gates (`references/pipelines-and-deployment.md`); test impact analysis (affected tests on PRs, full suite on main) and agents as pipeline steps, tiered by environment |
 | | `deprecation-and-migration` | Safe removals, migrations, expand-and-contract |
 | | `documentation-and-adrs` | ADRs, docs, and doc-drift detection |
@@ -128,15 +128,15 @@ These set `disable-model-invocation: true`, so they run only when you type them.
 | `/code-simplify` | `code-simplification` |
 | `/constraints` | `constraint-driven-development`; sub-commands `check`, `guard`, `ratchet` |
 | `/ship-check` | Parallel fan-out to `code-reviewer`, `security-auditor`, `test-engineer` + quality bar (every enforced row reported, `NOT RUN` ones included) + plan and spec boxes, open or dropped → go/no-go → evidence-backed PR body, mode by Merge Danger. Reviews the branch; deploys nothing (the launch checklist is `shipping-and-launch`) |
-| `/pr` | Opens or updates the branch's PR. Small, easy-to-undo change with nothing to decide → short body, no evidence package. Anything else → `evidence-and-decisions`. Scans every commit it would push for secrets, merges included; lists plan and spec boxes that are still open and stops on one dropped together with code; then checks for conflicts with the base and overlap with other open PRs. `short` never loads the evidence package and wins over a longer body already written, `full` always loads it; `draft` and `text` control publishing. Never merges |
-| `/issue` | Writes an issue: plain summary, real evidence, what "done" means. Small and nothing to choose → short body, no evidence package. Someone has to choose → `evidence-and-decisions` `issue` mode. `short`, `full` and `text` as in `/pr`; changes no code |
+| `/pr` | Opens or updates the branch's PR. Small, easy-to-undo change with nothing to decide → short body, no evidence package. Anything else → `prove-and-explain`. Scans every commit it would push for secrets, merges included; lists plan and spec boxes that are still open and stops on one dropped together with code; then checks for conflicts with the base and overlap with other open PRs. `short` never loads the evidence package and wins over a longer body already written, `full` always loads it; `draft` and `text` control publishing. Never merges |
+| `/issue` | Writes an issue: plain summary, real evidence, what "done" means. Small and nothing to choose → short body, no evidence package. Someone has to choose → `prove-and-explain` `issue` mode. `short`, `full` and `text` as in `/pr`; changes no code |
 | `/a11y` | `accessibility-auditor` persona |
 | `/webperf` | `web-performance-auditor` persona |
 | `/mutate` | `mutation-testing`: kill-rate gate on changed lines; `files` for whole changed files, `full` for the whole project, `setup` to add Stryker |
-| `/onboard` | Read-only first session in an unfamiliar repo: `context-engineering` inventory → trace one request end to end → baseline the test/type-check/lint/build commands (`PASS` / `FAIL` / `NOT RUN`) → `evidence-and-decisions` `onboarding` proposals; writes nothing without approval |
-| `/fix` | `debugging-and-error-recovery` root cause → failing regression test (`test-driven-development`) → minimal fix → Merge Danger → `evidence-and-decisions` PR body, or a short one with `/fix short`. Stops and points to `/feature` when the fix needs a redesign |
-| `/feature` | `/spec` (with `interview-me` / `idea-refine` when vague) → **approve** → `CONSTRAINTS.md` → `/planner` → **approve** → `/build` → `/ship-check` → `evidence-and-decisions` PR body (`full` by default). Reads the four command files, because the agent can't invoke user-only commands |
-| `/retro` | Read-only look back over a window: reverts, fix commits, hotspots, merged PR review comments, issues, incident notes → `evidence-and-decisions` review mining → one target and ladder rung per recurring finding (`CODING_STANDARDS.md`, `REVIEW.md`, `CONSTRAINTS.md`, invariant, regression test or eval, `DEC-*`, rules-file line) plus a rating of past AI review findings; writes only approved proposals |
+| `/onboard` | Read-only first session in an unfamiliar repo: `context-engineering` inventory → trace one request end to end → baseline the test/type-check/lint/build commands (`PASS` / `FAIL` / `NOT RUN`) → `prove-and-explain` `onboarding` proposals; writes nothing without approval |
+| `/fix` | `debugging-and-error-recovery` root cause → failing regression test (`test-driven-development`) → minimal fix → Merge Danger → `prove-and-explain` PR body, or a short one with `/fix short`. Stops and points to `/feature` when the fix needs a redesign |
+| `/feature` | `/spec` (with `interview-me` / `idea-refine` when vague) → **approve** → `CONSTRAINTS.md` → `/planner` → **approve** → `/build` → `/ship-check` → `prove-and-explain` PR body (`full` by default). Reads the four command files, because the agent can't invoke user-only commands |
+| `/retro` | Read-only look back over a window: reverts, fix commits, hotspots, merged PR review comments, issues, incident notes → `prove-and-explain` review mining → one target and ladder rung per recurring finding (`CODING_STANDARDS.md`, `REVIEW.md`, `CONSTRAINTS.md`, invariant, regression test or eval, `DEC-*`, rules-file line) plus a rating of past AI review findings; writes only approved proposals |
 
 ### `skills/<name>/references/shared/` — generated copies
 
@@ -201,7 +201,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | `README.md` | Eval framework: trigger, distinctness, and behavioral tiers |
 | `cases/<skill>.json` | Should-trigger / should-not-trigger prompts per workflow skill |
 | `fixtures/<skill>/` | Sample repos and inputs for behavioral evals |
-| `plugin/` | End-to-end plugin evals: skill fires on the right request and stays quiet on the wrong one, `/pr` and `/issue` load `evidence-and-decisions` only when they should, `/build` loads the skills a task names, and `/feature` reads the command files it chains |
+| `plugin/` | End-to-end plugin evals: skill fires on the right request and stays quiet on the wrong one, `/pr` and `/issue` load `prove-and-explain` only when they should, `/build` loads the skills a task names, and `/feature` reads the command files it chains |
 | `audit-keys/` | Answer keys for graded audit evals (used by `grade-audit.js`) |
 | `skill-impact.md` | Append-only ledger of changes rejected on eval evidence |
 
@@ -222,7 +222,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 
 | Path | What it is |
 |---|---|
-| `engineering-playbook-20-scenarios.md` / `.pdf` | Full playbook: 20 real-world scenarios applying skills, personas and the `evidence-and-decisions` skill (the PDF is an older edition with older names) |
+| `engineering-playbook-20-scenarios.md` / `.pdf` | Full playbook: 20 real-world scenarios applying skills, personas and the `prove-and-explain` skill (the PDF is an older edition with older names) |
 | `scenarios-field-guide.md` | Copy-paste field guide of 53 scenarios: the 20 playbook scenarios condensed, plus 33 everyday operations (opening a PR, writing an issue that needs a decision, review comments, issue maps, pruning `AGENTS.md`, mutation testing, `/retro`, guard hooks, `REVIEW.md`, picking a skill, browser UI bugs, slow pages, accessibility, incidents, leaked secrets, major upgrades, glossary and standards, adding tests, CI speed, mobile and versioned releases, capturing decisions, moving from the old skill layout, updating to a new skill version, unifying a codebase, brownfield rollout, …). Its decision tree and Quick Index map every scenario to skills, commands, personas and mode |
 | `playbook/` | Interactive HTML course built from the playbook (`index.html`, `lessons/`, `reference/`, `assessment.html`) |
 | `agent-factory-design.md` | Proposed design for unattended issue-to-PR agents |
@@ -240,13 +240,13 @@ These are not part of this repo. Skills write them into the project you're worki
 | `docs/runbooks/<alert>.md` | `observability-and-instrumentation`: one runbook per alert |
 | `CONSTRAINTS.md` | `/constraints`, `constraint-driven-development` |
 | `GLOSSARY.md` and `CODING_STANDARDS.md` (project root; never copied under `.engineering/`) | Humans approve. `interview-me`, `spec-driven-development`, `documentation-and-adrs` propose glossary terms; `code-review-and-quality`, `documentation-and-adrs` and `/retro` propose standards |
-| `.engineering/decisions/DEC-NNN-<slug>.md` | `documentation-and-adrs`, `evidence-and-decisions`; `interview-me` writes them as `Proposed` when you pick them from its menu |
+| `.engineering/decisions/DEC-NNN-<slug>.md` | `documentation-and-adrs`, `prove-and-explain`; `interview-me` writes them as `Proposed` when you pick them from its menu |
 | `stryker.config.mjs`, `scripts/mutation-gate.mjs`, `check:mutation` / `check:mutation:files` / `check:mutation:full` npm scripts | `/mutate setup`, `mutation-testing` |
 | `reports/mutation/` (`gate.html`, `mutation.html`, `mutation.json`, `summary.md`; gitignored) | `/mutate`, `check:mutation`: the kill-rate gate's reports, written even when the gate fails |
-| `.engineering/` vault foundations (`INDEX.md`, `ARCHITECTURE.md`, `OWNERSHIP.md`, `invariants/registry.md`, `changes/CHG-*`) | `evidence-and-decisions` (or `/onboard`), only when the repo opts in through `onboarding` |
-| `.engineering/artifacts/<pr-or-issue>/` (gitignored; published on the `engineering-artifacts` branch) | `evidence-and-decisions`: staged screenshots and evidence notes for a PR or an issue |
+| `.engineering/` vault foundations (`INDEX.md`, `ARCHITECTURE.md`, `OWNERSHIP.md`, `invariants/registry.md`, `changes/CHG-*`) | `prove-and-explain` (or `/onboard`), only when the repo opts in through `onboarding` |
+| `.engineering/artifacts/<pr-or-issue>/` (gitignored; published on the `engineering-artifacts` branch) | `prove-and-explain`: staged screenshots and evidence notes for a PR or an issue |
 | `REVIEW.md` (project root) | Humans approve (the tech lead owns it); `code-review-and-quality` and `/retro` propose changes |
 | `scripts/checklist-gate.mjs` | You copy it from `planning-and-task-breakdown`, only for the optional reminder hook or a CI step (see `hooks/CHECKLIST.md`) |
 | `.claude/hooks/guard.sh`, `.claude/guard.conf` | You copy them from `hooks/` (see `hooks/GUARD.md`); agents never edit them |
-| Issue body (not a file) | `/issue` (short body for a small issue), `evidence-and-decisions` `issue` mode: plain summary, the problem shown with real evidence, each decision with ups, downs and a recommendation |
-| PR body (not a file) | `/pr` (short body for a small change), `evidence-and-decisions`, `/ship-check`, `/fix`, `/feature`: intent, evidence on clean `HEAD`, Merge Danger and risk level, and diagrams or tables from `visual-evidence.md` for schema, flow, contract, and behaviour changes |
+| Issue body (not a file) | `/issue` (short body for a small issue), `prove-and-explain` `issue` mode: plain summary, the problem shown with real evidence, each decision with ups, downs and a recommendation |
+| PR body (not a file) | `/pr` (short body for a small change), `prove-and-explain`, `/ship-check`, `/fix`, `/feature`: intent, evidence on clean `HEAD`, Merge Danger and risk level, and diagrams or tables from `visual-evidence.md` for schema, flow, contract, and behaviour changes |

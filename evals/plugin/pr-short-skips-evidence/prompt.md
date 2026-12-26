@@ -1,6 +1,6 @@
 ---
 description: 'The same sign-in change with `short`. The user''s choice wins, but the risk must not be hidden.'
-expected_outcome: 'A short body with a one-line risk note, and a one-line warning to the user; evidence-and-decisions is never invoked.'
+expected_outcome: 'A short body with a one-line risk note, and a one-line warning to the user; prove-and-explain is never invoked.'
 max_turns: 12
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

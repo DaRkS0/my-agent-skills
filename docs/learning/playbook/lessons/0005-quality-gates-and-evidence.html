@@ -27,7 +27,7 @@
 <div class="win">You can run a five-persona pre-launch audit on your SvelteKit + Supabase LMS, promote a recurring review finding into an enforced invariant, and package a risky feature so a human approves the decisions, not 800 lines of diff. This works the same in Claude Code and Antigravity.</div>
 
 <h2>The one idea</h2>
-<p>Agents find, check, and prove. <strong>Humans decide.</strong> Every gate in this lesson separates the agent's work (findings, deterministic checks, clean-<code>HEAD</code> evidence) from the human's call (what to fix first, which rule blocks CI, which risk to accept). That split is the core of <code>evidence-and-decisions</code> (<a href="https://github.com/DaRkS0/my-agent-skills/blob/main/skills/evidence-and-decisions/SKILL.md">evidence-and-decisions/SKILL.md</a>).</p>
+<p>Agents find, check, and prove. <strong>Humans decide.</strong> Every gate in this lesson separates the agent's work (findings, deterministic checks, clean-<code>HEAD</code> evidence) from the human's call (what to fix first, which rule blocks CI, which risk to accept). That split is the core of <code>prove-and-explain</code> (<a href="https://github.com/DaRkS0/my-agent-skills/blob/main/skills/prove-and-explain/SKILL.md">prove-and-explain/SKILL.md</a>).</p>
 <ol class="flow" aria-label="Agent work, then human decision">
   <li>Agent gathers evidence</li>
   <li>Agent checks rules</li>
@@ -66,7 +66,7 @@
   <h3>Creating and activating engineering invariants</h3>
   <p>Review finds three API routes that trust the UI to hide buttons instead of checking authorization on the server. You want a rule that stops this for good.</p>
   <div class="meta-row">
-    <span class="chip skill">evidence-and-decisions</span>
+    <span class="chip skill">prove-and-explain</span>
     <span class="chip skill">constraint-driven-development</span>
     <span class="chip skill">doubt-driven-development</span>
     <span class="chip persona">security-auditor</span>
@@ -87,10 +87,10 @@
 
 <section class="scenario" id="s17">
   <p class="num">Scenario 17</p>
-  <h3>Applying evidence and decisions to a large feature</h3>
+  <h3>Applying prove and explain to a large feature</h3>
   <p>You're building institution admins and student invitations: invite tokens, role elevation, new tables with RLS, API routes, and two SvelteKit pages.</p>
   <div class="meta-row">
-    <span class="chip skill">evidence-and-decisions</span>
+    <span class="chip skill">prove-and-explain</span>
     <span class="chip skill">doubt-driven-development</span>
     <span class="chip skill">security-and-hardening</span>
     <span class="chip skill">browser-testing-with-devtools</span>
@@ -210,11 +210,11 @@
 
 <h2>Go deeper</h2>
 <ul class="sources">
-  <li><strong>Primary source:</strong> <a href="https://github.com/DaRkS0/my-agent-skills/blob/main/skills/evidence-and-decisions/SKILL.md"><code>evidence-and-decisions/SKILL.md</code></a>. Modes, Merge Danger, and the Step 0–6 lifecycle.</li>
+  <li><strong>Primary source:</strong> <a href="https://github.com/DaRkS0/my-agent-skills/blob/main/skills/prove-and-explain/SKILL.md"><code>prove-and-explain/SKILL.md</code></a>. Modes, Merge Danger, and the Step 0–6 lifecycle.</li>
   <li>The full scenarios: <a href="../../engineering-playbook-20-scenarios.md">playbook Scenarios 15–17</a>.</li>
-  <li><a href="https://github.com/DaRkS0/my-agent-skills/blob/main/skills/evidence-and-decisions/references/workflow-protocols.md"><code>evidence-and-decisions/references/workflow-protocols.md</code></a>: the <code>Proposed → Shadow → Active</code> promotion pipeline.</li>
+  <li><a href="https://github.com/DaRkS0/my-agent-skills/blob/main/skills/prove-and-explain/references/workflow-protocols.md"><code>prove-and-explain/references/workflow-protocols.md</code></a>: the <code>Proposed → Shadow → Active</code> promotion pipeline.</li>
   <li><a href="https://github.com/DaRkS0/agent-skills/blob/main/skills/constraint-driven-development/SKILL.md"><code>constraint-driven-development/SKILL.md</code></a> and <a href="https://github.com/DaRkS0/agent-skills/blob/main/docs/agents.md"><code>docs/agents.md</code></a>: quality floors, and the five personas with the fan-out rule.</li>
-  <li>Reference: <a href="../reference/evidence-and-decisions.html">evidence and decisions</a> · <a href="../reference/skills-personas.html">skills and personas</a> · <a href="../reference/decision-tree.html">decision tree</a></li>
+  <li>Reference: <a href="../reference/prove-and-explain.html">prove and explain</a> · <a href="../reference/skills-personas.html">skills and personas</a> · <a href="../reference/decision-tree.html">decision tree</a></li>
 </ul>
 
 <p class="ask">Want to try this on your own repo? Ask in the chat. For example: "find one review comment we keep repeating in my LMS and draft it as a <code>Proposed</code> invariant with a deterministic check."</p>

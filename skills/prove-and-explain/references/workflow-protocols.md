@@ -1,4 +1,4 @@
-# Evidence and Decisions Workflow Protocols
+# Prove and Explain Workflow Protocols
 
 Detailed step protocols for packaging accountable changes and managing an opt-in `.engineering/` knowledge vault. Keep the five accountability dimensions distinct:
 

@@ -8,7 +8,7 @@ Turn the finished branch into a pull request a reviewer can understand without r
 
 `$ARGUMENTS` may hold a base branch, an issue to close (`#42`), and any of these (`short` and `full` don't combine):
 
-- **`short`**: write the short body and don't load `evidence-and-decisions`, whatever the change is.
+- **`short`**: write the short body and don't load `prove-and-explain`, whatever the change is.
 - **`draft`**: open it as a draft.
 - **`text`**: print the title and body, and publish nothing.
 - **`full`**: use the evidence package whatever the size.
@@ -32,8 +32,8 @@ Turn the finished branch into a pull request a reviewer can understand without r
 
 | The change | What to do |
 |---|---|
-| **Small:** docs, comments, formatting, a rename, tests only, or a fix of about 30 lines or fewer inside one module. Easy to undo, and nobody has to decide anything | Write the short body below. Don't load `evidence-and-decisions` |
-| **Everything else,** and always: auth, payments, data or schema, security, a public contract, CI or deploy settings, anything hard to undo, or an open decision | Invoke the agent-skills:evidence-and-decisions skill. It picks `focused` or `full` and writes the body |
+| **Small:** docs, comments, formatting, a rename, tests only, or a fix of about 30 lines or fewer inside one module. Easy to undo, and nobody has to decide anything | Write the short body below. Don't load `prove-and-explain` |
+| **Everything else,** and always: auth, payments, data or schema, security, a public contract, CI or deploy settings, anything hard to undo, or an open decision | Invoke the agent-skills:prove-and-explain skill. It picks `focused` or `full` and writes the body |
 | **`short` was given** | Write the short body. If the change would normally get the package, tell the user in one line what makes it risky, and keep the `Risk` line in the body so the reviewer knows too |
 
 When unsure, use the package. Tell the user in one line which way it went and why. If `/ship-check`, `/fix` or `/feature` already wrote a body for the current `HEAD`, publish that one instead of writing a second. The exception is a `short` or `full` the user typed: it wins. If the existing body is the other kind, write the kind they asked for and take the facts from the existing one.

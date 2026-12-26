@@ -62,15 +62,15 @@ rollout in an established codebase, follow the [Adoption Guide](adoption-guide.m
 
 | Old name | New name | Why |
 |---|---|---|
-| `anti-slop-engineering` | `evidence-and-decisions` | "Anti-slop" usually means cleaning up AI-sounding writing. This skill writes PR evidence and decision issues, onboards repos, runs audits, and finds repeated problems in past reviews |
+| `anti-slop-engineering` | `prove-and-explain` | "Anti-slop" usually means cleaning up AI-sounding writing. This skill writes PR evidence and decision issues, onboards repos, runs audits, and finds repeated problems in past reviews |
 | `/planer` | `/planner` | It looked like a spelling mistake. It isn't `/plan` because some hosts have a built-in `/plan` |
 
 The skills still write the same files to the same paths, with the same modes. An older plan whose `Skills` line says `anti-slop-engineering` still works: `/build` finds the new name in `using-agent-skills`.
 
-If you installed the skills with `npx skills`, a plain `npx skills update` is not enough. It updates `/pr`, `/fix` and the others, which then call `evidence-and-decisions`, but it doesn't install that skill or remove the old one. From the project root:
+If you installed the skills with `npx skills`, a plain `npx skills update` is not enough. It updates `/pr`, `/fix` and the others, which then call `prove-and-explain`, but it doesn't install that skill or remove the old one. From the project root:
 
 1. **Commit your work.** An update overwrites your own edits to the skills it updates.
-2. **Check that your source has the new names.** The `source` is in `skills-lock.json`. If the list doesn't show `evidence-and-decisions`, stop here: that source still has the old pack, and your install still works.
+2. **Check that your source has the new names.** The `source` is in `skills-lock.json`. If the list doesn't show `prove-and-explain`, stop here: that source still has the old pack, and your install still works.
 
    ```bash
    npx skills add <source> --list
@@ -87,7 +87,7 @@ If you installed the skills with `npx skills`, a plain `npx skills update` is no
    If you installed only some skills, replace them by name, because `--discover` would add the whole pack. Leave out a skill you never had:
 
    ```bash
-   npx skills add <source> --skill evidence-and-decisions --skill planner
+   npx skills add <source> --skill prove-and-explain --skill planner
    npx skills remove anti-slop-engineering planer
    npx skills@latest update -p --source <source>
    ```
@@ -177,16 +177,16 @@ The 17 lifecycle commands ship under `skills/` as user-invoked skills (`disable-
 | `/test` | test-driven-development |
 | `/review` | code-review-and-quality (runs the `CONSTRAINTS.md` checks too, when the file exists) |
 | `/code-simplify` | code-simplification |
-| `/ship-check` | shipping-and-launch + the code-reviewer, security-auditor and test-engineer personas in parallel → evidence-and-decisions for the PR body on GO |
-| `/pr` | none for a small change; evidence-and-decisions when the change is risky or needs a decision (`short` never loads it, `full` always does) |
-| `/issue` | none for a small issue; evidence-and-decisions `issue` mode when someone has to choose (`short` never loads it, `full` always does) |
+| `/ship-check` | shipping-and-launch + the code-reviewer, security-auditor and test-engineer personas in parallel → prove-and-explain for the PR body on GO |
+| `/pr` | none for a small change; prove-and-explain when the change is risky or needs a decision (`short` never loads it, `full` always does) |
+| `/issue` | none for a small issue; prove-and-explain `issue` mode when someone has to choose (`short` never loads it, `full` always does) |
 | `/webperf` | web-performance-auditor (specialist agent, web apps only) |
 | `/a11y` | accessibility-engineering + accessibility-auditor (specialist audit, interfaces only) |
 | `/mutate` | mutation-testing (kill-rate gate with HTML + JSON reports; `files`, `full`, `setup`) |
-| `/onboard` | context-engineering → evidence-and-decisions `onboarding` mode (read-only first session in an unfamiliar repo) |
-| `/fix` | debugging-and-error-recovery → test-driven-development (Prove-It) → evidence-and-decisions (bug → review-ready PR; `short` writes a brief body without it) |
-| `/feature` | `/spec` → `CONSTRAINTS.md` → `/planner` → `/build` → `/ship-check` → evidence-and-decisions (idea → review-ready PR) |
-| `/retro` | git history, merged PR reviews and issues → evidence-and-decisions review mining → proposed rules, checks and evals (read-only until approved) |
+| `/onboard` | context-engineering → prove-and-explain `onboarding` mode (read-only first session in an unfamiliar repo) |
+| `/fix` | debugging-and-error-recovery → test-driven-development (Prove-It) → prove-and-explain (bug → review-ready PR; `short` writes a brief body without it) |
+| `/feature` | `/spec` → `CONSTRAINTS.md` → `/planner` → `/build` → `/ship-check` → prove-and-explain (idea → review-ready PR) |
+| `/retro` | git history, merged PR reviews and issues → prove-and-explain review mining → proposed rules, checks and evals (read-only until approved) |
 
 ## Using References
 

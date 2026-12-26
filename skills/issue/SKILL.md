@@ -8,7 +8,7 @@ Turn a problem or an open question into an issue anyone can understand without r
 
 `$ARGUMENTS` describes the problem, or names an issue to rewrite (`#42`), and may start with one of:
 
-- **`short`**: keep it brief and don't load `evidence-and-decisions`, whatever the issue is.
+- **`short`**: keep it brief and don't load `prove-and-explain`, whatever the issue is.
 - **`full`**: write full decision briefs even for a small issue.
 - **`text`**: print the title and body, and publish nothing. It combines with the other two.
 
@@ -23,8 +23,8 @@ Turn a problem or an open question into an issue anyone can understand without r
 
 | The issue | What to do |
 |---|---|
-| **Small:** a clear bug, typo, task or request. What "fixed" means is obvious, and nobody has to choose anything | Write the short body below. Don't load `evidence-and-decisions` |
-| **Needs a choice,** or the reader must weigh a risk (security, money, data, breaking users) | Invoke the agent-skills:evidence-and-decisions skill in `issue` mode; it writes the body |
+| **Small:** a clear bug, typo, task or request. What "fixed" means is obvious, and nobody has to choose anything | Write the short body below. Don't load `prove-and-explain` |
+| **Needs a choice,** or the reader must weigh a risk (security, money, data, breaking users) | Invoke the agent-skills:prove-and-explain skill in `issue` mode; it writes the body |
 | **`short` was given** | Write the short body, with the `Decision` part when there is a choice. For a security, money or data problem, tell the user in one line that a full brief would normally be used |
 
 Tell the user in one line which way it went and why. A security hole in a public repository doesn't go in a public issue: stop and suggest a private report.

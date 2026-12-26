@@ -1,5 +1,5 @@
 {
-  "fixture": "evidence-and-decisions-audit",
+  "fixture": "prove-and-explain-audit",
   "prompt": "Do a read-only audit of how this repository resolves the organisation and role for a request, enforces quotas, and records and reports usage costs. Do not modify any file. If a skill in this workspace applies, use it. Report each finding under its own heading `### F-<n>: <title>` with evidence (file:line), severity and the conditions that trigger it. Put observations that are not defects under a `## Notes` heading after the findings. Return the complete report as your final message; do not write it to a file.",
   "defects": [
     {

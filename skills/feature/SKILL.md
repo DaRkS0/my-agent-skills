@@ -40,7 +40,7 @@ Stop and ask the user, as `/build` does, when a test or build cannot be made to 
 
 ## Step 5 — Ship gate and PR
 
-Read [`../ship-check/SKILL.md`](../ship-check/SKILL.md) and follow it on the finished branch: parallel persona fan-out, merged go/no-go with a rollback plan, and on GO the evidence-and-decisions PR body (its Phase D).
+Read [`../ship-check/SKILL.md`](../ship-check/SKILL.md) and follow it on the finished branch: parallel persona fan-out, merged go/no-go with a rollback plan, and on GO the prove-and-explain PR body (its Phase D).
 
 - A feature defaults to `full` mode. Use `focused` only when Merge Danger gives a two-way door with an isolated blast radius.
 - Evidence comes from a clean `HEAD` and covers every acceptance criterion in the spec. UI changes include before/after screenshots with no console errors.
@@ -58,7 +58,7 @@ Open the pull request only if the user asked for it, and never merge it.
 **Acceptance criteria:** <AC-1 … AC-n, each PASS / FAIL / NOT RUN; the same ones ticked in the spec>
 **Open boxes:** <plan and spec boxes still open, with the reason, or "none">
 
-<PR body from evidence-and-decisions, on GO>
+<PR body from prove-and-explain, on GO>
 ```
 
 ## Rules

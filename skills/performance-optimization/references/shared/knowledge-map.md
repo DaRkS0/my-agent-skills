@@ -46,9 +46,9 @@ repo-root/
 | Idea one-pager | `.engineering/ideas/<idea>.md` | `idea-refine` |
 | Intent | `.engineering/intent/<topic>.md` | `interview-me` |
 | Decision (ADR) | `.engineering/decisions/DEC-NNN-<slug>.md` | `documentation-and-adrs` |
-| Invariants | `.engineering/invariants/registry.md` | `evidence-and-decisions` (`onboarding`) |
-| Change record | `.engineering/changes/CHG-YYYYMMDD-<slug>.md` | `evidence-and-decisions` |
-| Evidence | `.engineering/artifacts/<pr-or-issue>/` | `evidence-and-decisions`, `browser-testing-with-devtools`, `mutation-testing` (copies of `reports/mutation/`) |
+| Invariants | `.engineering/invariants/registry.md` | `prove-and-explain` (`onboarding`) |
+| Change record | `.engineering/changes/CHG-YYYYMMDD-<slug>.md` | `prove-and-explain` |
+| Evidence | `.engineering/artifacts/<pr-or-issue>/` | `prove-and-explain`, `browser-testing-with-devtools`, `mutation-testing` (copies of `reports/mutation/`) |
 | Performance experiment log | PR body, measurements in `.engineering/artifacts/<pr-or-issue>/perf.md`; a rejected approach worth remembering becomes a `DEC-*` | `performance-optimization` |
 | Runbook | `docs/runbooks/<alert>.md` | `observability-and-instrumentation` |
 | Mutation reports | `reports/mutation/` (gitignored) | `mutation-testing`, `/mutate` |
@@ -112,7 +112,7 @@ Root `CODING_STANDARDS.md` holds the project's named coding rules. Measured thre
 | `documentation-and-adrs` | yes | yes: through the `DEC-*` that changes or removes a rule |
 | `incremental-implementation` | yes: the sections the task touches | no |
 | `code-simplification` | yes | no: a rule wins over a simpler form |
-| `evidence-and-decisions`, `onboard` | yes | no: `evidence-and-decisions` offers a first draft during `/onboard` only when the file is missing |
+| `prove-and-explain`, `onboard` | yes | no: `prove-and-explain` offers a first draft during `/onboard` only when the file is missing |
 | `/retro` | yes | yes: a rule for a finding that recurred in the window, with its provenance |
 
 1. **Read only the root file, only when it exists.** Load the sections that cover the code you touch, not the whole file. Never create a copy under `.engineering/`.
@@ -154,7 +154,7 @@ Root `REVIEW.md` says how review is done in this repository. It cites rule IDs f
 | Skill | Reads | Proposes changes |
 |---|---|---|
 | `code-review-and-quality` | yes: before every review | yes: a pass, skip path or cap change when the review shows one is wrong |
-| `evidence-and-decisions` | yes: its risk levels set what a human reviews | no |
+| `prove-and-explain` | yes: its risk levels set what a human reviews | no |
 | `/retro` | yes | yes: tuning from how past review findings were acted on |
 
 1. **Read only the root file, only when it exists.** Without it, review follows `code-review-and-quality` as written.

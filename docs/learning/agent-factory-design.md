@@ -1,4 +1,4 @@
-# Design: An Agent Software Factory Built on `evidence-and-decisions`
+# Design: An Agent Software Factory Built on `prove-and-explain`
 
 **Status:** Proposed (needs human review)
 **Scope:** How to run agents that pick up issues and open PRs without a person watching each one, using the skills in this repository. It covers the pipeline, how the skills get triggered, what enforces them, and how risky changes reach a human.
@@ -11,7 +11,7 @@ When agents open PRs automatically, three things go wrong:
 2. **Self-approved risk.** The agent that wrote the change also decides that a trade-off or a destructive migration is fine.
 3. **Reviewer overload.** Humans get every PR at the same priority and either rubber-stamp them or become the bottleneck.
 
-The `evidence-and-decisions` skill already defines the PR package that fixes all three: intent, acceptance criteria, evidence on a named commit, `Merge Danger` (door and blast radius) and `human-review-required` markers. Today, though, the package only exists if the agent follows the skill. This design makes the package **required and checkable**.
+The `prove-and-explain` skill already defines the PR package that fixes all three: intent, acceptance criteria, evidence on a named commit, `Merge Danger` (door and blast radius) and `human-review-required` markers. Today, though, the package only exists if the agent follows the skill. This design makes the package **required and checkable**.
 
 ## 2. Pipeline
 
@@ -35,7 +35,7 @@ Issue ──► Triage agent ──► Builder agent ──► PR package ──
 | Triage | Triage agent | `interview-me` / `spec-driven-development` (for unclear issues) | An issue with acceptance criteria (`AC-1`…), or a question back to the reporter |
 | Plan | Builder agent | `planning-and-task-breakdown` | Ordered slices of about 100 lines per PR (`git-workflow-and-versioning`) |
 | Build | Builder agent | `incremental-implementation`, `test-driven-development`, plus specialists as needed | Commits on a branch |
-| Package | Builder agent | **`evidence-and-decisions`** (`focused` or `full`, chosen by Merge Danger) | PR body following Template 3A or 3B |
+| Package | Builder agent | **`prove-and-explain`** (`focused` or `full`, chosen by Merge Danger) | PR body following Template 3A or 3B |
 | Challenge (`full` only) | Fresh-context subagent | `doubt-driven-development` | The challenge log in the PR body |
 | Review | Separate reviewer agent | `code-review-and-quality`, plus the `security-auditor` / `web-performance-auditor` / `accessibility-auditor` personas when relevant | Review comments, and confirmation that the evidence matches the diff |
 | Gate | CI | The new `validate-pr-evidence` check (section 4.1) | Pass/fail, plus a lane label |
@@ -48,23 +48,23 @@ Issue ──► Triage agent ──► Builder agent ──► PR package ──
 
 ## 3. Triggering: don't rely on auto-trigger in a factory
 
-In an interactive session, Claude Code picks a skill by matching what you asked against each skill's description. That is a judgement call by the model, not a guarantee. The trigger evals in `evals/cases/evidence-and-decisions.json` show where the line sits:
+In an interactive session, Claude Code picks a skill by matching what you asked against each skill's description. That is a judgement call by the model, not a guarantee. The trigger evals in `evals/cases/prove-and-explain.json` show where the line sits:
 
 | Prompt | Skill that fires |
 |---|---|
-| "Prepare the PR body for this branch with our intent, invariant checks, and concrete runtime proof" | `evidence-and-decisions` |
-| "Open an accountable pull request showing which acceptance criteria passed on HEAD and which trade-offs still need human sign-off" | `evidence-and-decisions` |
-| "Update our PR description with verifiable evidence after the latest fix" | `evidence-and-decisions` (in the top 3) |
-| "Push my branch and open a pull request against main with a short commit summary" | `git-workflow-and-versioning`, **not** `evidence-and-decisions` (by design) |
+| "Prepare the PR body for this branch with our intent, invariant checks, and concrete runtime proof" | `prove-and-explain` |
+| "Open an accountable pull request showing which acceptance criteria passed on HEAD and which trade-offs still need human sign-off" | `prove-and-explain` |
+| "Update our PR description with verifiable evidence after the latest fix" | `prove-and-explain` (in the top 3) |
+| "Push my branch and open a pull request against main with a short commit summary" | `git-workflow-and-versioning`, **not** `prove-and-explain` (by design) |
 | "Review this pull request diff across correctness, security, and readability" | `code-review-and-quality` |
 
-So "open a PR" on its own does **not** trigger `evidence-and-decisions`. That keeps it from adding ceremony to routine pushes. A factory can't depend on the agent happening to say "evidence". Make the trigger explicit in three layers:
+So "open a PR" on its own does **not** trigger `prove-and-explain`. That keeps it from adding ceremony to routine pushes. A factory can't depend on the agent happening to say "evidence". Make the trigger explicit in three layers:
 
-1. **Builder instructions (required).** Add this to the builder agent's `AGENTS.md` or system prompt: *"Before creating or updating any pull request, package it with the `evidence-and-decisions` skill. Choose `focused` or `full` from Merge Danger."*
-2. **PreToolUse hook (recommended, Claude Code).** A hook on the `Bash` tool that matches `gh pr create` or `gh pr edit`. If the body file has no `## Evidence` or `Merge Danger` section, it denies the call with the reason *"Package this PR with evidence-and-decisions first"*. This turns a forgotten step into an immediate, self-correcting error.
+1. **Builder instructions (required).** Add this to the builder agent's `AGENTS.md` or system prompt: *"Before creating or updating any pull request, package it with the `prove-and-explain` skill. Choose `focused` or `full` from Merge Danger."*
+2. **PreToolUse hook (recommended, Claude Code).** A hook on the `Bash` tool that matches `gh pr create` or `gh pr edit`. If the body file has no `## Evidence` or `Merge Danger` section, it denies the call with the reason *"Package this PR with prove-and-explain first"*. This turns a forgotten step into an immediate, self-correcting error.
 3. **CI check (required).** Section 4.1. This is the backstop for every agent host, not just Claude Code.
 
-**Watch for competing skills.** Any other skill whose description is "write a PR body" competes with `evidence-and-decisions`. One example is a personal `pr` skill in `~/.claude/skills/`. On a factory machine, install only one PR-body skill, or name the one you want explicitly in the builder instructions.
+**Watch for competing skills.** Any other skill whose description is "write a PR body" competes with `prove-and-explain`. One example is a personal `pr` skill in `~/.claude/skills/`. On a factory machine, install only one PR-body skill, or name the one you want explicitly in the builder instructions.
 
 ## 4. Enforcement
 
@@ -94,7 +94,7 @@ Keep it **under 200 lines and dependency-free**, like the other `scripts/validat
 
 ### 4.3 Reviewer agent verifies the package
 
-Extend `code-review-and-quality` with one line: *when a PR carries an evidence package from `evidence-and-decisions`, check its claims against the diff.* That means confirming that each `PASS` criterion is actually covered by a test in the diff, that the stated door and blast radius are plausible, and that no risk was approved without a human. The reviewer posts mismatches as review comments.
+Extend `code-review-and-quality` with one line: *when a PR carries an evidence package from `prove-and-explain`, check its claims against the diff.* That means confirming that each `PASS` criterion is actually covered by a test in the diff, that the stated door and blast radius are plausible, and that no risk was approved without a human. The reviewer posts mismatches as review comments.
 
 ## 5. Lanes and Merge Danger
 

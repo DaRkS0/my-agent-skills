@@ -1,6 +1,6 @@
 ---
 description: 'A product choice through /issue. The full decision brief should load.'
-expected_outcome: 'Plain summary, the reported numbers shown, and one decision with ups and downs per option and a recommendation; evidence-and-decisions is invoked.'
+expected_outcome: 'Plain summary, the reported numbers shown, and one decision with ups and downs per option and a recommendation; prove-and-explain is invoked.'
 max_turns: 12
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

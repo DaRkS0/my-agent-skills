@@ -66,7 +66,7 @@ Or grab individual skills:
 npx skills add DaRkS0/agent-skills --skill code-review-and-quality         # five-axis review before merge
 npx skills add DaRkS0/agent-skills --skill interview-me                    # requirements interrogation, one question at a time
 npx skills add DaRkS0/agent-skills --skill test-driven-development         # red-green-refactor, enforced
-npx skills add DaRkS0/my-agent-skills --skill evidence-and-decisions       # evidence-backed PRs with a Merge Danger rating
+npx skills add DaRkS0/my-agent-skills --skill prove-and-explain       # evidence-backed PRs with a Merge Danger rating
 ```
 
 Prefer a native integration? This pack supports Claude Code, Antigravity, and Codex:
@@ -204,7 +204,7 @@ The commands above are entry points. The pack includes 29 skills total — 28 li
 | Skill | What It Does | Use When |
 |-------|-------------|----------|
 | [git-workflow-and-versioning](skills/git-workflow-and-versioning/SKILL.md) | Trunk-based development, atomic commits, change sizing (~100 lines), the commit-as-save-point pattern | Making any code change (always) |
-| [evidence-and-decisions](skills/evidence-and-decisions/SKILL.md) | Proportional PR packaging around intent, acceptance criteria, trade-offs, invariant checks, and clean-HEAD proof, with an opt-in `.engineering/` vault; issues that show the problem and explain each decision in plain words | Opening or updating a pull request with verifiable accountability and runtime evidence, or writing an issue that needs a decision |
+| [prove-and-explain](skills/prove-and-explain/SKILL.md) | Proportional PR packaging around intent, acceptance criteria, trade-offs, invariant checks, and clean-HEAD proof, with an opt-in `.engineering/` vault; issues that show the problem and explain each decision in plain words | Opening or updating a pull request with verifiable accountability and runtime evidence, or writing an issue that needs a decision |
 | [ci-cd-and-automation](skills/ci-cd-and-automation/SKILL.md) | Shift Left, Faster is Safer, feature flags, quality gate pipelines, failure feedback loops | Setting up or modifying build and deploy pipelines |
 | [deprecation-and-migration](skills/deprecation-and-migration/SKILL.md) | Code-as-liability mindset, compulsory vs advisory deprecation, migration patterns, zombie code removal | Removing old systems, migrating users, or sunsetting features |
 | [documentation-and-adrs](skills/documentation-and-adrs/SKILL.md) | Architecture Decision Records, API docs, inline documentation standards - document the *why* | Making architectural decisions, changing APIs, or shipping features |

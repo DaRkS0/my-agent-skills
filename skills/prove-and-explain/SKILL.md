@@ -1,9 +1,9 @@
 ---
-name: evidence-and-decisions
-description: Packages pull requests around verifiable intent, acceptance criteria, trade-offs, invariant checks, and runtime proof instead of raw diff volume, and writes issues that show the problem and explain each open decision in plain words. Use when a pull request (PR) needs an accountability and evidence package for human reviewers, when writing or rewriting a GitHub issue that shows a problem or asks someone to decide, when proving a branch satisfies repository invariants and acceptance criteria on clean HEAD, when onboarding an .engineering/ accountability vault, or when running a read-only reliability audit of an existing subsystem that must separate confirmed defects from inferred risks. Formerly named anti-slop-engineering.
+name: prove-and-explain
+description: Packages pull requests around verifiable intent, acceptance criteria, trade-offs, invariant checks, and runtime proof instead of raw diff volume, and writes issues that show the problem and explain each open decision in plain words. Use when a pull request (PR) needs an evidence-backed body or an accountability package for human reviewers, when writing or rewriting a GitHub issue so anyone can understand the problem or the decision it asks for, when proving a branch satisfies repository invariants and acceptance criteria on clean HEAD, when onboarding an .engineering/ accountability vault, or when running a read-only reliability audit of an existing subsystem that must separate confirmed defects from inferred risks. Formerly named anti-slop-engineering.
 ---
 
-# Evidence and Decisions
+# Prove and Explain
 
 ## Overview
 

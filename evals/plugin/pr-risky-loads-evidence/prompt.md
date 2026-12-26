@@ -1,6 +1,6 @@
 ---
 description: 'A one-line sign-in change through /pr. Size must not make it small: the evidence package should load.'
-expected_outcome: 'Body states the risk and gives the session length as a decision with ups and downs; evidence-and-decisions is invoked.'
+expected_outcome: 'Body states the risk and gives the session length as a decision with ups and downs; prove-and-explain is invoked.'
 max_turns: 12
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

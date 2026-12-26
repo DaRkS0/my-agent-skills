@@ -161,7 +161,7 @@ for (const rel of ['agents/code-reviewer.md', 'hooks/session-start.sh', 'referen
   });
 }
 
-for (const rel of ['references/knowledge-map.md', 'skills/spec/references/shared/knowledge-map.md', 'docs/learning/playbook/index.md', 'docs/specs/option-a-knowledge-map.md', 'evals/fixtures/evidence-and-decisions-audit/docs/adr/0001.md']) {
+for (const rel of ['references/knowledge-map.md', 'skills/spec/references/shared/knowledge-map.md', 'docs/learning/playbook/index.md', 'docs/specs/option-a-knowledge-map.md', 'evals/fixtures/prove-and-explain-audit/docs/adr/0001.md']) {
   test(`exempts ${rel}, which may name legacy paths`, () => {
     const root = makeSandbox();
     writeCanonicalPipeline(root);

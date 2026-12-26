@@ -71,7 +71,7 @@ Produce a single output:
 
 Skip this phase on NO-GO, and when the change does not ship as a pull request (a direct deploy or a release tag).
 
-On GO, invoke the evidence-and-decisions skill to write the PR body. Reuse what this command already produced instead of running it again:
+On GO, invoke the prove-and-explain skill to write the PR body. Reuse what this command already produced instead of running it again:
 
 - **Merge Danger:** take the door from the rollback plan. A plan that is only "revert the commit" or "turn off the flag" is a two-way door; one that needs a data restore, or cannot undo an external effect, is a one-way door. Take the blast radius from Phase B.
 - **Mode:** Merge Danger decides, not the size of the diff or whether the fan-out ran. A two-way door whose blast radius stays inside the changed module is `focused` (Template 3A); a one-way door or a wider blast radius is `full` (Template 3B).
@@ -88,4 +88,4 @@ Summarise the specialist reports in the PR body; don't paste them in. Append the
 3. The rollback plan is mandatory before any GO decision.
 4. If any persona returns a Critical finding, the default verdict is NO-GO unless the user explicitly accepts the risk.
 5. **Skip the fan-out only if all of the following are true:** the change touches 2 files or fewer, the diff is under 50 lines, the blast radius stays inside the changed module, and it does not touch auth, payments, data access, or config/env. Otherwise, default to fan-out. `/ship-check` is designed for production-bound changes — when the blast radius is non-trivial, run the parallel review even if the diff looks small.
-6. On GO, the PR body comes from the evidence-and-decisions skill (Phase D), built from this run's evidence. `/ship-check` never merges.
+6. On GO, the PR body comes from the prove-and-explain skill (Phase D), built from this run's evidence. `/ship-check` never merges.
