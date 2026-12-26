@@ -15,10 +15,10 @@ const { pathToFileURL } = require('node:url');
 const SKILL = join(__dirname, '..', 'skills', 'prototype');
 const SERVE = join(SKILL, 'scripts', 'serve.py');
 
-let asMarkdown, keyOf, onPage, put, remove;
+let asMarkdown, keyOf, numberOf, onPage, put, remove;
 before(async () => {
   // A browser module, so it is imported rather than required.
-  ({ asMarkdown, keyOf, onPage, put, remove } = await import(
+  ({ asMarkdown, keyOf, numberOf, onPage, put, remove } = await import(
     pathToFileURL(join(SKILL, 'page', 'ratings.js')).href
   ));
 });
@@ -54,6 +54,16 @@ test('rating the same part again replaces the first rating', () => {
   const list = put(put([], nav), { ...nav, route: '#/customer/bookings', verdict: 'drop' });
   assert.equal(list.length, 1);
   assert.equal(list[0].verdict, 'drop');
+});
+
+test('editing a rating keeps its place, so its number stays the same', () => {
+  const list = put(put([], nav), card);
+  assert.deepEqual([numberOf(list, nav), numberOf(list, card)], [1, 2]);
+  const again = { ...nav, verdict: 'change', everywhere: false };
+  const edited = put(list, again, keyOf(nav));
+  assert.deepEqual(edited, [card, again]);
+  assert.equal(numberOf(edited, again), 1);
+  assert.equal(numberOf([{ ...nav, proto: 'shop/a' }, ...edited], card), 2);
 });
 
 test('phone and desktop ratings of one part are kept apart', () => {

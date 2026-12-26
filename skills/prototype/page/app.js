@@ -1,5 +1,5 @@
 import { chainOf, find, isShared, kindOf, labelOf, partIn, selectorOf } from './picker.js';
-import { asMarkdown, keyOf, onPage, put, REASONS, remove, VERDICTS } from './ratings.js';
+import { asMarkdown, keyOf, numberOf, onPage, put, REASONS, remove, VERDICTS } from './ratings.js';
 import { kind, lang, reason, setLang, t } from './text.js';
 
 const $ = (id) => document.getElementById(id);
@@ -8,13 +8,22 @@ const make = (tag, props = {}, ...kids) => {
 	el.append(...kids);
 	return el;
 };
+const icon = (name) => {
+	const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+	const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+	svg.setAttribute('aria-hidden', 'true');
+	use.setAttribute('href', `#i-${name}`);
+	svg.append(use);
+	return svg;
+};
 const frame = $('frame');
 const form = $('form');
 const SIZES = { desktop: [1440], phone: [390, 844], small: [360, 780] };
+const narrow = matchMedia('(max-width: 800px)'); // the same width as in style.css
 
 // ---------- What is remembered ----------
 const KEY = 'prototype-review';
-let store = { list: [], lang: 'ar', size: 'desktop', proto: '' };
+let store = { list: [], lang: 'ar', size: narrow.matches ? 'phone' : 'desktop', proto: '' };
 function load() {
 	try {
 		store = { ...store, ...JSON.parse(localStorage.getItem(KEY)) };
@@ -34,7 +43,7 @@ function save() {
 	}
 }
 function say(text) {
-	$('status').textContent = text;
+	if ($('status').textContent !== text) $('status').textContent = text;
 }
 
 // ---------- The prototype in the frame ----------
@@ -53,13 +62,17 @@ function open(at) {
 	frame.src = proto().base + (at === '/' ? '' : at);
 }
 
+let scaleNow = 1;
 function fit() {
-	const [width, height] = SIZES[store.size];
+	const [width, full] = SIZES[store.size];
+	// On a narrow screen, fill the width and let the prototype scroll, so its text stays readable.
+	const height = narrow.matches ? undefined : full;
 	const css = getComputedStyle($('canvas'));
 	const roomX = $('canvas').clientWidth - parseFloat(css.paddingLeft) * 2;
 	const roomY = $('canvas').clientHeight - parseFloat(css.paddingTop) * 2;
 	const scale = Math.min(1, roomX / width, height ? roomY / height : 1);
 	const tall = height ?? roomY / scale;
+	$('stage').classList.toggle('phone', !!full && !narrow.matches);
 	const stage = $('stage').style;
 	stage.width = `${width}px`;
 	stage.height = `${tall}px`;
@@ -68,15 +81,20 @@ function fit() {
 	stage.marginRight = `${width * (scale - 1)}px`;
 	stage.marginBottom = `${tall * (scale - 1)}px`;
 	stage.setProperty('--scale', scale);
+	scaleNow = scale;
 }
 
 // ---------- Picking ----------
 let hovered = null;
-let picked = null; // { el, chain, rating }: el is null for a saved part that is not on the page
+let pointed = ''; // the key of the rating whose row is under the pointer or has the focus
+// { el, chain, rating, before, key }. `el` is null for a saved part that is not on the page, `before` is
+// the rating the part had when it was picked, and `key` is where the list holds it now.
+let picked = null;
 
 function watch(win) {
 	const rating = () => mode() === 'rate';
 	const isEl = (x) => x?.nodeType === 1;
+	let start = null; // where a finger went down
 	win.addEventListener(
 		'pointermove',
 		(e) => {
@@ -92,8 +110,15 @@ function watch(win) {
 				if (!rating()) return;
 				e.preventDefault();
 				e.stopImmediatePropagation();
-				if (type !== 'pointerdown' || e.button !== 0 || !isEl(e.target)) return;
-				if (!settle()) return;
+				if (e.button !== 0 || !isEl(e.target)) return;
+				// A finger picks when it lifts, and only if it stayed in place, so scrolling picks nothing.
+				if (e.pointerType === 'touch') {
+					if (type === 'pointerdown') start = { x: e.clientX, y: e.clientY, top: win.scrollY };
+					if (type !== 'pointerup' || !start) return;
+					const moved = Math.hypot(e.clientX - start.x, e.clientY - start.y) + Math.abs(win.scrollY - start.top);
+					start = null;
+					if (moved > 10) return;
+				} else if (type !== 'pointerdown') return;
 				const chain = chainOf(e.target);
 				pick(partIn(chain), chain);
 			},
@@ -126,24 +151,13 @@ function typed() {
 	};
 }
 
-/** Before moving to another part: saves a finished rating, and holds on to an unfinished one. */
-function settle() {
-	if (!picked) return true;
-	const { verdict, reasons, note, mix } = typed();
-	if (verdict) keep();
-	else if (reasons.length || note || mix) {
-		say(t('first'));
-		return false;
-	}
-	return true;
-}
-
 function pick(el, chain = chainOf(el), carry = {}) {
 	const found = describe(el);
 	const old = onPage(store.list, found).find((r) => r.selector === found.selector);
 	const blank = { ...found, reasons: [], note: '', mix: false, ...carry, everywhere: isShared(el) };
-	picked = { el, chain, rating: old ?? blank, oldKey: old && keyOf(old) };
+	picked = { el, chain, rating: old ?? blank, before: old, key: old && keyOf(old) };
 	showForm();
+	if (!old && carry.verdict) keep();
 }
 
 function drop() {
@@ -154,8 +168,11 @@ function drop() {
 function showForm() {
 	form.hidden = !picked;
 	$('idle').hidden = !!picked;
+	$('acts').hidden = !picked;
+	$('export').hidden = !!picked;
+	document.body.classList.toggle('rating', !!picked);
 	if (!picked) return;
-	const { rating, oldKey } = picked;
+	const { rating, before } = picked;
 	document.body.classList.remove('wide');
 	panelLabel();
 	$('part').textContent = [kind(rating.kind), rating.label].filter(Boolean).join(': ');
@@ -167,9 +184,17 @@ function showForm() {
 	f.mix.checked = rating.mix;
 	f.everywhere.checked = rating.everywhere;
 	for (const box of form.querySelectorAll('[name=reason]')) box.checked = rating.reasons.includes(box.value);
-	$('delete').hidden = !oldKey;
-	$('side').scrollTop = 0;
+	$('delete').hidden = !before;
+	$('scroll').scrollTop = 0;
+	showMore();
 	say('');
+}
+
+/** The details wait until there is a verdict to explain. */
+function showMore() {
+	const { verdict } = typed();
+	$('more').hidden = !verdict;
+	$('done').disabled = !verdict;
 }
 
 function showChain() {
@@ -182,7 +207,9 @@ function showChain() {
 			b.title = selectorOf(x);
 			b.setAttribute('aria-pressed', x === el);
 			b.onclick = () => {
-				pick(x, chain, typed());
+				const carry = typed();
+				undo();
+				pick(x, chain, carry);
 				$('chain').children[chain.indexOf(x)].focus();
 			};
 			b.onpointerenter = () => (hovered = x);
@@ -192,20 +219,40 @@ function showChain() {
 	);
 }
 
-form.addEventListener('submit', (e) => {
-	e.preventDefault();
-	keep();
-});
+/** Saves what the form holds. It runs on every change, so leaving the form loses nothing. */
 function keep() {
-	const rating = { ...picked.rating, ...typed(), everywhere: form.elements.everywhere.checked };
-	store.list = put(store.list, rating, picked.oldKey);
-	drop();
+	const now = typed();
+	if (!now.verdict) return;
+	const rating = { ...picked.rating, ...now, everywhere: form.elements.everywhere.checked };
+	store.list = put(store.list, rating, picked.key);
+	picked.key = keyOf(rating);
 	showList();
 	if (save()) say(t('saved'));
 }
-$('cancel').onclick = drop;
+/** Puts the list back to how it was when the part was picked. */
+function undo() {
+	const { before, key } = picked;
+	if (!key) return;
+	store.list = before ? put(store.list, before, key) : remove(store.list, key);
+	showList();
+	save();
+}
+form.addEventListener('input', () => {
+	showMore();
+	keep();
+});
+form.addEventListener('submit', (e) => {
+	e.preventDefault();
+	drop();
+	say(t('saved'));
+});
+function cancel() {
+	undo();
+	drop();
+}
+$('cancel').onclick = cancel;
 $('delete').onclick = () => {
-	store.list = remove(store.list, picked.oldKey);
+	store.list = remove(store.list, picked.key);
 	drop();
 	showList();
 	if (save()) say(t('removed'));
@@ -213,7 +260,7 @@ $('delete').onclick = () => {
 $('whole').onclick = () => pick(doc().body);
 
 function onKey(e) {
-	if (e.key === 'Escape' && picked) drop();
+	if (e.key === 'Escape' && picked) cancel();
 }
 addEventListener('keydown', onKey);
 
@@ -225,6 +272,9 @@ function place(box, el) {
 	box.style.transform = `translate(${r.left}px, ${r.top}px)`;
 	box.style.width = `${r.width}px`;
 	box.style.height = `${r.height}px`;
+	// Its number sits beside the corner, but never outside the frame. In pixels of this page.
+	box.style.setProperty('--x', `${Math.max(-r.left * scaleNow, -27)}px`);
+	box.style.setProperty('--y', `${Math.max(-r.top * scaleNow, -8)}px`);
 }
 const pool = [];
 /** Every frame, because prototypes redraw, scroll and animate without telling this page. */
@@ -249,6 +299,10 @@ function outline() {
 	}
 	pool.forEach((box, i) => {
 		box.className = mine[i]?.verdict ?? '';
+		if (mine[i]) {
+			box.dataset.n = numberOf(store.list, mine[i]);
+			box.classList.toggle('lit', keyOf(mine[i]) === pointed);
+		}
 		place(box, mine[i] && find(doc(), mine[i].selector));
 	});
 }
@@ -257,9 +311,18 @@ function outline() {
 function showList() {
 	const { list } = store;
 	$('none').hidden = list.length > 0;
-	$('count').textContent = list.length
-		? `(${VERDICTS.map((v) => `${t(v)} ${list.filter((r) => r.verdict === v).length}`).join('، ').replaceAll('،', lang === 'ar' ? '،' : ',')})`
-		: '';
+	pointed = '';
+	$('count').replaceChildren(
+		...(list.length ? VERDICTS : []).map((v) =>
+			make(
+				'span',
+				{ className: v, title: t(v) },
+				icon(v),
+				make('span', { className: 'sr', textContent: t(v) }),
+				` ${list.filter((r) => r.verdict === v).length}`
+			)
+		)
+	);
 	for (const id of ['copy', 'download', 'clear']) $(id).disabled = !list.length;
 	$('list').replaceChildren(
 		...Object.entries(titles()).flatMap(([id, title]) => {
@@ -272,9 +335,13 @@ function showList() {
 function row(r) {
 	const b = make('button', { type: 'button', className: r.verdict });
 	const where = [t(r.size), r.everywhere ? t('all') : r.route, r.mix && t('inMix')].filter(Boolean).join(' · ');
-	b.append(make('b', { textContent: t(r.verdict) }), ` ${kind(r.kind)} `, make('bdi', { textContent: r.label }));
-	if (r.note) b.append(make('small', { textContent: r.note, dir: 'auto' }));
-	b.append(make('small', { textContent: where }));
+	const what = make('span', { className: 'what' });
+	what.append(make('b', { textContent: t(r.verdict) }), ` ${kind(r.kind)} `, make('bdi', { textContent: r.label }));
+	if (r.note) what.append(make('span', { className: 'said', textContent: r.note, dir: 'auto' }));
+	what.append(make('small', { textContent: where }));
+	b.append(make('span', { className: 'n', textContent: numberOf(store.list, r) }), what);
+	b.onpointerenter = b.onfocus = () => (pointed = keyOf(r));
+	b.onpointerleave = b.onblur = () => (pointed = '');
 	b.disabled = !protos.some((p) => p.id === r.proto);
 	b.onclick = () => revisit(r);
 	return b;
@@ -282,7 +349,6 @@ function row(r) {
 
 /** Goes back to where a rating was made, and waits for the page to draw it. */
 async function revisit(r) {
-	if (!settle()) return;
 	const moved = r.proto !== proto().id;
 	store.proto = r.proto;
 	store.size = r.size;
@@ -296,7 +362,7 @@ async function revisit(r) {
 		if (doc()?.body && (shown || route() === r.route)) el = find(doc(), r.selector);
 	}
 	el?.scrollIntoView({ block: 'center' });
-	picked = { el, chain: el ? chainOf(el) : [], rating: r, oldKey: keyOf(r) };
+	picked = { el, chain: el ? chainOf(el) : [], rating: r, before: r, key: keyOf(r) };
 	showForm();
 	$('part').focus();
 }
@@ -338,7 +404,6 @@ function panelLabel() {
 	const wide = document.body.classList.contains('wide');
 	$('panel').textContent = t(wide ? 'show' : 'hide');
 	$('panel').setAttribute('aria-expanded', !wide);
-	fit();
 }
 function showControls() {
 	$('proto').value = proto().id;
@@ -393,7 +458,11 @@ $('lang').onclick = () => {
 	showControls();
 	showList();
 };
-addEventListener('resize', fit);
+new ResizeObserver(() => {
+	fit();
+	// The sheet just took some of the room, so bring the part being rated back into view.
+	if (narrow.matches) picked?.el?.scrollIntoView({ block: 'center' });
+}).observe($('canvas'));
 // Rated in another tab: take its list, so saving here does not wipe it.
 addEventListener('storage', (e) => {
 	if (e.key !== KEY) return;

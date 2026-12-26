@@ -19,10 +19,19 @@ export const keyOf = (r) =>
 /** Adds a rating, or replaces the one it came from or the one already on that part. */
 export function put(list, rating, oldKey) {
 	const key = keyOf(rating);
-	return [rating, ...list.filter((r) => keyOf(r) !== key && keyOf(r) !== oldKey)];
+	const same = (r) => keyOf(r) === key || keyOf(r) === oldKey;
+	const at = list.findIndex(same);
+	if (at < 0) return [rating, ...list];
+	return list.flatMap((r, i) => (i === at ? [rating] : same(r) ? [] : [r]));
 }
 
 export const remove = (list, key) => list.filter((r) => keyOf(r) !== key);
+
+/** The number shown on the page and in the list: the oldest rating of a prototype is 1. */
+export function numberOf(list, rating) {
+	const mine = list.filter((r) => r.proto === rating.proto);
+	return mine.length - mine.indexOf(rating);
+}
 
 /** The ratings that belong on the page being shown. */
 export const onPage = (list, { proto, route, size }) =>

@@ -11,7 +11,17 @@ const ROLES = { navigation: 'nav', banner: 'header', button: 'button', link: 'li
 // Classes that say what state a part is in, so they change while it stays the same part.
 const STATE = /^(on|off|active|open|closed|selected|current|done|show|hidden|is-.*|has-.*)$/;
 
-export const kindOf = (el) => ROLES[el.getAttribute('role')] ?? TAGS[el.tagName] ?? 'box';
+/** A block with words of its own, such as a paragraph. The words on a button or link belong to it. */
+function isText(el) {
+	return (
+		[...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) &&
+		!el.closest('a,button,[role=button],[role=link],[role=tab]') &&
+		el.ownerDocument.defaultView.getComputedStyle(el).display !== 'inline'
+	);
+}
+
+export const kindOf = (el) =>
+	ROLES[el.getAttribute('role')] ?? TAGS[el.tagName] ?? (isText(el) ? 'text' : 'box');
 
 export function labelOf(el) {
 	if (el.tagName === 'BODY') return '';
@@ -48,8 +58,9 @@ export function chainOf(target) {
 	return [...chain, body];
 }
 
-/** What a click most likely means: the closest element that is a real part or is drawn as a box. */
-export const partIn = (chain) => chain.find((el) => el.matches(PARTS) || looksLikeBox(el)) ?? chain[0];
+/** What a click most likely means: the closest element that is a real part, a line of text, or drawn as a box. */
+export const partIn = (chain) =>
+	chain.find((el) => el.matches(PARTS) || isText(el) || looksLikeBox(el)) ?? chain[0];
 
 function step(el) {
 	const css = el.ownerDocument.defaultView.CSS;
