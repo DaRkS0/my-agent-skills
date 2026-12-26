@@ -78,7 +78,7 @@ See [agents.md](agents.md) and [references/orchestration-patterns.md](../referen
 | `.engineering/plans/`, `docs/specs/` | This repo's own plans and specs. Not shipped to users |
 | `.gitattributes`, `.gitignore` | Git housekeeping |
 
-## `skills/` — workflow skills (29, auto-routed)
+## `skills/` — workflow skills (30, auto-routed)
 
 Each directory holds a `SKILL.md` with `name` and `description` frontmatter. An agent loads only the description at startup and pulls in the full skill when the task matches. Supporting files sit next to it, and only when the content is over 100 lines.
 
@@ -87,6 +87,7 @@ Each directory holds a `SKILL.md` with `name` and `description` frontmatter. An 
 | Meta | `using-agent-skills` | Router: decides which skill applies to the task at hand (only needed on hosts without native description routing) |
 | Define | `interview-me` | One-question-at-a-time interview until intent is ~95% clear. Reads root `GLOSSARY.md` and past `DEC-*` records first; ends with a Decisions line and one numbered next-steps menu (intent, glossary terms, `Proposed` decision records, spec) |
 | | `idea-refine` | Divergent → convergent refinement of a vague idea (`references/examples.md`, `references/frameworks.md`, `references/refinement-criteria.md`, `scripts/idea-refine.sh`) |
+| | `prototype` | Clickable plain-HTML prototypes, rated part by part in a local review page, then planned, changed or mixed after approval; no product code changes (`references/build.md`, `references/review.md`, `scripts/serve.py`, `page/`, `starter/`) |
 | | `spec-driven-development` | Writes a spec/PRD with objectives, structure, testing, and boundaries before code. Success criteria are checkboxes, ticked when proven |
 | | `constraint-driven-development` | Writes `CONSTRAINTS.md` (the project's quality bar with real numbers) and guards against agents weakening it (`references/floor-guard.md`, `scripts/quality-gate.mjs`); rules for writing hooks for rules with no exceptions |
 | Plan | `planning-and-task-breakdown` | Breaks a spec into ordered, verifiable tasks with acceptance criteria and dependencies. Owns the rule for ticking plan and spec checkboxes and the gate that checks it, for one task, a checkpoint, a whole branch or CI (`scripts/checklist-gate.mjs`) |
@@ -194,7 +195,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | `lib/skill-lint.js` | Single source of truth for SKILL.md validation rules |
 | `lib/skill-resources.js` | Stages a skill and the files it ships with into an isolated directory for behavioral evals |
 | `lib/behavioral-record.js`, `lib/execution-status.js` | Behavioral-eval evidence recording and run-completion checks |
-| `*-test.js` | Tests for the scripts above, plus contract tests for documented snippets (`floor-guard-reference-test.js`, `quality-gate-test.js`, `mutation-gate-test.js`, `checklist-gate-test.js`, `staged-secret-scan-test.js`) |
+| `*-test.js` | Tests for the scripts above, plus contract tests for documented snippets (`floor-guard-reference-test.js`, `quality-gate-test.js`, `mutation-gate-test.js`, `checklist-gate-test.js`, `staged-secret-scan-test.js`) and for the prototype review page and server (`prototype-review-test.js`) |
 
 ## `evals/` — does each skill actually work?
 

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Prototype review</title>
+		<link rel="icon" href="data:,">
+		<link rel="stylesheet" href="style.css">
+	</head>
+	<body>
+		<header>
+			<label><span data-t="proto"></span><select id="proto"></select></label>
+			<fieldset id="size">
+				<legend data-t="size"></legend>
+				<label><input type="radio" name="size" value="desktop"><span data-t="desktop"></span></label>
+				<label><input type="radio" name="size" value="phone"><span data-t="phone"></span></label>
+				<label><input type="radio" name="size" value="small"><span data-t="small"></span></label>
+			</fieldset>
+			<fieldset id="mode">
+				<legend data-t="mode"></legend>
+				<label><input type="radio" name="mode" value="rate" checked><span data-t="rate"></span></label>
+				<label><input type="radio" name="mode" value="browse"><span data-t="browse"></span></label>
+			</fieldset>
+			<div class="end">
+				<button type="button" id="panel" aria-expanded="true" aria-controls="side"></button>
+				<button type="button" id="lang" data-t="other"></button>
+			</div>
+		</header>
+		<div id="canvas">
+			<div id="stage" dir="ltr">
+				<iframe id="frame" title="Prototype"></iframe>
+				<div id="marks" aria-hidden="true">
+					<div id="hover" hidden></div>
+					<div id="picked" hidden></div>
+				</div>
+			</div>
+		</div>
+		<aside id="side">
+			<div id="idle">
+				<p id="hint"></p>
+				<button type="button" id="whole" data-t="page"></button>
+			</div>
+			<form id="form" hidden>
+				<h1 id="part" tabindex="-1"></h1>
+				<p id="gone" class="warn" data-t="gone" hidden></p>
+				<div id="chainbox">
+					<p class="name" data-t="widen"></p>
+					<div id="chain"></div>
+				</div>
+				<fieldset class="verdict">
+					<legend data-t="verdict"></legend>
+					<label class="keep"><input type="radio" name="verdict" value="keep" required><span data-t="keep"></span></label>
+					<label class="change"><input type="radio" name="verdict" value="change"><span data-t="change"></span></label>
+					<label class="drop"><input type="radio" name="verdict" value="drop"><span data-t="drop"></span></label>
+				</fieldset>
+				<fieldset>
+					<legend data-t="why"></legend>
+					<div id="reasons"></div>
+				</fieldset>
+				<label class="block"><span class="name" data-t="note"></span><textarea name="note" rows="3" dir="auto"></textarea></label>
+				<label class="check"><input type="checkbox" name="mix"><span data-t="mix"></span></label>
+				<label class="check"><input type="checkbox" name="everywhere"><span data-t="everywhere"></span></label>
+				<div class="row">
+					<button type="submit" class="primary" data-t="save"></button>
+					<button type="button" id="cancel" data-t="cancel"></button>
+					<button type="button" id="delete" class="danger" data-t="del"></button>
+				</div>
+			</form>
+			<section aria-labelledby="listname">
+				<h2 id="listname"><span data-t="list"></span> <span id="count"></span></h2>
+				<p id="none" data-t="none"></p>
+				<div id="list"></div>
+			</section>
+			<footer>
+				<p id="status" role="status"></p>
+				<div class="row">
+					<button type="button" id="copy" class="primary" data-t="copy"></button>
+					<button type="button" id="download" data-t="download"></button>
+					<button type="button" id="clear" class="danger" data-t="clear"></button>
+				</div>
+			</footer>
+		</aside>
+		<script type="module" src="app.js"></script>
+	</body>
+</html>

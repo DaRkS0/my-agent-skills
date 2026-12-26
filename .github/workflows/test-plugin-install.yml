@@ -64,6 +64,9 @@ jobs:
       - name: Test staged-secret scan reference
         run: node --test scripts/staged-secret-scan-test.js
 
+      - name: Test prototype review page and server
+        run: node --test scripts/prototype-review-test.js
+
       - name: Test session-start hook payload
         run: bash hooks/session-start-test.sh
 
@@ -116,6 +119,7 @@ jobs:
           scripts/mutation-gate-test.js
           scripts/checklist-gate-test.js
           scripts/staged-secret-scan-test.js
+          scripts/prototype-review-test.js
 
       - name: Validate all skills
         run: node scripts/validate-skills.js
