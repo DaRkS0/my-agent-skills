@@ -83,8 +83,9 @@ Root `GLOSSARY.md` holds the project's canonical domain terms. Code names, test 
 3. **Add a term only after a yes.** Show the exact entry, ask, then write it. If `GLOSSARY.md` does not exist, offer to create it at the root with that first entry.
 4. **Redefine or rename only through a decision.** Changing what an existing term means, or renaming it, changes how every past record reads. Record it as a `DEC-*` (`documentation-and-adrs`) that links the term, then edit the entry.
 5. **External repositories: read, never write.** In a repository the user does not own, use its glossary and propose terms in the PR body instead.
+6. **Arabic word, when the project uses Arabic.** When the project's agent instructions ask for Arabic in issues and PRs, or its entries already carry an `_Arabic_` line, every new entry is proposed with one: the single Arabic word used for that term. Prefer the word the product's own Arabic screens show. No two terms share a word. Adding or fixing this line needs a yes, not a `DEC-*`, because the meaning does not change. `/onboard ar words` fills in the missing ones.
 
-**Entry format.** Group terms under `##` sections. Each entry is the term in bold, its definition with other glossary terms in bold, and the words to avoid:
+**Entry format.** Group terms under `##` sections. Each entry is the term in bold, its definition with other glossary terms in bold, and the words to avoid. The `_Arabic_` line, when used, comes just before `_Avoid_`, as in the first entry:
 
 ```markdown
 # <Project>
@@ -95,6 +96,7 @@ Root `GLOSSARY.md` holds the project's canonical domain terms. Code names, test 
 
 **Order**:
 A **Customer**'s confirmed request to buy one or more **Line items**.
+_Arabic_: طلب
 _Avoid_: Purchase, cart, transaction
 
 **Line item**:
