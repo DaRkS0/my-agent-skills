@@ -18,7 +18,7 @@ Otherwise leave it out. A typed `en` turns it off for one run. In a repository t
    - No `GLOSSARY.md`, or the term is not in it: put the name the screen or the code uses in the brackets. Don't call it a glossary term, and don't add it to the glossary here.
 3. **Egyptian, as people talk at work.** `مش` not `ليس`, `دلوقتي` not `الآن`, `علشان` not `لكي`. No slang or jokes. Keep common technical words that Egyptians say in English (`branch`, `test`).
 4. **Short.** What happens and who it affects, and the decision when there is one. About 10 lines, plus one line per option. Leave file paths, commands and logs in the English part, and leave out a line that has nothing to say.
-5. **Start every line and table cell with an Arabic word.** The first word can decide the line's direction, so a line that starts with `Teacher` or `#42` can come out left to right. Keep the blank lines inside the `<div>`; without them the Markdown is not rendered.
+5. **Start every line and table cell with an Arabic word.** The first word can decide the line's direction, so a line that starts with `Teacher` or `#42` can come out left to right. Write an issue or PR number after a Latin word (`issue #42`, `PR #42`): straight after an Arabic word it shows as `42#`. Keep the blank lines inside the `<div>`; without them the Markdown is not rendered.
 6. **Same option letters as the English**, written after an Arabic word: `اختيار A`. Then a reply of `A` means the same thing in both.
 
 ## Where it goes
