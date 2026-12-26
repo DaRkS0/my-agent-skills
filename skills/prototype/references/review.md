@@ -15,9 +15,12 @@ python3 <skill-dir>/scripts/serve.py design/prototypes/checkout origin/some-bran
 It prints the address to open. The page opens in Arabic; the button at the top switches it to English, and the choice is remembered.
 
 - A folder whose subfolders have an `index.html` counts as a set. Prototypes in a set that share page addresses keep the same screen open when the user switches between them.
+- Clicking a part opens its form. A rating saves as soon as there is a verdict, and on every change after that. **Cancel** puts it back as it was.
+- Each rating has the same number on the prototype and in the list. Pointing at a row lights up its part.
 - **Compare** puts two or more prototypes side by side, and each one can be rated there. Moving to another screen in one moves the others of its set too. With more than fit, the board scrolls. A narrow screen shows one at a time.
 - `--skip <name>` leaves out a subfolder that is not a prototype.
 - Ratings are kept per port and by folder name. Keep both the same, or the list looks empty.
+- A rating also belongs to the page's address. A prototype whose first screen opens without one (no `#/…` in it) shows ratings made there only until the user moves to another screen and back. Give that screen its full address, as the starter does.
 - A project that reviews the same prototypes often can keep a small launcher, such as `design/prototypes/review.sh`, that runs this command with its usual folders and passes on extra arguments (`"$@"`). Offer one; don't add it unasked. When a new prototype should be part of the usual review, add it there.
 - A prototype that needs a build or its own dev server is not supported: the page can only reach into pages from its own address.
 

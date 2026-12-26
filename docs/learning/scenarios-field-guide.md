@@ -1,6 +1,6 @@
-# 53 Scenarios: Field Guide
+# 54 Scenarios: Field Guide
 
-> **Scope:** A condensed, copy-paste companion to [The Complete Engineering Playbook: 20 Practical Scenarios](engineering-playbook-20-scenarios.md), plus 33 everyday operations (scenarios 21–53, Part G) that the full playbook doesn't cover. Each scenario is mapped to the **29 workflow skills**, the **17 command skills**, the **5 personas**, and the `prove-and-explain` modes (`full` / `focused` / `onboarding` / `audit` / `issue`). Where this guide and a skill disagree, the skill wins.
+> **Scope:** A condensed, copy-paste companion to [The Complete Engineering Playbook: 20 Practical Scenarios](engineering-playbook-20-scenarios.md), plus 34 everyday operations (scenarios 21–54, Part G) that the full playbook doesn't cover. Each scenario is mapped to the **30 workflow skills**, the **17 command skills**, the **5 personas**, and the `prove-and-explain` modes (`full` / `focused` / `onboarding` / `audit` / `issue`). Where this guide and a skill disagree, the skill wins.
 > **Designed for:** Quick lookup: pick your scenario, copy the prompt, follow the chain. For the reasoning behind each step, read the full playbook.
 > **Example stack:** SvelteKit 5 · TypeScript · Tailwind v4 · Node.js · Supabase Postgres · external AI · Capacitor (an LMS with scanned PDF textbooks, an AI student assistant, and subscriptions).
 
@@ -76,7 +76,8 @@ What are you facing?
     ├── "We updated the skills, now what?"     → S50 New skill version   (onboarding → focused)
     ├── "Make old code follow the new rules"   → S51 Unify the codebase  (focused / full)
     ├── "Adopt the skills on a legacy repo"    → S52 Brownfield rollout  (read-only → by Merge Danger)
-    └── "Write an issue / need a decision"     → S53 Issue + decisions   (short / issue)
+    ├── "Write an issue / need a decision"     → S53 Issue + decisions   (short / issue)
+    └── "Let me see it before we build it"     → S54 Prototype and rate  (Define, no product code)
 ```
 
 ---
@@ -844,7 +845,7 @@ and assign disjoint file ownership per track.
 
 # PART G — EVERYDAY OPERATIONS
 
-Scenarios 21–53 are the routine moves between the big scenarios above. They aren't in the full playbook; each one points to the skill that owns the rule.
+Scenarios 21–54 are the routine moves between the big scenarios above. They aren't in the full playbook; each one points to the skill that owns the rule.
 
 ## Scenario 21: Opening a Pull Request
 
@@ -2033,6 +2034,41 @@ Asking in plain words ("write an issue about…") can load `prove-and-explain` d
 
 ---
 
+## Scenario 54: Seeing and Rating a Design Before Building It
+
+**Situation:** Parents need a new home screen. Nobody agrees on the look, and describing it in words goes nowhere.
+
+**Skill Chain:**
+```text
+prototype (build) ──► you rate the parts in the browser ──► paste the list
+──► prototype (plan) ──► you approve ──► change it or make a mix ──► [design approved]
+──► spec-driven-development ──► frontend-ui-engineering
+```
+
+**Steps:**
+1. **Agree on a brief:** who it is for, which screens, one design or several directions, and what you already turned down.
+2. **Look at the 2–4 screens that matter most first.** They are plain HTML that you can click, with sample content and invented names.
+3. **Open the review page.** The agent gives you the command, which needs only python3 and git. **Compare** puts two or more designs side by side.
+4. **Click a part and rate it:** like, change or dislike. Reasons, a note and "take it into the mix" are optional. Ratings save by themselves, in your browser only.
+5. **Copy the list and paste it into the chat.** The agent reads the parts in the code, names the conflicts and shows a plan. It changes nothing before you approve.
+6. **Repeat until you pick one.** A mix is a new folder, so the originals stay for comparison.
+
+**Copy-Paste Prompt:**
+```text
+Make clickable prototypes of the parent home screen in three different directions.
+Show me the idea of each one in a sentence before you build. When they are ready,
+give me the command that opens the review page.
+```
+
+**Personas:** none. **Mode:** Define. Building the approved design is its own task, with its own PR.
+
+**Done Looks Like:**
+- You picked a design by clicking it, not by reading about it
+- Every rating is in the plan, or listed as unclear with a question
+- No product code changed
+
+---
+
 ## Quick Index: Scenario → Skills → Command → Personas → Mode
 
 | # | Scenario | Key Skills | Command | Personas | Mode |
@@ -2090,6 +2126,7 @@ Asking in plain words ("write an issue about…") can load `prove-and-explain` d
 | 51 | Unify the codebase to standards and glossary | `code-review-and-quality`, `code-simplification`, `deprecation-and-migration`, `constraint-driven-development` | `/constraints ratchet` | opt. reviewer | `focused` / `full` |
 | 52 | Roll the skills out on an old codebase | `context-engineering`, `test-driven-development`, `deprecation-and-migration` | `/spec` → `/planner` → `/build` | reviewer (+ security) | read-only → by Merge Danger |
 | 53 | Write an issue that needs a decision | `prove-and-explain` (`issue` mode, when someone has to choose), `debugging-and-error-recovery` | `/issue` | — | short / `issue` |
+| 54 | See and rate a design before building it | `prototype`, then `spec-driven-development`, `frontend-ui-engineering` | — | — | Define |
 
 ### Golden Rules
 - **Assessment never edits code.** Fixes come later, each in its own mode.

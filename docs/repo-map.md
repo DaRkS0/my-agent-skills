@@ -38,7 +38,7 @@ The same skills run at different moments of a change. Knowing the moment tells y
 
 | Moment | What runs | Typical skills and commands |
 |---|---|---|
-| Before any code | Make the ask clear and write it down | `interview-me`, `idea-refine`, `/spec`, `/planner`, `/constraints` |
+| Before any code | Make the ask clear and write it down | `interview-me`, `idea-refine`, `prototype` (see and rate a design first), `/spec`, `/planner`, `/constraints` |
 | Every tool call (optional) | Block the few rules with no exceptions: protected files, production deploys, credentials | `hooks/guard.sh` (see `hooks/GUARD.md`) |
 | Every edit (seconds) | Fast checks: types, lint, secrets | `npm run check:fast` from `CONSTRAINTS.md` |
 | Every task (one commit) | Load the skills on the task's `Skills` line, failing test first, code, full suite, build, `check:fast` and the mutation gate when configured, then the task's boxes ticked in the plan and spec (`checklist-gate.mjs`) in the same commit | `/build`, `test-driven-development`, `incremental-implementation`; `check:task` when you work without `/build` |
@@ -87,7 +87,7 @@ Each directory holds a `SKILL.md` with `name` and `description` frontmatter. An 
 | Meta | `using-agent-skills` | Router: decides which skill applies to the task at hand (only needed on hosts without native description routing) |
 | Define | `interview-me` | One-question-at-a-time interview until intent is ~95% clear. Reads root `GLOSSARY.md` and past `DEC-*` records first; ends with a Decisions line and one numbered next-steps menu (intent, glossary terms, `Proposed` decision records, spec) |
 | | `idea-refine` | Divergent → convergent refinement of a vague idea (`references/examples.md`, `references/frameworks.md`, `references/refinement-criteria.md`, `scripts/idea-refine.sh`) |
-| | `prototype` | Clickable plain-HTML prototypes, rated part by part in a local review page, then planned, changed or mixed after approval; no product code changes (`references/build.md`, `references/review.md`, `scripts/serve.py`, `page/`, `starter/`) |
+| | `prototype` | Clickable plain-HTML prototypes, rated part by part in a local review page that can show two or more side by side, then planned, changed or mixed after approval; no product code changes (`references/build.md`, `references/review.md`, `scripts/serve.py`, `page/`, `starter/`) |
 | | `spec-driven-development` | Writes a spec/PRD with objectives, structure, testing, and boundaries before code. Success criteria are checkboxes, ticked when proven |
 | | `constraint-driven-development` | Writes `CONSTRAINTS.md` (the project's quality bar with real numbers) and guards against agents weakening it (`references/floor-guard.md`, `scripts/quality-gate.mjs`); rules for writing hooks for rules with no exceptions |
 | Plan | `planning-and-task-breakdown` | Breaks a spec into ordered, verifiable tasks with acceptance criteria and dependencies. Owns the rule for ticking plan and spec checkboxes and the gate that checks it, for one task, a checkpoint, a whole branch or CI (`scripts/checklist-gate.mjs`) |
@@ -226,7 +226,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | Path | What it is |
 |---|---|
 | `engineering-playbook-20-scenarios.md` / `.pdf` | Full playbook: 20 real-world scenarios applying skills, personas and the `prove-and-explain` skill (the PDF is an older edition with older names) |
-| `scenarios-field-guide.md` | Copy-paste field guide of 53 scenarios: the 20 playbook scenarios condensed, plus 33 everyday operations (opening a PR, writing an issue that needs a decision, review comments, issue maps, pruning `AGENTS.md`, mutation testing, `/retro`, guard hooks, `REVIEW.md`, picking a skill, browser UI bugs, slow pages, accessibility, incidents, leaked secrets, major upgrades, glossary and standards, adding tests, CI speed, mobile and versioned releases, capturing decisions, moving from the old skill layout, updating to a new skill version, unifying a codebase, brownfield rollout, …). Its decision tree and Quick Index map every scenario to skills, commands, personas and mode |
+| `scenarios-field-guide.md` | Copy-paste field guide of 54 scenarios: the 20 playbook scenarios condensed, plus 34 everyday operations (opening a PR, seeing and rating a design before building it, writing an issue that needs a decision, review comments, issue maps, pruning `AGENTS.md`, mutation testing, `/retro`, guard hooks, `REVIEW.md`, picking a skill, browser UI bugs, slow pages, accessibility, incidents, leaked secrets, major upgrades, glossary and standards, adding tests, CI speed, mobile and versioned releases, capturing decisions, moving from the old skill layout, updating to a new skill version, unifying a codebase, brownfield rollout, …). Its decision tree and Quick Index map every scenario to skills, commands, personas and mode |
 | `playbook/` | Interactive HTML course built from the playbook (`index.html`, `lessons/`, `reference/`, `assessment.html`) |
 | `agent-factory-design.md` | Proposed design for unattended issue-to-PR agents |
 

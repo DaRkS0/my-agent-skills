@@ -21,7 +21,7 @@ Throughout this document, established rules are strictly separated from commenta
 
 This playbook reflects the verified baseline of the `agent-skills` repository:
 
-1. **`[Existing Rule]` 28-Skill Catalog (`skills/`):** All 28 skills are present on this branch, including **`prove-and-explain`** (`full`, `focused`, and `onboarding` modes) and **`capacitor-mobile`** (SvelteKit `adapter-static`, safe areas, `isNativePlatform()` guards, WebView debugging, and mobile release checks).
+1. **`[Existing Rule]` 30-Skill Catalog (`skills/`):** All 30 workflow skills are present on this branch, including **`prove-and-explain`** (`full`, `focused`, and `onboarding` modes) and **`capacitor-mobile`** (SvelteKit `adapter-static`, safe areas, `isNativePlatform()` guards, WebView debugging, and mobile release checks).
 2. **`[Existing Rule]` 5 Specialist Personas (`agents/`):** `code-reviewer`, `security-auditor`, `test-engineer`, `web-performance-auditor`, and `accessibility-auditor` — registered across Claude Code and Google Antigravity (`docs/agents.md`, `docs/antigravity-setup.md`).
 3. **`[Existing Rule]` Three-Layer Orchestration (`docs/agents.md`):**
    - **Skills** (`skills/<name>/SKILL.md`) = the *how* (workflows with steps and exit criteria).
@@ -1590,7 +1590,7 @@ You are starting a brand-new SvelteKit 5 + TypeScript + Supabase + Tailwind v4 p
    - *Why it matters:* Keeps agent context lean and fast.
    - *Information needed:* Claude Code plugin / Antigravity `agy plugin install`.
    - *Output produced:* Verified tool setup for both environments.
-   - *If skipped:* Loading all 28 skills into every prompt burns context window and degrades accuracy.
+   - *If skipped:* Loading all 30 skills into every prompt burns context window and degrades accuracy.
 
 ### D. Skills and Personas
 - **`prove-and-explain`** *(Essential — `onboarding` mode)* — Scaffolds opt-in `.engineering/` foundations cleanly.
@@ -1758,6 +1758,7 @@ Use this table to route any incoming request to the right initial action, skills
 | Situation | Initial Action | Relevant Skills | Relevant Personas | Required Artifacts | Recommended Mode |
 |---|---|---|---|---|---|
 | **New idea** (vague) | Interview human to clarify constraints & scope | `interview-me`, `idea-refine`, `spec-driven-development` | None (optional `security-auditor` on finished spec) | Approved spec (`docs/specs/*.md`), `GLOSSARY.md` updates | Pre-build Define |
+| **Look still open** | Build clickable directions; the human rates their parts in the browser | `prototype` | None | Prototype folder with `BRIEF.md`, approved plan from the ratings (no product code) | Pre-build Define |
 | **New feature** (approved spec) | Break into vertical slices + freeze interfaces | `planning-and-task-breakdown`, `incremental-implementation`, `test-driven-development`, `prove-and-explain` | `code-reviewer`, `test-engineer` (+ `security-auditor` if auth/data) | Epic/Issues, `CHG-*`/`DEC-*` (if opted in), tests, 7-section PR | **`full`** |
 | **Bug** | Gather logs/evidence & build failing repro test | `debugging-and-error-recovery`, `observability-and-instrumentation`, `test-driven-development`, `prove-and-explain` | Optional `test-engineer` | Failing→passing regression test, compact 3-part PR proof (no `CHG-*` boilerplate) | **`focused`** |
 | **Repository onboarding** | Read-only manifest, entry-point & baseline discovery | `context-engineering`, `prove-and-explain` | None | Onboarding report, proposed opt-in `.engineering/` foundations | **`onboarding`** |
@@ -1776,7 +1777,7 @@ Use this table to route any incoming request to the right initial action, skills
 
 ## B. Skills and Personas Reference
 
-### Existing Skills (All 28 Preserved by Exact Name)
+### Existing Skills (All 30 Preserved by Exact Name)
 
 | # | Exact Skill Name | Purpose | When to Use | Workflow Stage | Related Scenarios |
 |---|---|---|---|---|---|
@@ -1808,6 +1809,8 @@ Use this table to route any incoming request to the right initial action, skills
 | 26 | `shipping-and-launch` | Release readiness checklists, rollback plans, and go/no-go gates | Preparing and executing production launches | Ship | 20 |
 | 27 | `deprecation-and-migration` | Manages phased rollouts, deprecation windows, and safe removal | Removing legacy API fields, schemas, or old dependencies | Ship / Evolve | 10 |
 | 28 | `using-agent-skills` | Meta-router mapping task intents to skills (use only if host lacks auto-routing) | Harnesses without native skill frontmatter discovery | Meta | 1 |
+| 29 | `mutation-testing` | Kill-rate gate that shows whether the tests on changed code catch bugs | A task's tests are green and need proof they catch bugs | Verify | Field guide 26 |
+| 30 | `prototype` | Clickable HTML prototypes, rated part by part in the browser before anything is built | The look is open, or designs need comparing or mixing | Define | Field guide 54 |
 
 ### Existing Personas (All 5 Preserved by Exact Name)
 
