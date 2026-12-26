@@ -5,7 +5,7 @@ An optional section for an issue or PR body: the same facts, in everyday Egyptia
 ## When to add it
 
 - The user typed `ar` in the command, or asked for Arabic in words.
-- Or the user's standing instructions, or the project's `CLAUDE.md` / `AGENTS.md`, ask for it in issues or PRs.
+- Or the user's standing instructions, or the project's `CLAUDE.md` / `AGENTS.md`, ask for it in issues or PRs. `/onboard ar` adds that instruction to a repository.
 
 Otherwise leave it out. A typed `en` turns it off for one run. In a repository the user does not own, add it only when they ask for it in this conversation: a standing instruction is not enough.
 

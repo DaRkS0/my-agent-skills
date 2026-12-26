@@ -1,12 +1,29 @@
 ---
 name: onboard
-description: Onboard onto an existing repository read-only — verified stack and command baseline, a module and auth map, documentation gaps, and proposed foundations for approval
+description: Onboard onto an existing repository read-only — verified stack and command baseline, a module and auth map, documentation gaps, and proposed foundations for approval. Use "ar" to only turn on the Egyptian Arabic part of issues and PRs for this repository, "ar off" to remove it
 disable-model-invocation: true
 ---
 
 `/onboard` is for the first session in a repository you don't know yet. It is **read-only**: it builds an accurate picture of the repository and proposes foundations, and it changes no application code. Fix bugs and build features afterwards with `/fix` and `/feature`.
 
 `$ARGUMENTS` can name a focus area (for example `auth` or `billing`) or the first task you were asked to do. If it names a task, onboard first and then hand off to the right command. Do not start the task before the report exists.
+
+## Setup only: `ar`
+
+When `$ARGUMENTS` is exactly `ar` or `ar off`, do only this and skip every step below. Typing it is the go-ahead for this one edit.
+
+1. **Pick the file.** Root `AGENTS.md` when it exists, else root `CLAUDE.md`; with neither, create `CLAUDE.md`. When both exist and `CLAUDE.md` neither imports (`@AGENTS.md`) nor links to `AGENTS.md`, edit both, because an agent may read only one.
+2. **`ar`:** copy the block below to the end of the file, word for word. If the `Arabic in issues and PRs` heading is already there, change nothing and say so.
+3. **`ar off`:** remove that heading and its text, and nothing else.
+4. **Show the diff** and stop. Don't commit: offer `/pr`. Say that it works for others, and in new sessions, once it is merged into the default branch, and that each repository needs it once.
+
+In a repository the user does not own, don't edit: suggest typing `ar` with `/issue` or `/pr` instead.
+
+```markdown
+## Arabic in issues and PRs
+
+Start every issue and PR body with a short part in everyday Egyptian Arabic inside `<div dir="rtl">`, then the full English body. At the first mention of a domain term, write the Arabic word, then the exact `GLOSSARY.md` term in brackets: `المدرس (Teacher)`. The Arabic adds nothing the English lacks. Full rules: `references/shared/egyptian-arabic-part.md` in the `issue` skill, when it is installed.
+```
 
 ## Step 1 — Inventory
 
@@ -65,7 +82,7 @@ Invoke the agent-skills:prove-and-explain skill in `onboarding` mode to propose 
 
 ## Rules
 
-1. Read-only: no edits to application code, configuration, or dependencies.
+1. Read-only: no edits to application code, configuration, or dependencies. The only exception is the agent-instructions edit of `/onboard ar`.
 2. Every claim in the report cites a file path or a command result.
 3. Proposals stay proposals until a human approves them; nothing is activated or committed without opt-in.
 4. Personas are not needed here. Use `/review` or `/ship-check` once you know what exists.
