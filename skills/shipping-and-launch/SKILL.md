@@ -296,7 +296,7 @@ Every deployment needs a rollback plan before it happens:
 - For performance pre-launch checklist, see `references/shared/performance-checklist.md`
 - For accessibility verification before launch, see `references/shared/accessibility-checklist.md`
 - For the alerting rules and SLO-tied thresholds, see `observability-and-instrumentation`
-- For the pull request body that carries the launch evidence and Merge Danger to reviewers, see `anti-slop-engineering`
+- For the pull request body that carries the launch evidence and Merge Danger to reviewers, see `prove-and-explain`
 
 ## Common Rationalizations
 

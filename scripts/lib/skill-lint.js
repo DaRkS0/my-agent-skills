@@ -98,7 +98,7 @@ const USER_INVOKED_COMMAND_SKILLS = new Set([
   'issue',
   'mutate',
   'onboard',
-  'planer',
+  'planner',
   'pr',
   'retro',
   'review',

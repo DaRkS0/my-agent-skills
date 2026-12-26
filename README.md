@@ -14,7 +14,7 @@ Skills encode the workflows, quality gates, and best practices that senior engin
  │ Idea │ ───▶ │ Spec │ ───▶ │ Code │ ───▶ │ Test │ ───▶ │  QA  │ ───▶ │  Go  │
  │Refine│      │  PRD │      │ Impl │      │Debug │      │ Gate │      │ Live │
  └──────┘      └──────┘      └──────┘      └──────┘      └──────┘      └──────┘
-  /spec          /planer        /build        /test         /review       /ship-check
+  /spec          /planner       /build        /test         /review       /ship-check
 ```
 
 ---
@@ -26,7 +26,7 @@ Skills encode the workflows, quality gates, and best practices that senior engin
 | What you're doing | Command | Key principle |
 |-------------------|---------|---------------|
 | Define what to build | `/spec` | Spec before code |
-| Plan how to build it | `/planer` | Small, atomic tasks |
+| Plan how to build it | `/planner` | Small, atomic tasks |
 | Build incrementally | `/build` | One slice at a time |
 | Prove it works | `/test` | Tests are proof |
 | Set the quality bar | `/constraints` | Decide it once, enforce it everywhere |
@@ -66,7 +66,7 @@ Or grab individual skills:
 npx skills add DaRkS0/agent-skills --skill code-review-and-quality         # five-axis review before merge
 npx skills add DaRkS0/agent-skills --skill interview-me                    # requirements interrogation, one question at a time
 npx skills add DaRkS0/agent-skills --skill test-driven-development         # red-green-refactor, enforced
-npx skills add DaRkS0/agent-skills --skill anti-slop-engineering           # evidence-backed PRs with a Merge Danger rating
+npx skills add DaRkS0/my-agent-skills --skill prove-and-explain       # evidence-backed PRs with a Merge Danger rating
 ```
 
 Prefer a native integration? This pack supports Claude Code, Antigravity, and Codex:
@@ -104,7 +104,7 @@ claude --plugin-dir /path/to/agent-skills
 <details>
 <summary><b>Antigravity CLI</b></summary>
 
-Install as a native plugin for skills, user-invoked slash-command skills (`/spec`, `/planer`, `/build`, `/test`, `/review`, `/code-simplify`, `/ship-check`, `/constraints`, `/a11y`, `/webperf`, `/mutate`, `/onboard`, `/fix`, `/feature`, `/retro`, `/pr`, `/issue`), and subagents. See [docs/antigravity-setup.md](docs/antigravity-setup.md).
+Install as a native plugin for skills, user-invoked slash-command skills (`/spec`, `/planner`, `/build`, `/test`, `/review`, `/code-simplify`, `/ship-check`, `/constraints`, `/a11y`, `/webperf`, `/mutate`, `/onboard`, `/fix`, `/feature`, `/retro`, `/pr`, `/issue`), and subagents. See [docs/antigravity-setup.md](docs/antigravity-setup.md).
 
 **Install from the repo:**
 
@@ -204,7 +204,7 @@ The commands above are entry points. The pack includes 29 skills total — 28 li
 | Skill | What It Does | Use When |
 |-------|-------------|----------|
 | [git-workflow-and-versioning](skills/git-workflow-and-versioning/SKILL.md) | Trunk-based development, atomic commits, change sizing (~100 lines), the commit-as-save-point pattern | Making any code change (always) |
-| [anti-slop-engineering](skills/anti-slop-engineering/SKILL.md) | Proportional PR packaging around intent, acceptance criteria, trade-offs, invariant checks, and clean-HEAD proof, with an opt-in `.engineering/` vault; issues that show the problem and explain each decision in plain words | Opening or updating a pull request with verifiable accountability and runtime evidence, or writing an issue that needs a decision |
+| [prove-and-explain](skills/prove-and-explain/SKILL.md) | Proportional PR packaging around intent, acceptance criteria, trade-offs, invariant checks, and clean-HEAD proof, with an opt-in `.engineering/` vault; issues that show the problem and explain each decision in plain words | Opening or updating a pull request with verifiable accountability and runtime evidence, or writing an issue that needs a decision |
 | [ci-cd-and-automation](skills/ci-cd-and-automation/SKILL.md) | Shift Left, Faster is Safer, feature flags, quality gate pipelines, failure feedback loops | Setting up or modifying build and deploy pipelines |
 | [deprecation-and-migration](skills/deprecation-and-migration/SKILL.md) | Code-as-liability mindset, compulsory vs advisory deprecation, migration patterns, zombie code removal | Removing old systems, migrating users, or sunsetting features |
 | [documentation-and-adrs](skills/documentation-and-adrs/SKILL.md) | Architecture Decision Records, API docs, inline documentation standards - document the *why* | Making architectural decisions, changing APIs, or shipping features |

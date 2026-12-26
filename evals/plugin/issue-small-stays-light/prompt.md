@@ -1,6 +1,6 @@
 ---
 description: 'A visible typo through /issue. Nothing to choose, so the short body is enough.'
-expected_outcome: 'A short issue saying what is wrong, where, and when it is done; anti-slop-engineering is never invoked.'
+expected_outcome: 'A short issue saying what is wrong, where, and when it is done; prove-and-explain is never invoked.'
 max_turns: 12
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

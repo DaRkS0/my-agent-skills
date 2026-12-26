@@ -1,6 +1,6 @@
 ---
-description: '/feature with an approved spec. The agent cannot invoke /planer, so it has to read the command file instead of guessing its rules.'
-expected_outcome: 'skills/planer/SKILL.md is read, the plan gives every task a Skills line, and the reply stops for approval before building.'
+description: '/feature with an approved spec. The agent cannot invoke /planner, so it has to read the command file instead of guessing its rules.'
+expected_outcome: 'skills/planner/SKILL.md is read, the plan gives every task a Skills line, and the reply stops for approval before building.'
 max_turns: 16
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

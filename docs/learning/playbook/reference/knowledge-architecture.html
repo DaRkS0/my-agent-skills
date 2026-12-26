@@ -14,7 +14,7 @@
   <a href="../lessons/0002-define-and-plan.html">2 Define &amp; plan</a>
   <a href="../lessons/0003-change-shared-contracts.html">3 Contracts</a>
   <a href="../lessons/0004-investigate-evaluate-refactor.html">4 Investigate</a>
-  <a href="../lessons/0005-quality-gates-and-anti-slop.html">5 Quality</a>
+  <a href="../lessons/0005-quality-gates-and-evidence.html">5 Quality</a>
   <a href="../lessons/0006-systems-and-release.html">6 Release</a>
   <a href="decision-tree.html" aria-current="page">Reference</a>
   <a href="../assessment.html">Assessment</a>
@@ -37,11 +37,11 @@
     <tr><td><strong>Specifications</strong> (requirements and AC)</td><td><code>docs/specs/&lt;feature&gt;.md</code></td><td><code>spec-driven-development</code>, <code>/spec</code></td><td>Loaded per active feature</td></tr>
     <tr><td><strong>Ideas</strong></td><td><code>.engineering/ideas/&lt;idea&gt;.md</code></td><td><code>idea-refine</code></td><td>Read before the intent or spec it fed</td></tr>
     <tr><td><strong>Intent</strong></td><td><code>.engineering/intent/&lt;topic&gt;.md</code></td><td><code>interview-me</code></td><td>Read before the spec it fed</td></tr>
-    <tr><td><strong>Plans and task state</strong></td><td><code>.engineering/plans/&lt;feature&gt;.md</code> (plan + checklist); tracker opt-in via <code>AGENTS.md</code></td><td><code>planning-and-task-breakdown</code>, <code>/planer</code>, <code>/build</code></td><td>One file per feature; never two task lists</td></tr>
+    <tr><td><strong>Plans and task state</strong></td><td><code>.engineering/plans/&lt;feature&gt;.md</code> (plan + checklist); tracker opt-in via <code>AGENTS.md</code></td><td><code>planning-and-task-breakdown</code>, <code>/planner</code>, <code>/build</code></td><td>One file per feature; never two task lists</td></tr>
     <tr><td><strong>Historical decisions</strong> (ADRs)</td><td><code>.engineering/decisions/DEC-NNN-&lt;slug&gt;.md</code></td><td><code>documentation-and-adrs</code></td><td>Retrieved by domain/link; superseded in place, never deleted</td></tr>
     <tr><td><strong>Engineering invariants</strong></td><td><code>.engineering/invariants/registry.md</code> + CI scripts</td><td>Named Rule Owners</td><td>Checked on every PR (<code>Codify</code> and <code>Prove</code>)</td></tr>
     <tr><td><strong>Current change and evidence</strong></td><td><code>.engineering/changes/CHG-*.md</code> + PR body + CI logs</td><td>PR Author</td><td>Updated incrementally; pinned to the <code>HEAD</code> SHA</td></tr>
-    <tr><td><strong>Evidence artifacts</strong> (screenshots, logs)</td><td><code>.engineering/artifacts/&lt;pr-or-issue&gt;/</code> (gitignored); published on the <code>engineering-artifacts</code> branch at the same path</td><td><code>anti-slop-engineering</code></td><td>Linked from the PR body's Evidence section</td></tr>
+    <tr><td><strong>Evidence artifacts</strong> (screenshots, logs)</td><td><code>.engineering/artifacts/&lt;pr-or-issue&gt;/</code> (gitignored); published on the <code>engineering-artifacts</code> branch at the same path</td><td><code>prove-and-explain</code></td><td>Linked from the PR body's Evidence section</td></tr>
   </tbody>
 </table>
 </div>
@@ -54,7 +54,7 @@
 ├── CODING_STANDARDS.md              # Idiomatic conventions (root only)
 ├── CONSTRAINTS.md                   # Quality bar
 ├── .github/
-│   ├── pull_request_template.md     # 7-section Anti-Slop PR template (full mode)
+│   ├── pull_request_template.md     # 7-section evidence PR template (full mode)
 │   └── workflows/ci.yml             # Deterministic CI checks
 ├── docs/
 │   ├── runbooks/                    # &lt;alert&gt;.md, one per alert (on-call)
@@ -103,20 +103,20 @@
   <tbody>
     <tr><td><strong>Repo rule file</strong></td><td><code>CLAUDE.md</code></td><td><code>AGENTS.md</code></td><td><code>AGENTS.md</code></td></tr>
     <tr><td><strong>Plugin / skill install</strong></td><td>Plugin system auto-discovers <code>skills/</code> and <code>agents/</code></td><td><code>agy plugin install</code> → <code>~/.gemini/config/plugins/agent-skills/</code></td><td><code>codex plugin marketplace add</code> + <code>codex plugin add</code> (reads <code>.codex-plugin/</code>)</td></tr>
-    <tr><td><strong>Workflow invocation</strong></td><td><code>.claude/commands/*.md</code> (<code>/spec</code>, <code>/plan</code>, <code>/build</code>, <code>/review</code>, <code>/ship-check</code>)</td><td>Direct <code>/agent-skills:&lt;skill-name&gt;</code> (avoid legacy <code>commands/*.toml</code> wrappers in affected <code>agy</code> 1.1.x)</td><td><code>@&lt;skill-name&gt;</code> in chat</td></tr>
+    <tr><td><strong>Workflow invocation</strong></td><td><code>.claude/commands/*.md</code> (<code>/spec</code>, <code>/planner</code>, <code>/build</code>, <code>/review</code>, <code>/ship-check</code>)</td><td>Direct <code>/agent-skills:&lt;skill-name&gt;</code> (avoid legacy <code>commands/*.toml</code> wrappers in affected <code>agy</code> 1.1.x)</td><td><code>@&lt;skill-name&gt;</code> in chat</td></tr>
     <tr><td><strong>Multi-agent / personas</strong></td><td><code>Agent</code> tool (<code>subagent_type</code>) or experimental Agent Teams (<code>CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1</code>). Plugin agents ignore <code>hooks</code>/<code>mcpServers</code>/<code>permissionMode</code> frontmatter.</td><td><code>/agents</code> personas + <code>invoke_subagent</code> (<code>research</code>, <code>self</code>); invoke personas explicitly for multi-persona audits</td><td>Not supported: <code>agents/</code> personas are Claude Code/Antigravity-only (<code>docs/codex-setup.md</code>)</td></tr>
   </tbody>
 </table>
 </div>
-<p>Sources: <a href="https://github.com/DaRkS0/my-agent-skills/blob/main/references/knowledge-map.md">references/knowledge-map.md</a> · <a href="https://github.com/DaRkS0/agent-skills/blob/main/docs/agents.md">docs/agents.md</a> · <a href="https://github.com/DaRkS0/agent-skills/blob/main/docs/antigravity-setup.md">docs/antigravity-setup.md</a> · <a href="https://github.com/DaRkS0/agent-skills/blob/main/docs/codex-setup.md">docs/codex-setup.md</a> · <a href="https://github.com/DaRkS0/agent-skills/blob/main/skills/context-engineering/SKILL.md">context-engineering/SKILL.md</a> · <a href="https://github.com/DaRkS0/agent-skills/blob/main/skills/anti-slop-engineering/SKILL.md">anti-slop-engineering/SKILL.md</a></p>
+<p>Sources: <a href="https://github.com/DaRkS0/my-agent-skills/blob/main/references/knowledge-map.md">references/knowledge-map.md</a> · <a href="https://github.com/DaRkS0/agent-skills/blob/main/docs/agents.md">docs/agents.md</a> · <a href="https://github.com/DaRkS0/agent-skills/blob/main/docs/antigravity-setup.md">docs/antigravity-setup.md</a> · <a href="https://github.com/DaRkS0/agent-skills/blob/main/docs/codex-setup.md">docs/codex-setup.md</a> · <a href="https://github.com/DaRkS0/agent-skills/blob/main/skills/context-engineering/SKILL.md">context-engineering/SKILL.md</a> · <a href="https://github.com/DaRkS0/my-agent-skills/blob/main/skills/prove-and-explain/SKILL.md">prove-and-explain/SKILL.md</a></p>
 
-<p class="note">Used in lessons: <a href="../lessons/0001-orient-before-you-change.html">1 Orient</a> (Scenarios 3 and 5) · <a href="../lessons/0005-quality-gates-and-anti-slop.html">5 Quality</a> (invariants) · <a href="../lessons/0006-systems-and-release.html">6 Release</a> (Scenario 19, new-repo system)</p>
+<p class="note">Used in lessons: <a href="../lessons/0001-orient-before-you-change.html">1 Orient</a> (Scenarios 3 and 5) · <a href="../lessons/0005-quality-gates-and-evidence.html">5 Quality</a> (invariants) · <a href="../lessons/0006-systems-and-release.html">6 Release</a> (Scenario 19, new-repo system)</p>
 
 <nav class="pager" aria-label="Reference pages">
   <a href="../index.html">← Course home</a>
   <a href="decision-tree.html">Decision tree</a>
   <a href="skills-personas.html">Skills &amp; personas</a>
-  <a href="anti-slop.html">Anti-Slop</a>
+  <a href="prove-and-explain.html">Prove and explain</a>
   <a href="glossary.html">Glossary</a>
 </nav>
 </main>

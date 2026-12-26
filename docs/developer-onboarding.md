@@ -115,7 +115,7 @@ One point worth internalizing rather than looking up: when writing trigger promp
 
 - [ ] Tier 1 green: `node scripts/validate-skills.js`, plus `node scripts/validate-reference-links.js` if you touched a skill that links to `references/`
 - [ ] Tier 2 green the way CI runs it: `node scripts/run-evals.js --min-rank1 95`
-- [ ] Artifact paths green if you touched the spec/planer/build pipeline: `node scripts/validate-artifact-paths.js`
+- [ ] Artifact paths green if you touched the spec/planner/build pipeline: `node scripts/validate-artifact-paths.js`
 - [ ] Unit tests green if you touched `scripts/`: `node --test scripts/*-test.js scripts/lib/*-test.js`
 - [ ] Hook tests green if you touched `hooks/` or `using-agent-skills`: `bash hooks/session-start-test.sh`, `bash hooks/sdd-cache-test.sh`, `bash hooks/simplify-ignore-test.sh`, `bash hooks/guard-test.sh`
 - [ ] New skill → eval case file present with the minimum trigger/behavioral counts

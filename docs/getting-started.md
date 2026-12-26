@@ -58,6 +58,47 @@ Those files configure contributors to agent-skills itself. Add only the skills
 and any project-specific instructions your agent normally reads. For a gradual
 rollout in an established codebase, follow the [Adoption Guide](adoption-guide.md).
 
+### Renamed skills
+
+| Old name | New name | Why |
+|---|---|---|
+| `anti-slop-engineering` | `prove-and-explain` | "Anti-slop" usually means cleaning up AI-sounding writing. This skill writes PR evidence and decision issues, onboards repos, runs audits, and finds repeated problems in past reviews |
+| `/planer` | `/planner` | It looked like a spelling mistake. It isn't `/plan` because some hosts have a built-in `/plan` |
+
+The skills still write the same files to the same paths, with the same modes. An older plan whose `Skills` line says `anti-slop-engineering` still works: `/build` finds the new name in `using-agent-skills`.
+
+If you installed the skills with `npx skills`, a plain `npx skills update` is not enough. It updates `/pr`, `/fix` and the others, which then call `prove-and-explain`, but it doesn't install that skill or remove the old one. From the project root:
+
+1. **Commit your work.** An update overwrites your own edits to the skills it updates.
+2. **Check that your source has the new names.** The `source` is in `skills-lock.json`. If the list doesn't show `prove-and-explain`, stop here: that source still has the old pack, and your install still works.
+
+   ```bash
+   npx skills add <source> --list
+   ```
+
+3. **Replace the old skills.** If you installed the whole pack, one command does it, and also adds the pack's other new skills:
+
+   ```bash
+   npx skills@latest update -p --source <source> --prune --discover
+   ```
+
+   Keep `--source`. Without it, the same command also updates, adds and removes skills from every other pack in the project.
+
+   If you installed only some skills, replace them by name, because `--discover` would add the whole pack. Leave out a skill you never had:
+
+   ```bash
+   npx skills add <source> --skill prove-and-explain --skill planner
+   npx skills remove anti-slop-engineering planer
+   npx skills@latest update -p --source <source>
+   ```
+
+4. **Check that the old names are gone** with `npx skills list`. The update keeps an old skill if you had edited it, or if an old version of the `skills` CLI installed it. Copy any edits to the new skill, then run `npx skills remove anti-slop-engineering planer`, or both will compete for the same requests.
+5. **Update your own files.** Put the new names in `AGENTS.md`, `CLAUDE.md` and saved prompts. Finished plans and decision records can keep the old ones.
+
+For a global install, add every skill you use again with `npx skills add <source> -g --skill <name>` (repeat `--skill`), including the two new names, then run `npx skills remove -g anti-slop-engineering planer`.
+
+A plugin install (Claude Code, Antigravity, Codex) has no copies in your project: reinstall the plugin once its source has the new names, then start a new session.
+
 ## Recommended Setup
 
 Rolling out to a real project? The **[Adoption Guide](adoption-guide.md)** covers two end-to-end paths: the full lifecycle from day one for a greenfield project, and an incremental, verification-first rollout for an established codebase. The setup below is the quick version.
@@ -130,22 +171,22 @@ The 17 lifecycle commands ship under `skills/` as user-invoked skills (`disable-
 |---------|---------------|
 | `/spec` | spec-driven-development |
 | `/constraints` | constraint-driven-development |
-| `/planer` | planning-and-task-breakdown |
+| `/planner` | planning-and-task-breakdown |
 | `/build` | incremental-implementation + test-driven-development + every skill on the task's `Skills` line |
 | `/build auto` | planning-and-task-breakdown → incremental-implementation + test-driven-development + each task's `Skills` line (whole plan, one approval) |
 | `/test` | test-driven-development |
 | `/review` | code-review-and-quality (runs the `CONSTRAINTS.md` checks too, when the file exists) |
 | `/code-simplify` | code-simplification |
-| `/ship-check` | shipping-and-launch + the code-reviewer, security-auditor and test-engineer personas in parallel → anti-slop-engineering for the PR body on GO |
-| `/pr` | none for a small change; anti-slop-engineering when the change is risky or needs a decision (`short` never loads it, `full` always does) |
-| `/issue` | none for a small issue; anti-slop-engineering `issue` mode when someone has to choose (`short` never loads it, `full` always does) |
+| `/ship-check` | shipping-and-launch + the code-reviewer, security-auditor and test-engineer personas in parallel → prove-and-explain for the PR body on GO |
+| `/pr` | none for a small change; prove-and-explain when the change is risky or needs a decision (`short` never loads it, `full` always does) |
+| `/issue` | none for a small issue; prove-and-explain `issue` mode when someone has to choose (`short` never loads it, `full` always does) |
 | `/webperf` | web-performance-auditor (specialist agent, web apps only) |
 | `/a11y` | accessibility-engineering + accessibility-auditor (specialist audit, interfaces only) |
 | `/mutate` | mutation-testing (kill-rate gate with HTML + JSON reports; `files`, `full`, `setup`) |
-| `/onboard` | context-engineering → anti-slop-engineering `onboarding` mode (read-only first session in an unfamiliar repo) |
-| `/fix` | debugging-and-error-recovery → test-driven-development (Prove-It) → anti-slop-engineering (bug → review-ready PR; `short` writes a brief body without it) |
-| `/feature` | `/spec` → `CONSTRAINTS.md` → `/planer` → `/build` → `/ship-check` → anti-slop-engineering (idea → review-ready PR) |
-| `/retro` | git history, merged PR reviews and issues → anti-slop-engineering review mining → proposed rules, checks and evals (read-only until approved) |
+| `/onboard` | context-engineering → prove-and-explain `onboarding` mode (read-only first session in an unfamiliar repo) |
+| `/fix` | debugging-and-error-recovery → test-driven-development (Prove-It) → prove-and-explain (bug → review-ready PR; `short` writes a brief body without it) |
+| `/feature` | `/spec` → `CONSTRAINTS.md` → `/planner` → `/build` → `/ship-check` → prove-and-explain (idea → review-ready PR) |
+| `/retro` | git history, merged PR reviews and issues → prove-and-explain review mining → proposed rules, checks and evals (read-only until approved) |
 
 ## Using References
 
@@ -165,7 +206,7 @@ Load a reference when you need detailed patterns beyond what the skill covers.
 
 ## Spec and task artifacts
 
-The `/spec` and `/planer` commands create working artifacts (`docs/specs/<feature>.md` and `.engineering/plans/<feature>.md`, the plan with its task checklist; see the [knowledge map](../references/knowledge-map.md)). Treat them as **living documents** while the work is in progress:
+The `/spec` and `/planner` commands create working artifacts (`docs/specs/<feature>.md` and `.engineering/plans/<feature>.md`, the plan with its task checklist; see the [knowledge map](../references/knowledge-map.md)). Treat them as **living documents** while the work is in progress:
 
 - Keep them in version control during development so the human and the agent have a shared source of truth.
 - Update them when scope or decisions change.
@@ -189,7 +230,7 @@ The same artifacts are the handoff between sessions. For a small task, run the w
 
 A shell-level "Ralph loop" is harness behavior, not a separate skill workflow. If you use one, restart only after the current task has reached a recorded boundary; on re-entry, read the durable artifacts and repository state before selecting the next pending task. A process exit is not evidence that a task passed, and a restart must not bypass an approval gate. See the `context-engineering` skill's **Restartable Session Boundaries** section for the handoff checklist.
 
-This doesn't need the `/spec` and `/planer` wrappers — plain requests work in any agent, including a `npx skills add` install that only has the skills:
+This doesn't need the `/spec` and `/planner` wrappers — plain requests work in any agent, including a `npx skills add` install that only has the skills:
 
 > Read docs/specs/<feature>.md, then break it into small verifiable tasks with acceptance criteria and dependency order. Save the plan and checklist to .engineering/plans/<feature>.md. No product code yet — show me the plan first.
 

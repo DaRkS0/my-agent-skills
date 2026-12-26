@@ -3,7 +3,7 @@
 > Inferred on 2026-12-07 from the request and this repo's work; not yet confirmed by the learner. Confirm or correct before the next session.
 
 ## Why
-Drive real engineering work on my own projects (e.g. a SvelteKit 5 + Supabase LMS) through Claude Code and Google Antigravity using this repo's skills, personas and `anti-slop-engineering`, so agent-made changes arrive planned, proven and reviewable instead of as slop. This also feeds the agent software factory in `docs/learning/agent-factory-design.md`.
+Drive real engineering work on my own projects (e.g. a SvelteKit 5 + Supabase LMS) through Claude Code and Google Antigravity using this repo's skills, personas and `prove-and-explain`, so agent-made changes arrive planned, proven and reviewable instead of as slop. This also feeds the agent software factory in `docs/learning/agent-factory-design.md`.
 
 ## Success looks like
 - Given any incoming request, pick the right first action, skills, personas and mode (`onboarding`, `Assessment`, `focused`, `full`) without looking it up.
