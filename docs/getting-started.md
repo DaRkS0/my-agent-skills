@@ -199,6 +199,7 @@ The `references/` directory contains supplementary checklists:
 | `security-checklist.md` | security-and-hardening |
 | `accessibility-checklist.md` | frontend-ui-engineering |
 | `definition-of-done.md` | all skills / every change |
+| `egyptian-arabic-part.md` | `/issue ar`, `/pr ar`, prove-and-explain |
 | `observability-checklist.md` | observability-and-instrumentation |
 | `orchestration-patterns.md` | doubt-driven-development |
 

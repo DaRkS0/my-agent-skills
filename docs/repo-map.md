@@ -128,8 +128,8 @@ These set `disable-model-invocation: true`, so they run only when you type them.
 | `/code-simplify` | `code-simplification` |
 | `/constraints` | `constraint-driven-development`; sub-commands `check`, `guard`, `ratchet` |
 | `/ship-check` | Parallel fan-out to `code-reviewer`, `security-auditor`, `test-engineer` + quality bar (every enforced row reported, `NOT RUN` ones included) + plan and spec boxes, open or dropped → go/no-go → evidence-backed PR body, mode by Merge Danger. Reviews the branch; deploys nothing (the launch checklist is `shipping-and-launch`) |
-| `/pr` | Opens or updates the branch's PR. Small, easy-to-undo change with nothing to decide → short body, no evidence package. Anything else → `prove-and-explain`. Scans every commit it would push for secrets, merges included; lists plan and spec boxes that are still open and stops on one dropped together with code; then checks for conflicts with the base and overlap with other open PRs. `short` never loads the evidence package and wins over a longer body already written, `full` always loads it; `draft` and `text` control publishing. Never merges |
-| `/issue` | Writes an issue: plain summary, real evidence, what "done" means. Small and nothing to choose → short body, no evidence package. Someone has to choose → `prove-and-explain` `issue` mode. `short`, `full` and `text` as in `/pr`; changes no code |
+| `/pr` | Opens or updates the branch's PR. Small, easy-to-undo change with nothing to decide → short body, no evidence package. Anything else → `prove-and-explain`. Scans every commit it would push for secrets, merges included; lists plan and spec boxes that are still open and stops on one dropped together with code; then checks for conflicts with the base and overlap with other open PRs. `short` never loads the evidence package and wins over a longer body already written, `full` always loads it; `draft` and `text` control publishing; `ar` adds an Egyptian Arabic part. Never merges |
+| `/issue` | Writes an issue: plain summary, real evidence, what "done" means. Small and nothing to choose → short body, no evidence package. Someone has to choose → `prove-and-explain` `issue` mode. `short`, `full`, `text` and `ar` as in `/pr`; changes no code |
 | `/a11y` | `accessibility-auditor` persona |
 | `/webperf` | `web-performance-auditor` persona |
 | `/mutate` | `mutation-testing`: kill-rate gate on changed lines; `files` for whole changed files, `full` for the whole project, `setup` to add Stryker |
@@ -157,6 +157,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | File | Used for |
 |---|---|
 | `definition-of-done.md` | The standing bar every change clears (vs. per-task acceptance criteria) |
+| `egyptian-arabic-part.md` | Optional Egyptian Arabic section for issue and PR bodies, with the glossary term in brackets |
 | `testing-patterns.md` | Test structure and patterns |
 | `security-checklist.md` | Security review checklist, staged-secret scans |
 | `performance-checklist.md` | Performance review checklist |
