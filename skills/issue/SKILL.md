@@ -1,6 +1,6 @@
 ---
 name: issue
-description: Write a GitHub issue that shows the problem in plain words, and bring in full decision briefs only when someone has to choose. Add "short" to always keep it brief, "text" to get it without publishing, or "full" to force the briefs.
+description: Write a GitHub issue that shows the problem in plain words, and bring in full decision briefs only when someone has to choose. Add "short" to always keep it brief, "text" to get it without publishing, "full" to force the briefs, or "ar" to add a part in Egyptian Arabic.
 disable-model-invocation: true
 ---
 
@@ -11,6 +11,7 @@ Turn a problem or an open question into an issue anyone can understand without r
 - **`short`**: keep it brief and don't load `prove-and-explain`, whatever the issue is.
 - **`full`**: write full decision briefs even for a small issue.
 - **`text`**: print the title and body, and publish nothing. It combines with the other two.
+- **`ar`**: add a short part in Egyptian Arabic, with the glossary term in brackets. It combines with all of them. `en` leaves it out when it is on by default.
 
 ## Step 1 — Look before writing
 
@@ -55,6 +56,8 @@ Recommended: **<letter>**, because <one short reason>. Reply `A` or `B`.
 
 Short sentences, no unexplained terms, and no section left empty.
 
+**Arabic part.** With `ar`, or when the user's or the project's instructions ask for Arabic, follow the [Egyptian Arabic part](references/shared/egyptian-arabic-part.md) for a short or a full body. Otherwise don't load it.
+
 ## Step 4 — Publish and look at the result
 
 1. Check the text and every image for names, emails, tokens and customer data.
@@ -66,6 +69,7 @@ Short sentences, no unexplained terms, and no section left empty.
 ```markdown
 **Issue:** <link> — <opened | updated>, or "text only"
 **Body:** short | full — <one-line reason>
+**Arabic part:** <added, only when it was asked for>
 **Evidence:** <what shows the problem, or "not reproduced: reason">
 **Needs you:** <the decision with the recommended option, or "nothing">
 ```

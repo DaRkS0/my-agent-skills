@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Open or update the pull request for this branch with a short, plain body, and bring in the full evidence package only when the change needs it. Add "short" to always keep it brief, "draft" to open it as a draft, "text" to get the body without publishing, or "full" to force the evidence package.
+description: Open or update the pull request for this branch with a short, plain body, and bring in the full evidence package only when the change needs it. Add "short" to always keep it brief, "draft" to open it as a draft, "text" to get the body without publishing, "full" to force the evidence package, or "ar" to add a part in Egyptian Arabic.
 disable-model-invocation: true
 ---
 
@@ -12,6 +12,7 @@ Turn the finished branch into a pull request a reviewer can understand without r
 - **`draft`**: open it as a draft.
 - **`text`**: print the title and body, and publish nothing.
 - **`full`**: use the evidence package whatever the size.
+- **`ar`**: add a short part in Egyptian Arabic, with the glossary term in brackets. `en` leaves it out when it is on by default.
 
 ## Step 1 — Look before writing
 
@@ -65,6 +66,8 @@ Closes #<issue>
 
 Write for someone who has not seen the code: short sentences, no unexplained terms. If a question for the reviewer comes up while writing, the change is no longer small: go back to Step 2, which gives the question ups, downs and a recommendation. With `short`, stay here and add the question as a `Decision` block, in the format of the `/issue` command's short body: one line per option with its up and down, then the recommendation.
 
+**Arabic part.** With `ar`, or when the user's or the project's instructions ask for Arabic, follow the [Egyptian Arabic part](references/shared/egyptian-arabic-part.md) for a short or an evidence body, including one another command already wrote. Otherwise don't load it.
+
 ## Step 5 — Publish and look at the result
 
 1. Push the branch. Publish any images as in [Publishing evidence images](references/shared/knowledge-map.md#publishing-evidence-images), never on this branch.
@@ -80,6 +83,7 @@ Write for someone who has not seen the code: short sentences, no unexplained ter
 ```markdown
 **PR:** <link> — <opened | updated>, into `<base>`
 **Body:** short | short (requested) | evidence `focused` | evidence `full` — <one-line reason>
+**Arabic part:** <added, only when it was asked for>
 **Checks:** <passed> passed, <not run, with reason>
 **Merge state:** clean | conflicts in <files> — <overlap with other open PRs, or "no overlap">
 **Needs you:** <decisions with the recommended option, or "nothing">

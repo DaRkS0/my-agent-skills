@@ -183,6 +183,8 @@ The 17 lifecycle commands ship under `skills/` as user-invoked skills (`disable-
 | `/webperf` | web-performance-auditor (specialist agent, web apps only) |
 | `/a11y` | accessibility-engineering + accessibility-auditor (specialist audit, interfaces only) |
 | `/mutate` | mutation-testing (kill-rate gate with HTML + JSON reports; `files`, `full`, `setup`) |
+| `/onboard ar` | none: adds the "Arabic in issues and PRs" block to `AGENTS.md` or `CLAUDE.md`, once per repository (`ar off` removes it) |
+| `/onboard ar words` | none: a session to agree on the Arabic word of each `GLOSSARY.md` term, a section at a time |
 | `/onboard` | context-engineering → prove-and-explain `onboarding` mode (read-only first session in an unfamiliar repo) |
 | `/fix` | debugging-and-error-recovery → test-driven-development (Prove-It) → prove-and-explain (bug → review-ready PR; `short` writes a brief body without it) |
 | `/feature` | `/spec` → `CONSTRAINTS.md` → `/planner` → `/build` → `/ship-check` → prove-and-explain (idea → review-ready PR) |
@@ -199,6 +201,7 @@ The `references/` directory contains supplementary checklists:
 | `security-checklist.md` | security-and-hardening |
 | `accessibility-checklist.md` | frontend-ui-engineering |
 | `definition-of-done.md` | all skills / every change |
+| `egyptian-arabic-part.md` | `/issue ar`, `/pr ar`, prove-and-explain |
 | `observability-checklist.md` | observability-and-instrumentation |
 | `orchestration-patterns.md` | doubt-driven-development |
 

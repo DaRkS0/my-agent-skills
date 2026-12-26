@@ -125,6 +125,10 @@ See `references/workflow-protocols.md#6-debate--own--human-decisions--stewardshi
 5. **Read it as a newcomer.** Replace or explain every term someone outside this code would not know. Move file paths and code detail to the last section.
 6. **Publish only when asked.** Creating or editing an issue is visible to others: do it when the user asked for it, otherwise hand over the text.
 
+## Arabic Part (on request)
+
+When the user typed `ar`, or their or the project's instructions ask for Arabic in issues or PRs, add the [Egyptian Arabic part](references/shared/egyptian-arabic-part.md) to the PR or issue body. Otherwise don't load it.
+
 ## See Also
 
 - `references/workflow-protocols.md` — Step-by-step protocols for repository reconciliation, `Capture`, `Argue`, `Codify`, `Prove`, `Debate & Own`, and opt-in `onboarding`
