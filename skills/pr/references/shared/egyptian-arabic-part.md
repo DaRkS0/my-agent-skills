@@ -1,13 +1,13 @@
 # Egyptian Arabic Part
 
-An optional section for an issue or PR body, or for the message that asks someone to approve a spec or plan: the same facts, in everyday Egyptian Arabic, for a reader who decides faster in Arabic. The English stays complete and stays the source of truth.
+An optional section for an issue or PR body, or for a reply that needs the user's answer (a spec or plan to approve, a ship decision, an interview): the same facts, in everyday Egyptian Arabic, for a reader who decides faster in Arabic. The English stays complete and stays the source of truth.
 
 ## When to add it
 
 - The user typed `ar` in the command, or asked for Arabic in words.
-- Or the user's standing instructions, or the project's `CLAUDE.md` / `AGENTS.md`, ask for it in that kind of text. `/onboard ar` adds that instruction to a repository.
+- Or the user's standing instructions, or the project's `CLAUDE.md` / `AGENTS.md`, ask for Arabic. `/onboard ar` adds that instruction to a repository, once; nobody has to type `ar` there afterwards. An instruction that names only issues and PRs, as older `/onboard ar` blocks do, covers every place in this file, unless it says "only".
 
-Otherwise leave it out. A typed `en` turns it off for one run. In a repository the user does not own, add it only when they ask for it in this conversation: a standing instruction is not enough. That limit is for text others will read, not for a spec or plan summary in your own reply.
+Otherwise leave it out. A typed `en` turns it off for one run. In a repository the user does not own, add it only when they ask for it in this conversation: a standing instruction is not enough. That limit is for text others will read, not for your own replies to the user.
 
 ## Rules
 
@@ -28,7 +28,7 @@ Otherwise leave it out. A typed `en` turns it off for one run. In a repository t
 
 At the top of the body, inside `<div dir="rtl">`, then the English body unchanged. When an issue form or PR template fixes the layout, put it at the end of the first free-text field. `Closes #42` and checklists stay in the English part only.
 
-For a spec or plan it goes in your reply, never in the file: see [Spec or plan](#spec-or-plan).
+For a spec, plan, ship decision or interview it goes in your reply, never in a saved file: see [Spec or plan](#spec-or-plan), [Ship decision](#ship-decision) and [Interview](#interview).
 
 ## Issue
 
@@ -97,10 +97,38 @@ Plan:
 
 **المخاطرة:** ممكن طالب بيذاكر عادي ياخد تلميح بدل الشرح.
 
+## Ship decision
+
+At the top of the reply, above `## Ship Decision`, without the `<div>`. The verdict word stays `GO` or `NO-GO`, after an Arabic word. Start with `محتاج ردك:` only when there is a risk to accept or a choice to make; list several risks as lines under it, and they don't count toward the 4. Never make a verdict sound softer than the English, and name every blocker. A PR body in the same reply gets its own part, as in [PR](#pr).
+
+### بالعربي
+
+**محتاج ردك:** تقبل ننزّل من غير تجربة على الموبايل؟ الأنسب نجرّب الأول، لأن أغلب الطلبة بيدخلوا منه.
+
+**القرار:** `NO-GO`، لسه ماينفعش ينزل.
+
+**اللي مانع:** الطالب (Student) يقدر يشوف درجة طالب تاني لو غيّر الرقم اللي في اللينك.
+
+**لو حصلت مشكلة:** نرجّع النسخة القديمة في 5 دقايق، ومفيش بيانات هتضيع.
+
+## Interview
+
+An interview is a conversation, so hold it in Egyptian Arabic instead of writing everything twice. Rules 2, 3 and 5 still apply; rule 1 and the 4-line limit don't.
+
+- **Questions:** one at a time, with your guess, as `السؤال:` and `تخميني:`. The hypothesis and its confidence number are in Arabic too.
+- **Answers:** the user may answer in Arabic, English or a mix. When an Arabic word could mean two glossary terms, ask which one.
+- **Restate:** give the Arabic first, then the same lines in English, and ask for one yes to both. The English is what gets saved, so the user must see it before saying yes.
+- **Explicit yes:** the same bar as in English. `ماشي`, `اللي تشوفه` and `تمام` alone are not a yes to the restate: ask what they would change.
+- **Next steps menu:** Arabic labels, with the same numbers and the paths as they are. Every saved file stays English.
+
+**السؤال:** لما بتقول "التقرير"، مين اللي هيقراه: المدرس (Teacher) ولا ولي الأمر (Parent)؟
+
+**تخميني:** المدرس، لأنك قلت إنه محتاجه قبل الحصة.
+
 ## Check before publishing
 
 - [ ] Every fact, number, option and invented example in the Arabic is in the English, and anything not tested is still said
 - [ ] Every term in brackets matches `GLOSSARY.md` letter for letter, or is a screen or code name, and its Arabic word matches the `_Arabic_` line
 - [ ] It is 4 lines or fewer without the decision, and an open decision is the first line
-- [ ] For a spec or plan, the saved file has no Arabic part
+- [ ] No saved spec, plan or intent file has an Arabic part
 - [ ] After publishing, the section reads right to left and the brackets sit next to their word

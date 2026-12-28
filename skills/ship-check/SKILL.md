@@ -1,10 +1,12 @@
 ---
 name: ship-check
-description: Review the finished branch with three specialist personas in parallel, then give a go/no-go decision, a rollback plan, and an evidence-backed PR body. It deploys and merges nothing; for the launch itself use shipping-and-launch
+description: Review the finished branch with three specialist personas in parallel, then give a go/no-go decision, a rollback plan, and an evidence-backed PR body. Add "ar" for a short Egyptian Arabic summary of the decision. It deploys and merges nothing; for the launch itself use shipping-and-launch
 disable-model-invocation: true
 ---
 
 Invoke the agent-skills:shipping-and-launch skill.
+
+`$ARGUMENTS` may include **`ar`**: add a short part in Egyptian Arabic above the decision. `en` leaves it out when it is on by default.
 
 `/ship-check` is a **fan-out orchestrator**. It runs three specialist personas in parallel against the current change, then merges their reports into a single go/no-go decision with a rollback plan. The personas operate independently — no shared state, no ordering — which is what makes parallel execution safe and useful here.
 
@@ -66,6 +68,8 @@ Produce a single output:
 - [security-auditor report]
 - [test-engineer report]
 ```
+
+**Arabic part.** With `ar`, or when the user's or the project's instructions ask for Arabic, follow the [Egyptian Arabic part](references/shared/egyptian-arabic-part.md) for the decision, on GO and on NO-GO, and for the Phase D PR body. The personas and their reports stay in English. Otherwise don't load it.
 
 ## Phase D — Package the pull request
 

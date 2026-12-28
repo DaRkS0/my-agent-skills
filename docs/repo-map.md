@@ -135,9 +135,9 @@ These set `disable-model-invocation: true`, so they run only when you type them.
 | `/webperf` | `web-performance-auditor` persona |
 | `/mutate` | `mutation-testing`: kill-rate gate on changed lines; `files` for whole changed files, `full` for the whole project, `setup` to add Stryker |
 | `/onboard` | Read-only first session in an unfamiliar repo: `context-engineering` inventory → trace one request end to end → baseline the test/type-check/lint/build commands (`PASS` / `FAIL` / `NOT RUN`) → `prove-and-explain` `onboarding` proposals; writes nothing without approval |
-| `/onboard ar` | Setup only: adds a block to `AGENTS.md` or `CLAUDE.md` so every issue, PR and spec or plan approval in that repository gets the Egyptian Arabic part; run it again to update an older block; `ar off` removes it. `ar words` is a session that agrees on one Arabic word per `GLOSSARY.md` term and writes it as an `_Arabic_` line |
+| `/onboard ar` | Setup only: adds a block to `AGENTS.md` or `CLAUDE.md` so issues, PRs, approvals, ship decisions and interviews in that repository get Egyptian Arabic without typing `ar`; an older block that names only issues and PRs covers them too; `ar off` removes it. `ar words` is a session that agrees on one Arabic word per `GLOSSARY.md` term and writes it as an `_Arabic_` line |
 | `/fix` | `debugging-and-error-recovery` root cause → failing regression test (`test-driven-development`) → minimal fix → Merge Danger → `prove-and-explain` PR body, or a short one with `/fix short`. Stops and points to `/feature` when the fix needs a redesign |
-| `/feature` | `/spec` (with `interview-me` / `idea-refine` when vague) → **approve** → `CONSTRAINTS.md` → `/planner` → **approve** → `/build` → `/ship-check` → `prove-and-explain` PR body (`full` by default). Reads the four command files, because the agent can't invoke user-only commands |
+| `/feature` | `/spec` (with `interview-me` / `idea-refine` when vague) → **approve** → `CONSTRAINTS.md` → `/planner` → **approve** → `/build` → `/ship-check` → `prove-and-explain` PR body (`full` by default). Reads the four command files, because the agent can't invoke user-only commands. `ar` carries Egyptian Arabic through every step |
 | `/retro` | Read-only look back over a window: reverts, fix commits, hotspots, merged PR review comments, issues, incident notes → `prove-and-explain` review mining → one target and ladder rung per recurring finding (`CODING_STANDARDS.md`, `REVIEW.md`, `CONSTRAINTS.md`, invariant, regression test or eval, `DEC-*`, rules-file line) plus a rating of past AI review findings; writes only approved proposals |
 
 ### `skills/<name>/references/shared/` — generated copies
@@ -159,7 +159,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | File | Used for |
 |---|---|
 | `definition-of-done.md` | The standing bar every change clears (vs. per-task acceptance criteria) |
-| `egyptian-arabic-part.md` | Optional Egyptian Arabic section for issue and PR bodies and for spec and plan approvals, with the glossary term in brackets |
+| `egyptian-arabic-part.md` | Optional Egyptian Arabic section for issue and PR bodies and for approvals, ship decisions and interviews, with the glossary term in brackets |
 | `testing-patterns.md` | Test structure and patterns |
 | `security-checklist.md` | Security review checklist, staged-secret scans |
 | `performance-checklist.md` | Performance review checklist |

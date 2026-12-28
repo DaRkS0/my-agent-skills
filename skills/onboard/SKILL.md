@@ -1,6 +1,6 @@
 ---
 name: onboard
-description: Onboard onto an existing repository read-only — verified stack and command baseline, a module and auth map, documentation gaps, and proposed foundations for approval. Use "ar" to only turn on the Egyptian Arabic part of issues, PRs and spec or plan approvals for this repository, "ar words" to agree on the Arabic word of each glossary term, "ar off" to remove it
+description: Onboard onto an existing repository read-only — verified stack and command baseline, a module and auth map, documentation gaps, and proposed foundations for approval. Use "ar" to only turn on Egyptian Arabic in issues, PRs, approvals and interviews for this repository, "ar words" to agree on the Arabic word of each glossary term, "ar off" to remove it
 disable-model-invocation: true
 ---
 
@@ -17,12 +17,12 @@ When `$ARGUMENTS` is exactly `ar`, `ar off`, `ar words` or `ar words all`, do on
 3. **`ar off`:** remove that heading and its text, and nothing else.
 4. **Show the diff** and stop. Don't commit: offer `/pr`. Say that it works for others, and in new sessions, once it is merged into the default branch, and that each repository needs it once. After `ar`, say how many `GLOSSARY.md` terms have no `_Arabic_` line and offer `/onboard ar words`.
 
-In a repository the user does not own, don't edit: suggest typing `ar` with `/issue`, `/pr`, `/spec` or `/planner` instead.
+In a repository the user does not own, don't edit: suggest typing `ar` with the command instead (`/issue`, `/pr`, `/spec`, `/planner`, `/feature`, `/ship-check`).
 
 ```markdown
 ## Arabic in issues and PRs
 
-Start every issue and PR body with a short part in everyday Egyptian Arabic inside `<div dir="rtl">`, then the full English body. At the first mention of a domain term, write the Arabic word, then the exact `GLOSSARY.md` term in brackets: `المدرس (Teacher)`. Use the word on the term's `_Arabic_` line when it has one, and propose that line with every new term. At most 4 short lines, plus the options of a decision; an open decision comes first. When you ask for approval of a spec or plan, start that reply with the same kind of part, without the `<div>`; the spec and plan files stay English only. The Arabic adds nothing the English lacks. Full rules: `references/shared/egyptian-arabic-part.md` in the `issue` skill, when it is installed.
+Start every issue and PR body with a short part in everyday Egyptian Arabic inside `<div dir="rtl">`, then the full English body. At the first mention of a domain term, write the Arabic word, then the exact `GLOSSARY.md` term in brackets: `المدرس (Teacher)`. Use the word on the term's `_Arabic_` line when it has one, and propose that line with every new term. At most 4 short lines, plus the options of a decision; an open decision comes first. Start every reply that asks for approval of a spec or plan, or gives a ship decision, with the same kind of part, without the `<div>`. Hold requirement interviews in Egyptian Arabic, and show the final summary in English too. Saved specs, plans and notes stay English only. The Arabic adds nothing the English lacks. Full rules: `references/shared/egyptian-arabic-part.md` in the `issue` skill, when it is installed.
 ```
 
 ### Arabic words: `ar words`

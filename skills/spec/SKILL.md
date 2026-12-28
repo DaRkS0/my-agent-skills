@@ -24,4 +24,4 @@ Save the spec as `docs/specs/<feature>.md` (kebab-case feature slug; module spec
 
 **Delta spec** (the feature's spec exists and this request is a change to what it describes): do not overwrite it — write a delta spec at `docs/specs/<feature>-<change>.md` covering only the change, per the skill's Spec Evolution section, and confirm with the user before proceeding.
 
-**Arabic part.** With `ar`, or when the user's or the project's instructions ask for Arabic in specs, follow the [Egyptian Arabic part](references/shared/egyptian-arabic-part.md) in the reply that asks for approval of a spec, a delta spec or a capability map. The saved file stays English only. Otherwise don't load it.
+**Arabic part.** With `ar`, or when the user's or the project's instructions ask for Arabic, follow the [Egyptian Arabic part](references/shared/egyptian-arabic-part.md) in the reply that asks for approval of a spec, a delta spec or a capability map. The saved file stays English only. Otherwise don't load it.

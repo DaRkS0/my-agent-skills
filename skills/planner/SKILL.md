@@ -21,4 +21,4 @@ Save the plan and its task checklist to `.engineering/plans/<feature>.md`, using
 
 If `.engineering/plans/<feature>.md` already exists with unchecked tasks for different work, stop and ask before writing — never silently overwrite an incomplete plan.
 
-**Arabic part.** With `ar`, or when the user's or the project's instructions ask for Arabic in plans, follow the [Egyptian Arabic part](references/shared/egyptian-arabic-part.md) in the reply that presents the plan for review. The plan file stays English only. Otherwise don't load it.
+**Arabic part.** With `ar`, or when the user's or the project's instructions ask for Arabic, follow the [Egyptian Arabic part](references/shared/egyptian-arabic-part.md) in the reply that presents the plan for review. The plan file stays English only. Otherwise don't load it.
