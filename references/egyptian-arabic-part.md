@@ -12,7 +12,7 @@ Otherwise leave it out. A typed `en` turns it off for one run. In a repository t
 ## Rules
 
 1. **English first, then Arabic.** Finish the English body, then write the Arabic from it. It adds no fact, number, option or promise that the English lacks. When one changes later, change both.
-2. **Glossary term in brackets.** Read the root `GLOSSARY.md`. At the first mention of a term, write the Arabic word, then the exact glossary term in brackets: `المدرس (Teacher)`. After that, the Arabic word alone. A mention inside a longer name counts as the first one: `صفحة الدرجات (Mark)`.
+2. **Glossary term in brackets.** Read the root `GLOSSARY.md`. At the first mention of a term, write the Arabic word, then the exact glossary term in brackets: `المدرس (Teacher)`. After that, the Arabic word alone. A mention inside a longer name counts as the first one: `صفحة الدرجات (Mark)`. So does a plural, and so does one in the opening question or an option: `أغلب الطلبة (Student)`. Read the finished part from the top and put the brackets on the first one you meet, not a later one.
    - Use the word on the entry's `_Arabic_` line. Without that line, use an Arabic word given in the definition, then the word the product's Arabic screens show, then your own. Never use one listed under `_Avoid_`.
    - Tell the user in the reply, not in the body, which glossary terms had no `_Arabic_` line and the word you used, and point to `/onboard ar words`.
    - One Arabic word per term. If two terms would get the same word, such as **Grade** and **Mark**, pick two different words.
@@ -21,7 +21,7 @@ Otherwise leave it out. A typed `en` turns it off for one run. In a repository t
 4. **Short.** At most 4 lines of one or two short sentences each; the lines of a decision don't count. Leave file paths, commands and logs in the English part, and leave out a line that has nothing to say.
 5. **Start every line and table cell with an Arabic word.** The first word can decide the line's direction, so a line that starts with `Teacher` or `#42` can come out left to right. Write an issue or PR number after a Latin word (`issue #42`, `PR #42`): straight after an Arabic word it shows as `42#`. Keep the blank lines inside the `<div>`; without them the Markdown is not rendered.
 6. **An example instead of a description.** When a rule or a bug is hard to picture, show it in one sentence with an invented name: `مثلًا: أحمد في فصل 1/أ يشوف أسئلة فصل 1/ب`. Start it with `مثلًا`, so nobody takes it for a real report, and never use a real person. The same example must be in the English: add it there first.
-7. **What you need from the reader comes first.** When the English has an open decision, the first line is `محتاج ردك:` with the question and the letters. When it has none, leave the line out.
+7. **What you need from the reader comes first.** When the English has an open decision, the first line is `محتاج ردك:` with the question and the letters. When it has none, leave the line out. The one exception is a `NO-GO`, where the verdict comes first: see [Ship decision](#ship-decision).
 8. **Same option letters as the English**, written after an Arabic word: `اختيار A`. Then a reply of `A` means the same thing in both.
 
 ## Where it goes
@@ -87,31 +87,31 @@ Spec:
 
 **تخلص لما:** الطالب يسأل عن سؤال من اختبار مفتوح وياخد تلميح من غير الحل.
 
-Plan:
+Plan, with the review stops inside the `الشغل` line so it stays at 4 lines:
 
 ### بالعربي
 
 **محتاج ردك:** موافق نبدأ بالترتيب ده؟
 
-**الشغل:** 5 مهام على مرحلتين. الأول المعلم الذكي (Tutor) يعرف إن الاختبار (Quiz) لسه مفتوح، وبعدها يدّي تلميحات بس.
+**الشغل:** 5 مهام على مرحلتين. الأول المعلم الذكي (Tutor) يعرف إن الاختبار (Quiz) لسه مفتوح، وبعدها يدّي تلميحات بس. هنقف تراجع بعد المهمة 2 وبعد المهمة 5.
 
-**هنقف تراجع:** بعد المهمة 2، وبعد المهمة 5.
+**مش هنعمله دلوقتي:** تنبيه المدرس لما طالب يحاول ينسخ سؤال.
 
 **المخاطرة:** ممكن طالب بيذاكر عادي ياخد تلميح بدل الشرح.
 
 ## Ship decision
 
-At the top of the reply, above `## Ship Decision`, without the `<div>`. The verdict word stays `GO` or `NO-GO`, after an Arabic word. Start with `محتاج ردك:` only when there is a risk to accept or a choice to make; list several risks as lines under it, and they don't count toward the 4. Never make a verdict sound softer than the English, and name every blocker. A PR body in the same reply gets its own part, as in [PR](#pr).
+At the top of the reply, above `## Ship Decision`, without the `<div>`. The verdict word stays `GO` or `NO-GO`, after an Arabic word. On `GO`, start with `محتاج ردك:` when there is a risk to accept or a choice to make; list several risks as lines under it, and they don't count toward the 4. On `NO-GO`, start with the verdict and the blocker, and put any question for later after them: nobody should answer a small question before learning that the branch can't ship. Never make a verdict sound softer than the English, and name every blocker. A PR body in the same reply gets its own part, as in [PR](#pr).
 
 ### بالعربي
-
-**محتاج ردك:** تقبل ننزّل من غير تجربة على الموبايل؟ الأنسب نجرّب الأول، لأن أغلب الطلبة بيدخلوا منه.
 
 **القرار:** `NO-GO`، لسه ماينفعش ينزل.
 
 **اللي مانع:** الطالب (Student) يقدر يشوف درجة طالب تاني لو غيّر الرقم اللي في اللينك.
 
 **لو حصلت مشكلة:** نرجّع النسخة القديمة في 5 دقايق، ومفيش بيانات هتضيع.
+
+**محتاج ردك بعد التصليح:** ننزّل من غير تجربة على الموبايل؟ الأنسب نجرّب الأول، لأن أغلب الطلبة بيدخلوا منه.
 
 ## Interview
 
@@ -131,6 +131,6 @@ An interview is a conversation, so hold it in Egyptian Arabic instead of writing
 
 - [ ] Every fact, number, option and invented example in the Arabic is in the English, and anything not tested is still said
 - [ ] Every term in brackets matches `GLOSSARY.md` letter for letter, or is a screen or code name, and its Arabic word matches the `_Arabic_` line
-- [ ] It is 4 lines or fewer without the decision, and an open decision is the first line
+- [ ] It is 4 lines or fewer without the decision, and an open decision is the first line (on a `NO-GO`, the verdict is)
 - [ ] No saved spec, plan or intent file has an Arabic part
 - [ ] After publishing, the section reads right to left and the brackets sit next to their word
