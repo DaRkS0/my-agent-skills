@@ -1,6 +1,6 @@
-# 54 Scenarios: Field Guide
+# 55 Scenarios: Field Guide
 
-> **Scope:** A condensed, copy-paste companion to [The Complete Engineering Playbook: 20 Practical Scenarios](engineering-playbook-20-scenarios.md), plus 34 everyday operations (scenarios 21–54, Part G) that the full playbook doesn't cover. Each scenario is mapped to the **30 workflow skills**, the **17 command skills**, the **5 personas**, and the `prove-and-explain` modes (`full` / `focused` / `onboarding` / `audit` / `issue`). Where this guide and a skill disagree, the skill wins.
+> **Scope:** A condensed, copy-paste companion to [The Complete Engineering Playbook: 20 Practical Scenarios](engineering-playbook-20-scenarios.md), plus 35 everyday operations (scenarios 21–55, Part G) that the full playbook doesn't cover. Each scenario is mapped to the **30 workflow skills**, the **17 command skills**, the **5 personas**, and the `prove-and-explain` modes (`full` / `focused` / `onboarding` / `audit` / `issue`). Where this guide and a skill disagree, the skill wins.
 > **Designed for:** Quick lookup: pick your scenario, copy the prompt, follow the chain. For the reasoning behind each step, read the full playbook.
 > **Example stack:** SvelteKit 5 · TypeScript · Tailwind v4 · Node.js · Supabase Postgres · external AI · Capacitor (an LMS with scanned PDF textbooks, an AI student assistant, and subscriptions).
 
@@ -77,7 +77,8 @@ What are you facing?
     ├── "Make old code follow the new rules"   → S51 Unify the codebase  (focused / full)
     ├── "Adopt the skills on a legacy repo"    → S52 Brownfield rollout  (read-only → by Merge Danger)
     ├── "Write an issue / need a decision"     → S53 Issue + decisions   (short / issue)
-    └── "Let me see it before we build it"     → S54 Prototype and rate  (Define, no product code)
+    ├── "Let me see it before we build it"     → S54 Prototype and rate  (Define, no product code)
+    └── "I decide faster in Arabic"            → S55 Arabic approvals    (setup, once per repo)
 ```
 
 ---
@@ -99,7 +100,7 @@ What are you facing?
 | **`issue`** | Reporting a problem, asking for a decision | Plain summary, the problem shown with real evidence, then each decision with ups, downs and a recommendation. No code edits. |
 
 **Command shortcuts** (user-invoked command skills; use `/agent-skills:<name>` where a host has a built-in with the same name, e.g. `/review`):
-`/spec` → `spec-driven-development` · `/planner` → `planning-and-task-breakdown` · `/build` → `incremental-implementation` + `test-driven-development` + the skills on the task's `Skills` line · `/test` → TDD / Prove-It · `/review` → `code-review-and-quality` · `/code-simplify` → `code-simplification` · `/constraints` → `constraint-driven-development` · `/ship-check` → persona fan-out + go/no-go + evidence-backed PR body · `/pr` → open or update the PR (short body for a small change, `prove-and-explain` when it needs evidence or a choice) · `/issue` → write an issue (short, or full briefs when someone has to choose); `short` on either one, or on `/fix`, skips the evidence package · `/a11y` → `accessibility-auditor` · `/webperf` → `web-performance-auditor` · `/mutate` → `mutation-testing` (changed lines by default / `files` / `full` / `setup`) · `/onboard` → read-only first session · `/fix` → bug end to end · `/feature` → spec to PR body · `/retro` → look back at what shipped and propose a rule, check or eval for each repeated mistake (read-only)
+`/spec` → `spec-driven-development` · `/planner` → `planning-and-task-breakdown` · `/build` → `incremental-implementation` + `test-driven-development` + the skills on the task's `Skills` line · `/test` → TDD / Prove-It · `/review` → `code-review-and-quality` · `/code-simplify` → `code-simplification` · `/constraints` → `constraint-driven-development` · `/ship-check` → persona fan-out + go/no-go + evidence-backed PR body · `/pr` → open or update the PR (short body for a small change, `prove-and-explain` when it needs evidence or a choice) · `/issue` → write an issue (short, or full briefs when someone has to choose); `short` on either one, or on `/fix`, skips the evidence package · `/a11y` → `accessibility-auditor` · `/webperf` → `web-performance-auditor` · `/mutate` → `mutation-testing` (changed lines by default / `files` / `full` / `setup`) · `/onboard` → read-only first session with a repo map (`/onboard map` writes only the map, `/onboard ar` turns on Arabic) · `/fix` → bug end to end · `/feature` → spec to PR body · `/retro` → look back at what shipped and propose a rule, check or eval for each repeated mistake (read-only)
 
 **The 7 steps (`full`):**
 ```text
@@ -122,22 +123,29 @@ What are you facing?
 
 **Skill Chain:**
 ```text
-context-engineering ──► prove-and-explain (onboarding) ──► [then] focused mode for the bug
+/onboard: context-engineering ──► repo map ──► prove-and-explain (onboarding) ──► [then] /fix for the bug
 ```
 
 **Steps:**
 1. **Inspect manifests:** `package.json`, `svelte.config.*`, `tsconfig.json`, `supabase/`, `.github/workflows/`. This prevents `npm` vs `pnpm` and Svelte 4 vs 5 guesses.
 2. **Read the existing rules:** `AGENTS.md`, `CLAUDE.md`, `README`, `CONTRIBUTING`, `GLOSSARY`, `docs/adr/`, `.engineering/`.
 3. **Trace one vertical slice:** `+page.svelte` → `+page.server.ts` / `hooks.server.ts` → service → Supabase query and RLS.
-4. **Run tests, type-check, and lint read-only** to get a baseline (`PASS` / `FAIL` / `BLOCKED`).
-5. **Write an onboarding report** with stack, module map, auth flow, commands, and missing docs.
+4. **Run tests, type-check, and lint read-only** to get a baseline (`PASS` / `FAIL` / `NOT RUN`).
+5. **Get the repo map.** One row per area: where to start, how to test it, its conventions and pitfalls. `/onboard` always shows it and offers to save it to `.engineering/ARCHITECTURE.md`, with one pointer line in `AGENTS.md` or `CLAUDE.md`. Correct it before you merge it: an unread map is a guess.
+6. **Read the onboarding report:** stack, commands, repo map, auth map, gaps, and numbered proposals. Reply with the numbers you want.
+
+**Onboarded earlier and got no map?** Run `/onboard map`: it writes or refreshes only the map. After that `/planner`, `/fix`, `/feature` and PR packaging read the part for the area they touch.
 
 **Copy-Paste Prompt:**
+```text
+/onboard
+```
+or, without the command:
 ```text
 Use context-engineering and prove-and-explain in onboarding mode on this repo.
 Read-only: inventory the stack, existing agent rules, trace one request end-to-end
 (route → server → service → Supabase/RLS), and run the existing test/check/lint
-commands as a baseline. Write an onboarding report with file paths and a list of
+commands as a baseline. Write an onboarding report with a repo map, file paths and a list of
 missing docs/proposed invariants for my approval. Do not edit code yet.
 ```
 
@@ -145,7 +153,7 @@ missing docs/proposed invariants for my approval. Do not edit code yet.
 
 **Done Looks Like:**
 - Stack and command baseline (`PASS` / `FAIL` / `NOT RUN`)
-- Module and auth map with exact file paths
+- Repo map and auth map with exact file paths, the map saved once you corrected it
 - Missing docs and proposed invariants awaiting approval
 - Only *then* is the signup bug fixed in `focused` mode
 
@@ -336,7 +344,7 @@ No code.
 planning-and-task-breakdown (+ api-and-interface-design for the contract issue)
 ```
 
-**Steps:**
+**Steps:** (when `.engineering/ARCHITECTURE.md` exists, the plan starts from the map of the areas it touches)
 1. **Build the hierarchy:** Epic → Features (Access & Quota, Grounded Q&A, Chat UI) → Issues (sub-tasks only when an Issue needs 2–4 steps).
 2. **Freeze interfaces first:** Issue #1 = shared types/contracts + schema/RLS, then vertical slices (guarded endpoint → quota → chat drawer). Aim for about 100 lines per PR.
 3. **Draw the dependency graph:** `Blocked by #N` on every Issue, a Mermaid graph, and a file-ownership table showing what can run in parallel.
@@ -551,7 +559,7 @@ debugging-and-error-recovery + observability-and-instrumentation
 ```
 
 **Steps:**
-1. **Evidence first:** server logs, proxy/hosting timeouts, SSE termination, and the AI `finish_reason`. If the logs can't show this, **add `requestId`, `finish_reason`, and chunk count first.**
+1. **Evidence first:** server logs, proxy/hosting timeouts, SSE termination, and the AI `finish_reason`. If the logs can't show this, **add `requestId`, `finish_reason`, and chunk count first.** With a saved repo map, read the failing area's part first: entry file, dependencies, known pitfalls.
 2. **Falsifiable hypothesis → deterministic repro:** for example, a mocked SSE event split across packets (`data: {"delta":"Hel` + `lo"}\n\n`), as a failing test.
    **Commit that failing test on its own before the fix.** From then on the fix must not change it, and any change shows in the diff. With a guard hook, protect the test file until the fix is verified (Scenario 34).
 3. **Minimal fix:** for example, buffer partial lines with `TextDecoder({ stream: true })` and flush at the end. Don't touch unrelated prompt code.
@@ -845,7 +853,7 @@ and assign disjoint file ownership per track.
 
 # PART G — EVERYDAY OPERATIONS
 
-Scenarios 21–54 are the routine moves between the big scenarios above. They aren't in the full playbook; each one points to the skill that owns the rule.
+Scenarios 21–55 are the routine moves between the big scenarios above. They aren't in the full playbook; each one points to the skill that owns the rule.
 
 ## Scenario 21: Opening a Pull Request
 
@@ -1263,7 +1271,7 @@ tests on its own. Put the unfinished feature on its own branch.
 2. **It collects the history** read-only: reverts, fix commits, fix-forwards, hotspot files, merged PR review comments, bug issues and incident notes. A source it can't reach (no `gh` login, no tracker) is reported as `NOT RUN`, never guessed.
 3. **Only repeats count.** A finding seen at least twice becomes a proposal; a one-off goes to the appendix. A repeat that an existing rule already covers is reported as that rule failing, not as a new rule.
 4. **Each proposal gets one target and one rung** of the escalation ladder (rules-file line → skill → hook or lint), the lowest that works: a rule in `CODING_STANDARDS.md`, a change to `REVIEW.md`, a row in `CONSTRAINTS.md`, an invariant, a regression test or eval, a `DEC-*`, or, last, a line in the rules file.
-5. **It rates past AI review comments** (acted on vs dismissed) and flags noisy categories.
+5. **It rates past AI review comments** (acted on vs dismissed), flags noisy categories, and gives the regression rate: reverted ÷ merged PRs. Watch that number from one retro to the next.
 6. **You approve proposals one by one.** It writes only the ones you say yes to, each through its owning skill.
 
 **Copy-Paste Prompt:**
@@ -1338,8 +1346,8 @@ code-review-and-quality (reads REVIEW.md) ──► prove-and-explain (risk leve
 **Steps:**
 1. **Create root `REVIEW.md`** from the format in `references/knowledge-map.md` ("Review guide"): an owner and `Approved` date, the review passes, what counts as Important vs Nit, a nit cap, paths to skip, and what a human reviews at each risk level.
 2. **Keep it to how review is done.** It cites rule IDs from `CODING_STANDARDS.md` and rows from `CONSTRAINTS.md`; it never restates a rule or a number.
-3. **`/review` and the `code-reviewer` persona follow it:** they run its passes, skip its paths, keep to the nit cap (and say how many nits they dropped), and check the diff against the plan task in `.engineering/plans/<feature>.md`. Work beyond the task is a required finding. A ⚑ rule or a security finding is never skipped.
-4. **Agents only propose changes.** `/review` or `/retro` show the exact edit; it lands after a human yes. Without a `REVIEW.md`, review works as before.
+3. **`/review` and `/ship-check` follow it,** and so does `/feature`, which ends with `/ship-check`. `/ship-check` gives it to all three reviewers, your own versions included, and applies it again when it merges their reports. They run its passes, skip its paths, keep to the nit cap (and say how many nits they dropped), and check the diff against the plan task in `.engineering/plans/<feature>.md`. Work beyond the task is a required finding. A ⚑ rule or a security finding is never skipped.
+4. **Agents only propose changes.** `/review` or `/retro` show the exact edit; it lands after a human yes. `/pr` reads the risk levels: a change you call critical gets the full evidence however small it is, or a risk line with `/pr short`. Without a `REVIEW.md`, review works as before. A branch that edits `REVIEW.md` is still reviewed by the version on the base branch.
 
 **Copy-Paste Prompt:**
 ```text
@@ -1350,7 +1358,7 @@ CODING_STANDARDS.md and CONSTRAINTS.md instead of restating them. Name me as own
 show me the file before writing it.
 ```
 
-**Personas:** none (the `code-reviewer` persona follows the file once it exists). **Mode:** `focused`.
+**Personas:** none (the three `/ship-check` reviewers follow the file once it exists). **Mode:** `focused`.
 
 **Done Looks Like:**
 - One root `REVIEW.md` with an owner and an `Approved` date
@@ -1372,7 +1380,7 @@ using-agent-skills (find the phase) ──► one skill, or one end-to-end comma
 1. **Let the host route it.** Hosts that activate skills from their descriptions (Claude Code, Codex CLI) only need the task in plain words. Don't also paste `using-agent-skills` into an always-on rules file there: that makes two routers. On a host without native routing, load `using-agent-skills`, or wire `hooks/session-start.sh` into a SessionStart hook, which injects it.
 2. **Find the phase in the discovery tree.** "Something broke?" → `debugging-and-error-recovery`. "UI work?" → `frontend-ui-engineering`. "Have a spec, need tasks?" → `planning-and-task-breakdown`. When the task is non-trivial and has no spec, start with `spec-driven-development`.
 3. **Want the whole workflow? Use an end-to-end command** instead of chaining skills by hand:
-   - **`/onboard`**: read-only first pass over an unfamiliar repo (the billing module).
+   - **`/onboard`**: read-only first pass over an unfamiliar repo (the billing module). `/onboard map` when you only want the repo map.
    - **`/fix`**: bug → reproduction → proven root cause → regression test → minimal fix → PR body (the quiz timer). `/fix short <bug>` keeps the PR body brief.
    - **`/feature`**: idea or spec → spec → quality bar → plan → build → ship gate → PR body, with a human checkpoint after the spec and the plan (the highlight sharing).
    - **`/retro`**: read-only look back that proposes a rule, check or eval for each repeated mistake.
@@ -1886,7 +1894,7 @@ anything until I say yes.
 
 ## Scenario 50: Bringing a Project Up to a New Skill Version
 
-**Situation:** You updated the agent-skills pack. It now reads `GLOSSARY.md`, `CODING_STANDARDS.md` and `REVIEW.md`, states a risk level next to Merge Danger, ships `/retro` and a guard hook, and wants a one-page rules file. The LMS was set up for the old version.
+**Situation:** You updated the agent-skills pack. It now reads `GLOSSARY.md`, `CODING_STANDARDS.md` and `REVIEW.md`, states a risk level next to Merge Danger, ships `/retro`, a guard hook and a repo map, and wants a one-page rules file. The LMS was set up for the old version.
 
 **Skill Chain:**
 ```text
@@ -1896,7 +1904,7 @@ reinstall (README, your host's section) ──► /onboard (read-only: what's mi
 
 **Steps:**
 1. **Update the install** the way the README's section for your host describes, then check that the new command (`/retro`) shows up. Skills that were renamed need one more step, or the old copy stays next to the new one: see [Renamed skills](../getting-started.md#renamed-skills).
-2. **Run `/onboard` before changing anything.** It baselines tests, type-check, lint and build (`PASS` / `FAIL` / `NOT RUN`), lists records at legacy paths, and proposes missing foundations such as a first `GLOSSARY.md` or `CODING_STANDARDS.md` draft. It writes nothing without your yes.
+2. **Run `/onboard` before changing anything.** It baselines tests, type-check, lint and build (`PASS` / `FAIL` / `NOT RUN`), lists records at legacy paths, and proposes missing foundations such as a first `GLOSSARY.md`, `CODING_STANDARDS.md` or `REVIEW.md` draft, a "Verifying your work" block, or a guard hook when a rule needs one. It also shows a repo map. It writes nothing without your yes. Only missing the map? `/onboard map`.
 3. **Move legacy records first** (Scenarios 49 and 25), in their own PR, so later skills read one layout.
 4. **Refresh the rules file** (Scenario 24): about one page, a "Verifying your work" block, `/planner` in place of an old `/plan` or `/planer`, `prove-and-explain` in place of `anti-slop-engineering`, and a line moved up the ladder wherever a hook or lint rule now holds it.
 5. **Adopt the new pieces one at a time**, each in its own PR and each a gate that stays on: risk level in the PR body (`prove-and-explain` templates), `REVIEW.md` (Scenario 35), a guard hook for one or two rules with no exceptions (Scenario 34), affected-tests-only CI (Scenario 45), and a monthly `/retro` (Scenario 33). Loading everything at once is the "big bang" the adoption guide warns against.
@@ -1905,7 +1913,7 @@ reinstall (README, your host's section) ──► /onboard (read-only: what's mi
 ```text
 We just updated agent-skills. Run /onboard read-only and give me: the command baseline,
 records at legacy paths with move targets, rules-file lines the new context-engineering
-budget would cut, and which new pieces (risk level, REVIEW.md, guard hook, test impact
+budget would cut, and which new pieces (repo map, risk level, REVIEW.md, guard hook, test impact
 analysis, /retro) this repo lacks. Order them as separate small PRs. Change nothing yet.
 ```
 
@@ -1966,7 +1974,7 @@ Phase 1 context-engineering + code-review-and-quality (read-only value)
 ```
 
 **Steps** (from `docs/adoption-guide.md`, Path B):
-1. **Context first.** Write the rules file from the real conventions, including landmines ("don't touch `legacy/billing`"). Start reviewing incoming PRs with `code-review-and-quality`; it works on any codebase. Use `debugging-and-error-recovery` on the bugs you were fixing anyway.
+1. **Context first.** Write the rules file from the real conventions, including landmines ("don't touch `legacy/billing`"). Save the repo map with `/onboard map`; its pitfalls are where the workarounds go. Start reviewing incoming PRs with `code-review-and-quality`; it works on any codebase. Use `debugging-and-error-recovery` on the bugs you were fixing anyway.
 2. **Tests before change.** Characterization tests pin down what the code does today, right or wrong, only where change is planned. No characterization tests, no refactor.
 3. **New work gets the full lifecycle.** The spec's boundaries section says which legacy surface the feature may touch; new-to-old seams are designed contract-first (`api-and-interface-design`).
 4. **Pay down, deprecate, observe.** Shrink the old surface with `deprecation-and-migration`; add structured logs and metrics on the paths you actually debug.
@@ -2069,11 +2077,47 @@ give me the command that opens the review page.
 
 ---
 
+## Scenario 55: Approving in Arabic
+
+**Situation:** You decide what gets built, and you read Arabic faster than English. Specs, plans and ship decisions come in English, so you skim them, and that is where a wrong assumption gets through.
+
+**Skill Chain:**
+```text
+/onboard ar (once per repo) ──► /onboard ar words (agree on the words)
+──► /feature, /spec, /planner, /ship-check, /pr, /issue, interview-me: Arabic where you answer
+```
+
+**Steps:**
+1. **Turn it on once:** `/onboard ar` adds one block to `AGENTS.md` or `CLAUDE.md`. After it is merged, nobody types `ar` in that repo. An older block that names only issues and PRs already covers the rest. For one run without setup, type `ar` first: `/spec ar <feature>`.
+2. **Agree on the words:** `/onboard ar words` goes through `GLOSSARY.md` one section at a time and writes an `_Arabic_` line per term. Without it, the same term can get a different Arabic word each session.
+3. **Know where the Arabic is.** Issues and PRs open with a short Arabic part. A spec, a plan and a ship decision have it in the message that asks you, not in the saved file. `interview-me` asks in Arabic and shows the final summary in both languages.
+4. **Read the first line first.** `محتاج ردك` says what you are approving and the one assumption that matters most. A NO-GO starts with the verdict.
+5. **The English is the source.** The Arabic never adds a fact the English lacks. If the two disagree, stop and ask.
+6. **Turn it off:** `en` for one run, `/onboard ar off` for the repo.
+
+**Copy-Paste Prompt:**
+```text
+/onboard ar
+```
+then, once `GLOSSARY.md` exists (Scenario 43):
+```text
+/onboard ar words
+```
+
+**Personas:** none. **Mode:** setup only; a small docs PR.
+
+**Done Looks Like:**
+- One block in the rules file, merged into the default branch
+- The first mention of each term reads like `المدرس (Teacher)`, with the same Arabic word every time
+- You can approve or refuse a plan from its Arabic part without missing the main risk
+
+---
+
 ## Quick Index: Scenario → Skills → Command → Personas → Mode
 
 | # | Scenario | Key Skills | Command | Personas | Mode |
 |---|---|---|---|---|---|
-| 1 | Join a repo | `context-engineering`, `prove-and-explain` | — | — | `onboarding` |
+| 1 | Join a repo | `context-engineering`, `prove-and-explain` | `/onboard` (`map`) | — | `onboarding` |
 | 2 | Assess architecture | `code-review-and-quality` (+ security/perf/a11y) | `/review` | reviewer, security, test (+ perf, a11y) | Assessment |
 | 3 | Obsidian → Git + Issues | `documentation-and-adrs`, `context-engineering` | — | — | `onboarding` |
 | 4 | Conflicting docs | `doubt-driven-development`, `documentation-and-adrs` | — | — | `focused` |
@@ -2127,6 +2171,7 @@ give me the command that opens the review page.
 | 52 | Roll the skills out on an old codebase | `context-engineering`, `test-driven-development`, `deprecation-and-migration` | `/spec` → `/planner` → `/build` | reviewer (+ security) | read-only → by Merge Danger |
 | 53 | Write an issue that needs a decision | `prove-and-explain` (`issue` mode, when someone has to choose), `debugging-and-error-recovery` | `/issue` | — | short / `issue` |
 | 54 | See and rate a design before building it | `prototype`, then `spec-driven-development`, `frontend-ui-engineering` | — | — | Define |
+| 55 | Approve in Arabic | `interview-me`, `prove-and-explain` | `/onboard ar`, `/onboard ar words` | — | setup |
 
 ### Golden Rules
 - **Assessment never edits code.** Fixes come later, each in its own mode.

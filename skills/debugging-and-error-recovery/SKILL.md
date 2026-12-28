@@ -88,6 +88,8 @@ npm test -- specific-file --runInBand
 
 ### Step 2: Localize
 
+If `.engineering/ARCHITECTURE.md` (the repo map) exists, read the part for the failing area first: its entry file, what it depends on, and its known pitfalls. It says where to look; the code and the evidence say what is wrong.
+
 Narrow down WHERE the failure happens:
 
 ```

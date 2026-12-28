@@ -22,7 +22,7 @@ Treat `.engineering/` as an **opt-in** persistence layer rather than an automati
    - Reuse the repository's native decision records, `CONSTRAINTS.md`, and root glossary/standards files directly.
    - Publish a self-contained PR body with zero unsolicited `.engineering/` files committed and zero links to non-existent `.engineering/` paths.
 3. **In a repository the user owns:** write per-work records (decisions, intent, plans, artifacts, specs) at their knowledge-map paths. When the vault foundations exist (or the user opts in through `/onboard`):
-   - Start at `.engineering/INDEX.md` and progressively load only affected sections of `ARCHITECTURE.md`, root `GLOSSARY.md`, root `CODING_STANDARDS.md`, `invariants/registry.md`, and linked `decisions/DEC-*` notes.
+   - Start at `.engineering/INDEX.md` (when only the repo map was saved, at `ARCHITECTURE.md`) and progressively load only affected sections of `ARCHITECTURE.md`, root `GLOSSARY.md`, root `CODING_STANDARDS.md`, `invariants/registry.md`, and linked `decisions/DEC-*` notes.
    - Respect `.engineering/.gitignore`: some teams gitignore `changes/CHG-*.md` to keep per-change logs solely in Git/PR history while tracking durable `decisions/DEC-*` and `invariants/registry.md`.
    - Surface any conflict between the requested task and an active invariant, domain term, coding standard, or prior decision before writing implementation code.
 
@@ -119,6 +119,6 @@ Run `onboarding` mode only when a user explicitly asks to adopt `.engineering/` 
 1. **Inspect stack & boundaries:** Read package manifests, directory layout, build/test scripts, and CI workflows.
 2. **Inventory existing governance docs:** Locate `AGENTS.md`, `CLAUDE.md`, `CONSTRAINTS.md`, `CONTRIBUTING.md`, `GLOSSARY.md`, `CODING_STANDARDS.md`, and existing ADRs so `.engineering/INDEX.md` links directly to existing files instead of duplicating them.
 3. **Mine accessible review history:** Query recent PR comments (for example via `gh` when authenticated) to surface recurring review rules; if PR history is unavailable, report that clearly and derive candidates from repository configs and user input.
-4. **Draft vault foundations:** Propose `.engineering/.gitignore`, `INDEX.md`, `ARCHITECTURE.md`, `OWNERSHIP.md`, `invariants/registry.md` (every mined rule in `Proposed` status with provenance), and root `GLOSSARY.md` / `CODING_STANDARDS.md` when they do not exist yet (never copies under `.engineering/`).
+4. **Draft vault foundations:** Propose `.engineering/.gitignore`, `INDEX.md`, `ARCHITECTURE.md` (the repo map `/onboard` drafted; keep an existing one), `OWNERSHIP.md`, `invariants/registry.md` (every mined rule in `Proposed` status with provenance), and root `GLOSSARY.md` / `CODING_STANDARDS.md` when they do not exist yet (never copies under `.engineering/`).
 5. **Seed unsettled decisions & shadow checks:** Draft candidate `DEC-*` notes as `Status: Proposed` with `approval: agent-recommended`, and identify deterministic linter or AST checks ready for `Shadow` evaluation.
 6. **Pause for human sign-off:** Present the proposed files, candidate rule owners, and verification command inventory to the human team before marking any invariant `Active` or any decision `human-approved`.

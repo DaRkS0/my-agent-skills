@@ -6,7 +6,19 @@ Sources:
 - Article: "The AI-native SDLC playbook" https://claude.com/resources/articles/the-ai-native-sdlc-playbook
 
 ## Status (2026-12-20)
-Tasks 0–5 done, one commit each on `claude/wonderful-darwin-jhaefz`. DEC-001 was accepted by @DaRkS0 on 2026-12-25. "Later" is not started.
+Tasks 0–5 done, one commit each on `claude/wonderful-darwin-jhaefz`. DEC-001 was accepted by @DaRkS0 on 2026-12-25. "Later" is not started. Tasks 0–5 merged in PR #31 on 2026-12-25.
+
+### Follow-up (2026-12-28, PR #37)
+A check of how the merged tasks connect to the commands found these gaps, now closed:
+
+| Task | Gap | Fix |
+|---|---|---|
+| 0 | Nothing offered a first `REVIEW.md`; a repo had to know it could have one | `/onboard` proposes a draft when it is missing |
+| 1 | The repo map was advice in `context-engineering`; no command made it | `/onboard` always drafts it, `/onboard map` writes only the map |
+| 1 | No planning or debugging step read the map, and `prove-and-explain` missed it without an `INDEX.md` | `planning-and-task-breakdown`, `debugging-and-error-recovery` and `prove-and-explain` read it |
+| 1 | `/onboard` ran the commands but didn't offer the "Verifying your work" block | It proposes the block, filled with what ran |
+| 2, 5 | The regression rate was only an optional PR line | `/retro` reports it |
+| 3 | A new repo never heard about the guard hook | `/onboard` proposes one when a rule must never be broken |
 
 Company figures in these sources are the authors' claims, not verified evidence. Extend existing skills; anti-slop builds on the other skills and never overrides them. Each task is one small PR to DaRkS0/my-agent-skills main.
 

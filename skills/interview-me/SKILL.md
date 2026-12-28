@@ -35,6 +35,10 @@ Apply this skill when:
 
 This skill needs a live, responsive user. **Do not invoke in non-interactive contexts** like CI pipelines, scheduled runs, `/loop`, or autonomous-loop. If you're in one of those and the ask is underspecified, flag that as a blocker for the user instead of guessing.
 
+## Interview in Arabic
+
+When the user typed `ar`, writes in Arabic, or their or the project's instructions ask for Arabic, hold the interview in Egyptian Arabic, following the Interview section of the [Egyptian Arabic part](references/shared/egyptian-arabic-part.md). The steps, the one-question rule and the explicit yes stay the same; the restate also comes in English, and saved files stay English. A typed `en` turns it off. Otherwise don't load it.
+
 ## The Process
 
 ### Step 1: Hypothesize, with a confidence number
@@ -277,4 +281,5 @@ After applying interview-me:
 - [ ] The root `GLOSSARY.md` was read if present, every clash with it was asked about, and new terms were offered, not written without a yes
 - [ ] Existing decisions, specs and intent notes for the topic were read if present, and every conflict with an `Accepted` decision was asked about
 - [ ] The restate has a `Decisions` line, and the menu offered each one as a `Proposed` record
+- [ ] In an Arabic interview, the restate was shown in both languages before the yes, and saved files are in English
 - [ ] Picked menu items ran in order (intent, glossary, decisions, spec) with no extra yes per item; unpicked items were not done

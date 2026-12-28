@@ -1,6 +1,6 @@
 ---
 name: feature
-description: Build a feature end to end — spec, quality bar, plan, incremental build, ship gate, and an evidence-backed PR body
+description: Build a feature end to end — spec, quality bar, plan, incremental build, ship gate, and an evidence-backed PR body. Add "auto" to build the whole plan after one approval, or "ar" to get the questions, approvals and PR body in Egyptian Arabic too
 disable-model-invocation: true
 ---
 
@@ -8,7 +8,9 @@ disable-model-invocation: true
 
 Those four commands are user-only: the agent can't invoke them. At each step below, **read the linked command file and follow it**, invoking the skills it names. If the file isn't there (only some skills were installed), follow the workflow skill named beside it and tell the user which command's rules were skipped.
 
-`$ARGUMENTS` is the feature: a one-line idea, an issue number or URL, or the path of an existing spec. Add `auto` to build the whole plan after one approval, as `/build auto` does.
+`$ARGUMENTS` is the feature: a one-line idea, an issue number or URL, or the path of an existing spec. Add `auto` to build the whole plan after one approval, as `/build auto` does. Add `ar` to get Egyptian Arabic at every point that needs the user; `en` leaves it out when it is on by default. They combine, and neither is part of the feature.
+
+**Arabic part.** With `ar`, or when the user's or the project's instructions ask for Arabic, follow the [Egyptian Arabic part](references/shared/egyptian-arabic-part.md) in every step: the interview, the spec and plan approvals, the ship decision and the PR body. Treat `ar` or `en` as typed for each command file you read below. When Step 4 stops to ask something, put the question in Arabic first, then in English. Otherwise don't load it.
 
 ## Step 1 — Spec
 

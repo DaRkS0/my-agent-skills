@@ -33,7 +33,7 @@ Every record path follows the [knowledge map](references/shared/knowledge-map.md
 
 - **A repository the user does not own** (external OSS contributions): Keep working notes in untracked session scratch context, reconcile directly with that repo's own conventions (`CONSTRAINTS.md`, its decision records, `GLOSSARY.md`, `CODING_STANDARDS.md`, `AGENTS.md`, `CLAUDE.md`), and publish a self-contained PR body with zero `.engineering/` files and zero `.engineering/` links.
 - **A repository the user owns without vault foundations:** write per-work records at their map paths, link root `GLOSSARY.md` / `CODING_STANDARDS.md`, and leave the foundations to `/onboard`.
-- **When `.engineering/` is present:** Retrieve context progressively starting at `.engineering/INDEX.md`, and respect `.engineering/.gitignore` — teams may gitignore `changes/CHG-*.md` when they prefer Git/PR history for per-change logs while tracking durable `decisions/DEC-*` and `invariants/registry.md`.
+- **When `.engineering/` is present:** Retrieve context progressively starting at `.engineering/INDEX.md` (or at whichever of its files exist), and respect `.engineering/.gitignore` — teams may gitignore `changes/CHG-*.md` when they prefer Git/PR history for per-change logs while tracking durable `decisions/DEC-*` and `invariants/registry.md`.
 
 ### Mode Selection
 
@@ -61,7 +61,7 @@ Pick the lightest mode that matches the change's blast radius:
 
 Inspect package manifests, verification scripts, and existing governance docs before writing records or PR prose:
 1. Locate existing quality bars (`CONSTRAINTS.md`), decision records (`.engineering/decisions/`, or a legacy location from the knowledge map — read it and offer the move-only reorganization; move nothing without the user's yes), domain terms (`GLOSSARY.md`), and coding standards (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, `AGENTS.md`, `CLAUDE.md`).
-2. If `.engineering/INDEX.md` exists, load it and follow only links touching the active subsystem (`ARCHITECTURE.md`, `invariants/registry.md`, relevant `decisions/DEC-*`), checking `## Status` and `superseded_by` lineage.
+2. If `.engineering/INDEX.md` exists, load it and follow only links touching the active subsystem (`ARCHITECTURE.md`, `invariants/registry.md`, relevant `decisions/DEC-*`), checking `## Status` and `superseded_by` lineage. Without an `INDEX.md`, still read the affected part of `.engineering/ARCHITECTURE.md` when it exists: the repo map can be saved alone.
 3. Surface any conflict with an active invariant, domain term, coding standard, or settled decision to the user before proceeding.
 4. Select `focused`, `full`, `onboarding`, `audit`, or `issue` mode.
 
@@ -111,7 +111,7 @@ See `references/workflow-protocols.md#6-debate--own--human-decisions--stewardshi
 
 ### Step 6: Own & Publish Proportional PR Body
 
-1. **Vault hygiene (only when `.engineering/` is active):** Confirm every `Active` invariant and `Accepted Risk` names a human owner in `.engineering/OWNERSHIP.md`, update `INDEX.md` or `ARCHITECTURE.md` only when structural boundaries, active invariants, or durable decisions changed, and keep individual `CHG-*` entries out of `INDEX.md`.
+1. **Vault hygiene (only when `.engineering/` is active):** Confirm every `Active` invariant and `Accepted Risk` names a human owner in `.engineering/OWNERSHIP.md`, update `INDEX.md` or `ARCHITECTURE.md`, where they exist, only when structural boundaries, active invariants, or durable decisions changed, and keep individual `CHG-*` entries out of `INDEX.md`.
 2. **Publish PR body:** State `Merge Danger` (door + blast radius) and the risk level in every PR body, then emit `Template 3A` (`focused` mode) or `Template 3B` (`full` mode) from `references/record-templates.md`, converting any internal `[[wikilinks]]` into clickable relative Markdown links to tracked repository files.
 
 ## Writing an Issue

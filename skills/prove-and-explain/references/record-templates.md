@@ -19,7 +19,7 @@ Templates for proportional pull request bodies (`Template 3A` for `focused` chan
 .engineering/
 ├── .gitignore                           # Ignores .obsidian/workspace*, artifacts/, and optionally changes/CHG-*.md
 ├── INDEX.md                             # Navigation map: architecture, glossary, standards, ownership, invariants, decisions
-├── ARCHITECTURE.md                      # Module boundaries and critical data flows referencing real source paths
+├── ARCHITECTURE.md                      # Repo map: areas, entry files, commands, pitfalls, and how a request flows
 ├── OWNERSHIP.md                         # Named human owners for domains, invariants, and accepted risks
 ├── decisions/
 │   └── DEC-001-timeout-policy.md        # Durable decisions superseded in place via `## Status` + `superseded_by`
@@ -65,7 +65,7 @@ updated: <YYYY-MM-DD>
 Entry map for progressive retrieval. Follow only links relevant to the active task; keep individual `CHG-*` notes in `changes/` out of this index so parallel branches merge cleanly.
 
 ## Core Maps
-- [[ARCHITECTURE]] — System boundaries, module map, and critical data flows
+- [[ARCHITECTURE]] — Repo map: areas, entry files, commands, pitfalls, and how a request flows
 - [GLOSSARY.md](../GLOSSARY.md) — Canonical domain terms (repository root)
 - [CODING_STANDARDS.md](../CODING_STANDARDS.md) — Coding conventions (repository root; quality bar in [CONSTRAINTS.md](../CONSTRAINTS.md))
 - [[OWNERSHIP]] — Human owners for domains, invariants, and risk sign-off
@@ -338,7 +338,9 @@ updated: <YYYY-MM-DD>
 | INV-002 | Tenant-scoped queries | Queries scope reads and writes to the authenticated tenant | `src/db/**` | Integration suite + AST rule | Incident #19 | @owner | Blocker | Shadow |
 ```
 
-**`.engineering/OWNERSHIP.md` & `.engineering/ARCHITECTURE.md`:**
+**`.engineering/ARCHITECTURE.md`:** the repo map that `/onboard` drafts, in that command's format. If it already exists, keep it and link it from `INDEX.md`; never write a second one.
+
+**`.engineering/OWNERSHIP.md`:**
 ```markdown
 ---
 id: OWNERSHIP
