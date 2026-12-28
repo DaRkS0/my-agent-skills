@@ -73,6 +73,8 @@ The file stays English only: agents read it again for every task, and its checkb
 
 The first line is always `محتاج ردك:`, because the reader has to approve. When there are open questions, ask them there with their letters and your recommendation, as in the issue example, and use the same letters in the English summary. Say what is left out of this version: that is what a reader most often misses.
 
+Approving also accepts your assumptions. When one of them, if wrong, would change the size or direction of the work, or the English calls it important, put it in the `محتاج ردك:` line too: `موافق على المواصفات دي؟ إحنا مفترضين إن الاختبار ليه وقت محدد من الأول، ولو لأ الشغل هيكبر.` Do the same with a plan's main risk, in its `المخاطرة` line. Someone who reads only the Arabic must not approve something they were not told.
+
 Spec:
 
 ### بالعربي
