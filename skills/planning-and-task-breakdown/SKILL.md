@@ -26,6 +26,7 @@ Decompose work into small, verifiable tasks with explicit acceptance criteria. G
 Before writing any code, operate in read-only mode:
 
 - Read the spec and relevant codebase sections
+- If `.engineering/ARCHITECTURE.md` (the repo map) exists, read the parts for the areas this work touches first, and carry their conventions and pitfalls into the tasks. Where the map and the code disagree, the code wins: say so
 - Identify existing patterns and conventions
 - Map dependencies between components
 - Note risks and unknowns

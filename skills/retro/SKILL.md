@@ -20,6 +20,8 @@ Gather each source below for the window. When a source is not available (no `gh`
 - **Issues:** bugs opened or closed in the window (`gh api "repos/<owner>/<repo>/issues?state=all&labels=bug&since=<date>&per_page=100"`).
 - **Incident notes:** postmortems, runbook updates under `docs/runbooks/`, and change records under `.engineering/changes/` when they exist.
 
+Also work out the **regression rate** (reverted ÷ merged PRs in the window), counted as the "Regression rate" line of the `prove-and-explain` PR template says. Without the host's PR list, write `NOT RUN (<reason>)`.
+
 ## Step 2 — Find what recurs
 
 Invoke the agent-skills:prove-and-explain skill and run steps 1–5 of its review-mining pipeline (Mine → Extract → Classify → Reduce & Merge → Distill, in its workflow protocols) over what Step 1 collected. Promotion (its step 6) happens only after the user approves a proposal.
@@ -67,6 +69,8 @@ Write the report below. Every proposal carries its exact text, its target file, 
 | Merged PRs (review comments) | <n> (<n>) | |
 | Issues | <n> | NOT RUN (<reason>) when unavailable |
 | Incident notes | <n> | |
+
+**Regression rate:** <reverted> ÷ <merged PRs> = <percent>, or NOT RUN (<reason>)
 
 ### Hotspots
 | File | Fixes + reverts |

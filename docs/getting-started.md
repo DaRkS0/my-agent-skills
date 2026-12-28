@@ -186,8 +186,8 @@ The 17 lifecycle commands ship under `skills/` as user-invoked skills (`disable-
 | `/mutate` | mutation-testing (kill-rate gate with HTML + JSON reports; `files`, `full`, `setup`) |
 | `/onboard ar` | none: adds the "Arabic in issues and PRs" block to `AGENTS.md` or `CLAUDE.md`, once per repository (`ar off` removes it). After that, issues, PRs, approvals, ship decisions and interviews use Arabic without typing `ar` |
 | `/onboard ar words` | none: a session to agree on the Arabic word of each `GLOSSARY.md` term, a section at a time |
-| `/onboard` | context-engineering → prove-and-explain `onboarding` mode (read-only first session in an unfamiliar repo; ends with a repo map you can save) |
-| `/onboard map` | context-engineering: only writes or refreshes the repo map in `.engineering/ARCHITECTURE.md` |
+| `/onboard` | context-engineering → prove-and-explain `onboarding` mode (read-only first session in an unfamiliar repo; ends with a repo map you can save, and proposes a missing "Verifying your work" block, `REVIEW.md` or guard hook) |
+| `/onboard map` | context-engineering: only writes or refreshes the repo map in `.engineering/ARCHITECTURE.md`, which `/planner`, `/fix`, `/feature` and PR packaging read |
 | `/fix` | debugging-and-error-recovery → test-driven-development (Prove-It) → prove-and-explain (bug → review-ready PR; `short` writes a brief body without it) |
 | `/feature` | `/spec` → `CONSTRAINTS.md` → `/planner` → `/build` → `/ship-check` → prove-and-explain (idea → review-ready PR) |
 | `/retro` | git history, merged PR reviews and issues → prove-and-explain review mining → proposed rules, checks and evals (read-only until approved) |

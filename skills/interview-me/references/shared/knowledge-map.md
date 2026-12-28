@@ -24,7 +24,7 @@ repo-root/
 └── .engineering/
     ├── .gitignore                     # ignores artifacts/ and Obsidian workspace state
     ├── INDEX.md                       # navigation; links root files, never copies them
-    ├── ARCHITECTURE.md
+    ├── ARCHITECTURE.md                # repo map: areas, commands, conventions, pitfalls
     ├── OWNERSHIP.md
     ├── decisions/DEC-NNN-<slug>.md    # ADRs, superseded in place, never deleted
     ├── invariants/registry.md         # + optional INV-NNN-<slug>.md
@@ -46,7 +46,7 @@ repo-root/
 | Idea one-pager | `.engineering/ideas/<idea>.md` | `idea-refine` |
 | Intent | `.engineering/intent/<topic>.md` | `interview-me` |
 | Decision (ADR) | `.engineering/decisions/DEC-NNN-<slug>.md` | `documentation-and-adrs` |
-| Repo map | `.engineering/ARCHITECTURE.md` | `/onboard` drafts it, the owner corrects it; `prove-and-explain` updates it when structure changes |
+| Repo map | `.engineering/ARCHITECTURE.md` | `/onboard` drafts it, the owner corrects it; `prove-and-explain` updates it when structure changes (see [Repo map](#repo-map)) |
 | Invariants | `.engineering/invariants/registry.md` | `prove-and-explain` (`onboarding`) |
 | Change record | `.engineering/changes/CHG-YYYYMMDD-<slug>.md` | `prove-and-explain` |
 | Evidence | `.engineering/artifacts/<pr-or-issue>/` | `prove-and-explain`, `browser-testing-with-devtools`, `mutation-testing` (copies of `reports/mutation/`) |
@@ -64,8 +64,23 @@ repo-root/
 2. **Legacy reads, move offer.** If a record exists at a legacy path (table below), read it for context, then offer a move-only reorganization: `git mv` to the Option A path and filename, contents unchanged. Move nothing without the user's yes.
 3. **Opt-in split.** Per-work records (`ideas/`, `intent/`, `plans/`, `decisions/`, `artifacts/`, specs) are written in any repository the user owns. The first write to `.engineering/artifacts/` makes sure `.engineering/.gitignore` lists `artifacts/`, creating the file if needed, and commits that file with the change, so evidence never shows up as untracked files. Vault foundations (`INDEX.md`, `ARCHITECTURE.md`, `OWNERSHIP.md`, `invariants/`, `changes/`) appear only after the repository opts in through `/onboard`. The repo map (`ARCHITECTURE.md`) can be saved alone: by picking it in `/onboard`, or with `/onboard map`.
 4. **External OSS: leave no trace.** When contributing to a repository the user does not own, keep notes in session scratch, publish a self-contained PR body, and commit no `.engineering/` files.
-5. **Progressive loading.** Read `.engineering/INDEX.md` → `GLOSSARY.md` → `CODING_STANDARDS.md` → only the affected `DEC-*` / `INV-*`. Never bulk-load.
+5. **Progressive loading.** Read `.engineering/INDEX.md` → the affected part of `ARCHITECTURE.md` → `GLOSSARY.md` → `CODING_STANDARDS.md` → only the affected `DEC-*` / `INV-*`. Skip a file that doesn't exist and go on to the next; a missing `INDEX.md` doesn't mean the others are missing. Never bulk-load.
 6. **Task state.** The plan file's `## Task List` checklist is the task list. If `AGENTS.md` names an issue tracker, that section lists tracker links instead; never keep both. A ticked box means its check passed: tick plan and spec boxes only by "Keep the Boxes True" in `planning-and-task-breakdown`, which also covers boxes in a tracker item.
+
+## Repo map
+
+`.engineering/ARCHITECTURE.md` says which areas the repository has, and for each one where to start, how to test it, its conventions and its pitfalls. It can exist without `INDEX.md`.
+
+| Skill | Reads | Writes |
+|---|---|---|
+| `/onboard`, `/onboard map` | yes | yes: drafts or refreshes it, after a yes or when `map` was typed |
+| `planning-and-task-breakdown` | yes: before slicing the work | no |
+| `debugging-and-error-recovery` | yes: when narrowing down where a bug is | no |
+| `prove-and-explain` | yes | yes: when the change moved an area, its entry point or its commands |
+
+1. **Read only the parts for the areas you touch,** and only when the file exists.
+2. **The code wins.** The map says where to look, not what is true: open the files it names. When it is wrong, tell the user and suggest `/onboard map`.
+3. **One map.** Keep a person's corrections when refreshing it, and never start a second one elsewhere.
 
 ## Glossary
 
@@ -159,6 +174,7 @@ Root `REVIEW.md` says how review is done in this repository. It cites rule IDs f
 | `code-review-and-quality` | yes: before every review | yes: a pass, skip path or cap change when the review shows one is wrong |
 | `prove-and-explain` | yes: its risk levels set what a human reviews | no |
 | `/retro` | yes | yes: tuning from how past review findings were acted on |
+| `/onboard` | yes | yes: a first draft, only when the file is missing |
 
 1. **Read only the root file, only when it exists.** Without it, review follows `code-review-and-quality` as written.
 2. **Change it only after a yes.** Agents never edit the file on their own. Show the exact change, ask, then write it and update the `Approved` date. If `REVIEW.md` does not exist, offer to create it at the root.

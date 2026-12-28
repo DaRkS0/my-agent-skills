@@ -98,6 +98,10 @@ Invoke the agent-skills:prove-and-explain skill in `onboarding` mode to propose 
 - Apart from the repo map, which has its own yes, write nothing into the repository unless the user explicitly opts in to the `.engineering/` vault foundations (`INDEX.md`, `ARCHITECTURE.md`, `OWNERSHIP.md`, `invariants/`, `changes/`), at the paths in the [knowledge map](references/shared/knowledge-map.md). Domain terms and standards stay in root `GLOSSARY.md` and `CODING_STANDARDS.md`.
 - List any records found at legacy locations from the knowledge map and offer the move-only reorganization. Move nothing without the user's yes.
 - If there is no `CONSTRAINTS.md`, suggest `/constraints` instead of inventing thresholds.
+- **Agent setup.** Propose what is missing, each as its own numbered choice, with the exact text:
+  - A "Verifying your work" block in the rules file, filled with the commands that really ran in Step 3 (agent-skills:context-engineering).
+  - A root `REVIEW.md` in the knowledge map's [review guide](references/shared/knowledge-map.md#review-guide) format, for the tech lead to own. Fill it from what past reviews and CI already show; leave the owner as a question.
+  - A guard hook, only when the documents or the history name a rule that must never be broken (agent-skills:constraint-driven-development, "Hooks for rules with no exceptions"). The user installs it.
 
 ## Output
 
@@ -122,7 +126,7 @@ Invoke the agent-skills:prove-and-explain skill in `onboarding` mode to propose 
 - <missing or contradicted documentation, with the evidence>
 
 ### Proposed foundations (awaiting approval)
-- <Proposed invariants, ownership, docs>
+- <Proposed invariants, ownership, docs, agent setup>
 
 ### Your choice
 Reply with numbers (e.g. "1 2"), "all", or "none".
