@@ -21,7 +21,7 @@ How the three end-to-end commands chain the others (boxes with ✋ wait for your
 ```mermaid
 flowchart LR
   subgraph onboard["/onboard (read-only)"]
-    o1[inventory] --> o2[trace one request] --> o3[baseline commands] --> o4["onboarding proposals ✋"]
+    o1[inventory] --> o2[trace one request] --> o3[baseline commands] --> o5[repo map] --> o4["onboarding proposals ✋"]
   end
   subgraph fix["/fix"]
     f1[reproduce + root cause] --> f2[failing regression test] --> f3[minimal fix] --> f4[Merge Danger] --> f5[evidence-backed PR body]
@@ -134,7 +134,8 @@ These set `disable-model-invocation: true`, so they run only when you type them.
 | `/a11y` | `accessibility-auditor` persona |
 | `/webperf` | `web-performance-auditor` persona |
 | `/mutate` | `mutation-testing`: kill-rate gate on changed lines; `files` for whole changed files, `full` for the whole project, `setup` to add Stryker |
-| `/onboard` | Read-only first session in an unfamiliar repo: `context-engineering` inventory → trace one request end to end → baseline the test/type-check/lint/build commands (`PASS` / `FAIL` / `NOT RUN`) → `prove-and-explain` `onboarding` proposals; writes nothing without approval |
+| `/onboard` | Read-only first session in an unfamiliar repo: `context-engineering` inventory → trace one request end to end → baseline the test/type-check/lint/build commands (`PASS` / `FAIL` / `NOT RUN`) → repo map → `prove-and-explain` `onboarding` proposals; writes nothing without approval |
+| `/onboard map` | Only writes or refreshes the repo map: `.engineering/ARCHITECTURE.md`, plus one pointer line in `AGENTS.md` or `CLAUDE.md` |
 | `/onboard ar` | Setup only: adds a block to `AGENTS.md` or `CLAUDE.md` so issues, PRs, approvals, ship decisions and interviews in that repository get Egyptian Arabic without typing `ar`; an older block that names only issues and PRs covers them too; `ar off` removes it. `ar words` is a session that agrees on one Arabic word per `GLOSSARY.md` term and writes it as an `_Arabic_` line |
 | `/fix` | `debugging-and-error-recovery` root cause → failing regression test (`test-driven-development`) → minimal fix → Merge Danger → `prove-and-explain` PR body, or a short one with `/fix short`. Stops and points to `/feature` when the fix needs a redesign |
 | `/feature` | `/spec` (with `interview-me` / `idea-refine` when vague) → **approve** → `CONSTRAINTS.md` → `/planner` → **approve** → `/build` → `/ship-check` → `prove-and-explain` PR body (`full` by default). Reads the four command files, because the agent can't invoke user-only commands. `ar` carries Egyptian Arabic through every step |

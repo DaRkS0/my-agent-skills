@@ -46,6 +46,7 @@ repo-root/
 | Idea one-pager | `.engineering/ideas/<idea>.md` | `idea-refine` |
 | Intent | `.engineering/intent/<topic>.md` | `interview-me` |
 | Decision (ADR) | `.engineering/decisions/DEC-NNN-<slug>.md` | `documentation-and-adrs` |
+| Repo map | `.engineering/ARCHITECTURE.md` | `/onboard` drafts it, the owner corrects it; `prove-and-explain` updates it when structure changes |
 | Invariants | `.engineering/invariants/registry.md` | `prove-and-explain` (`onboarding`) |
 | Change record | `.engineering/changes/CHG-YYYYMMDD-<slug>.md` | `prove-and-explain` |
 | Evidence | `.engineering/artifacts/<pr-or-issue>/` | `prove-and-explain`, `browser-testing-with-devtools`, `mutation-testing` (copies of `reports/mutation/`) |
@@ -61,7 +62,7 @@ repo-root/
 
 1. **Strict writes.** Write a record only to its path above. Never fall back to "wherever this repo already keeps them".
 2. **Legacy reads, move offer.** If a record exists at a legacy path (table below), read it for context, then offer a move-only reorganization: `git mv` to the Option A path and filename, contents unchanged. Move nothing without the user's yes.
-3. **Opt-in split.** Per-work records (`ideas/`, `intent/`, `plans/`, `decisions/`, `artifacts/`, specs) are written in any repository the user owns. The first write to `.engineering/artifacts/` makes sure `.engineering/.gitignore` lists `artifacts/`, creating the file if needed, and commits that file with the change, so evidence never shows up as untracked files. Vault foundations (`INDEX.md`, `ARCHITECTURE.md`, `OWNERSHIP.md`, `invariants/`, `changes/`) appear only after the repository opts in through `/onboard`.
+3. **Opt-in split.** Per-work records (`ideas/`, `intent/`, `plans/`, `decisions/`, `artifacts/`, specs) are written in any repository the user owns. The first write to `.engineering/artifacts/` makes sure `.engineering/.gitignore` lists `artifacts/`, creating the file if needed, and commits that file with the change, so evidence never shows up as untracked files. Vault foundations (`INDEX.md`, `ARCHITECTURE.md`, `OWNERSHIP.md`, `invariants/`, `changes/`) appear only after the repository opts in through `/onboard`. The repo map (`ARCHITECTURE.md`) can be saved alone: by picking it in `/onboard`, or with `/onboard map`.
 4. **External OSS: leave no trace.** When contributing to a repository the user does not own, keep notes in session scratch, publish a self-contained PR body, and commit no `.engineering/` files.
 5. **Progressive loading.** Read `.engineering/INDEX.md` → `GLOSSARY.md` → `CODING_STANDARDS.md` → only the affected `DEC-*` / `INV-*`. Never bulk-load.
 6. **Task state.** The plan file's `## Task List` checklist is the task list. If `AGENTS.md` names an issue tracker, that section lists tracker links instead; never keep both. A ticked box means its check passed: tick plan and spec boxes only by "Keep the Boxes True" in `planning-and-task-breakdown`, which also covers boxes in a tracker item.

@@ -1,12 +1,16 @@
 ---
 name: onboard
-description: Onboard onto an existing repository read-only — verified stack and command baseline, a module and auth map, documentation gaps, and proposed foundations for approval. Use "ar" to only turn on Egyptian Arabic in issues, PRs, approvals and interviews for this repository, "ar words" to agree on the Arabic word of each glossary term, "ar off" to remove it
+description: Onboard onto an existing repository read-only — verified stack and command baseline, a repo map, an auth map, documentation gaps, and proposed foundations for approval. Use "map" to only write or refresh the repo map, "ar" to only turn on Egyptian Arabic in issues, PRs, approvals and interviews for this repository, "ar words" to agree on the Arabic word of each glossary term, "ar off" to remove it
 disable-model-invocation: true
 ---
 
 `/onboard` is for the first session in a repository you don't know yet. It is **read-only**: it builds an accurate picture of the repository and proposes foundations, and it changes no application code. Fix bugs and build features afterwards with `/fix` and `/feature`.
 
 `$ARGUMENTS` can name a focus area (for example `auth` or `billing`) or the first task you were asked to do. If it names a task, onboard first and then hand off to the right command. Do not start the task before the report exists.
+
+## Map only: `map`
+
+When `$ARGUMENTS` is exactly `map`, do Step 1, the commands of Step 3, and Step 4, then **save the map** as Step 4 describes. Typing it is the go-ahead for that file and its pointer line, and for nothing else. Skip the other steps and the full report: show the diff, list what the owner should check, and stop. Don't commit: offer `/pr`.
 
 ## Setup only: `ar`
 
@@ -57,11 +61,41 @@ Run the repository's existing test, type-check, lint, and build commands without
 
 Pre-existing failures are baseline facts, not tasks. Do not fix them here.
 
-## Step 4 — Propose foundations
+## Step 4 — Draft the repo map
+
+Always do this, and always show the map in the report: it is what the next session reads instead of exploring again. Follow "Repo map for larger codebases" in agent-skills:context-engineering. A small repository gets a short map, not none.
+
+```markdown
+# Repo Map
+
+Drafted by an agent on `<short-sha>`. Not reviewed by an owner yet.
+
+| Area | Path | What it does | Test / build |
+|---|---|---|---|
+| <area> | `<path>/` | <one line> | `<command>` |
+
+## <Area>
+- **Start here:** `<entry file>`
+- **Depends on:** <other areas, or "none">
+- **Conventions:** <what a reader would get wrong, with the file that shows it>
+- **Pitfalls:** <known traps, with the evidence, or leave the line out>
+
+## How a request flows
+<the slice from Step 2, with file paths>
+```
+
+One row per area the repository really has, every path checked to exist, and only commands found in the repository. Mark a guess `(to confirm)`. With `map`, leave out the flow section unless Step 2 already ran.
+
+**Save the map** only after a yes, or when the user typed `map`, and never in a repository they don't own:
+
+1. Write it to `.engineering/ARCHITECTURE.md`. If that file exists, update it in place: keep what a person wrote, change only what the code shows is wrong, and show the diff.
+2. Add one line to root `AGENTS.md`, else `CLAUDE.md`, so agents find it: `Repo map: .engineering/ARCHITECTURE.md. Read the part for the area you work in.` Skip it when a pointer is already there. With neither file, create `CLAUDE.md` with that line.
+
+## Step 5 — Propose foundations
 
 Invoke the agent-skills:prove-and-explain skill in `onboarding` mode to propose foundations: `Proposed` invariants drawn from what the code and review history already enforce, a human ownership map, and the documents that are missing.
 
-- Write nothing into the repository unless the user explicitly opts in to the `.engineering/` vault foundations (`INDEX.md`, `ARCHITECTURE.md`, `OWNERSHIP.md`, `invariants/`, `changes/`), at the paths in the [knowledge map](references/shared/knowledge-map.md). Domain terms and standards stay in root `GLOSSARY.md` and `CODING_STANDARDS.md`.
+- Apart from the repo map, which has its own yes, write nothing into the repository unless the user explicitly opts in to the `.engineering/` vault foundations (`INDEX.md`, `ARCHITECTURE.md`, `OWNERSHIP.md`, `invariants/`, `changes/`), at the paths in the [knowledge map](references/shared/knowledge-map.md). Domain terms and standards stay in root `GLOSSARY.md` and `CODING_STANDARDS.md`.
 - List any records found at legacy locations from the knowledge map and offer the move-only reorganization. Move nothing without the user's yes.
 - If there is no `CONSTRAINTS.md`, suggest `/constraints` instead of inventing thresholds.
 
@@ -78,8 +112,11 @@ Invoke the agent-skills:prove-and-explain skill in `onboarding` mode to propose 
 |---|---|
 | <test> | PASS / FAIL (<first error>) / NOT RUN (<reason>) |
 
-### Module & auth map
-<request flow from Step 2, with file paths>
+### Repo map
+<the map from Step 4, in full>
+
+### Auth map
+<where sign-in and permission checks live, from Step 2, with file paths>
 
 ### Gaps
 - <missing or contradicted documentation, with the evidence>
@@ -87,13 +124,19 @@ Invoke the agent-skills:prove-and-explain skill in `onboarding` mode to propose 
 ### Proposed foundations (awaiting approval)
 - <Proposed invariants, ownership, docs>
 
+### Your choice
+Reply with numbers (e.g. "1 2"), "all", or "none".
+1. Save the repo map → `.engineering/ARCHITECTURE.md`, plus one pointer line in `<AGENTS.md or CLAUDE.md>`
+2. <one numbered item per other proposal, with its exact path>
+
 ### Next step
 <the command to run next, e.g. /fix for the reported bug>
 ```
 
 ## Rules
 
-1. Read-only: no edits to application code, configuration, or dependencies. The only exceptions are the agent-instructions edit of `/onboard ar` and the `_Arabic_` lines the user agrees to in `/onboard ar words`.
+1. Read-only: no edits to application code, configuration, or dependencies. The only exceptions are the repo map and its pointer line (after a yes, or with `/onboard map`), the agent-instructions edit of `/onboard ar`, and the `_Arabic_` lines the user agrees to in `/onboard ar words`.
 2. Every claim in the report cites a file path or a command result.
 3. Proposals stay proposals until a human approves them; nothing is activated or committed without opt-in.
-4. Personas are not needed here. Use `/review` or `/ship-check` once you know what exists.
+4. A report without a repo map is not finished.
+5. Personas are not needed here. Use `/review` or `/ship-check` once you know what exists.

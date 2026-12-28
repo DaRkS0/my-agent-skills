@@ -93,7 +93,7 @@ Rules files and skills are advice an agent can miss under pressure; only rung 3 
 
 #### Repo map for larger codebases
 
-For a repository with several areas, have the agent draft a repo map and the owner correct it before it merges: one entry per area with its purpose, its build and test commands, its conventions, and its known pitfalls. Keep one line per area in the root rules file and put the detail where it loads only when needed: a nested `CLAUDE.md` / `AGENTS.md` inside that area, or `.engineering/ARCHITECTURE.md` in a repository with the [knowledge map](references/shared/knowledge-map.md) vault. An agent-drafted map that nobody corrected is a guess; the owner's review is what makes it context.
+For a repository with several areas, have the agent draft a repo map and the owner correct it before it merges: one entry per area with its purpose, its build and test commands, its conventions, and its known pitfalls. Keep one line per area in the root rules file and put the detail where it loads only when needed: a nested `CLAUDE.md` / `AGENTS.md` inside that area, or `.engineering/ARCHITECTURE.md` in a repository with the [knowledge map](references/shared/knowledge-map.md) vault. The `/onboard` command drafts this map, and `/onboard map` writes or refreshes only the map. An agent-drafted map that nobody corrected is a guess; the owner's review is what makes it context.
 
 ### Level 2: Specs and Architecture
 
