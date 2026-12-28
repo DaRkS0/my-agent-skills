@@ -28,7 +28,11 @@ Turn the finished branch into a pull request a reviewer can understand without r
 
    It names commits and files, never values. Most hits are harmless words, so read the added lines of each one. An added `.env`, key or keystore file (`.pem`, `.p12`, `.jks`) needs the same look even when nothing matched. No output means the pattern found nothing, not that there is nothing. Stop only for a real secret value: push nothing, report the file and line without the value, and tell the user it has to come out of the history and be replaced. If the project has its own secret scanner, run that over the same commits too.
 6. **Review guide.** When the repository has a root `REVIEW.md`, read its risk levels, in the base's version if this branch changes the file. A change it puts at its critical level is never small in Step 2.
-7. **House rules.** Use the repository's PR template when it has one, and match the title style of its recent merged PRs.
+7. **Repo map.** When `.engineering/ARCHITECTURE.md` exists, compare it with the diff. If the change adds, moves or removes an area, or changes an area's entry file or commands, the map is out of date:
+   - Update only those parts, from the code, and keep what a person wrote. Commit it on its own before Step 3 (typing `/pr` covers that commit) and name it in the body.
+   - With `short` or `text`, or in a repository the user doesn't own, don't edit it: tell the user in one line which part is out of date and suggest `/onboard map`.
+   - A change inside an area that the map still describes correctly needs nothing.
+8. **House rules.** Use the repository's PR template when it has one, and match the title style of its recent merged PRs.
 
 ## Step 2 — Does it need the evidence package?
 
@@ -87,6 +91,7 @@ Write for someone who has not seen the code: short sentences, no unexplained ter
 **Arabic part:** <added, only when it was asked for>
 **Checks:** <passed> passed, <not run, with reason>
 **Merge state:** clean | conflicts in <files> — <overlap with other open PRs, or "no overlap">
+**Repo map:** <updated: which part | out of date: which part, run `/onboard map`; leave this line out otherwise>
 **Needs you:** <decisions with the recommended option, or "nothing">
 ```
 
