@@ -27,14 +27,15 @@ Turn the finished branch into a pull request a reviewer can understand without r
    ```
 
    It names commits and files, never values. Most hits are harmless words, so read the added lines of each one. An added `.env`, key or keystore file (`.pem`, `.p12`, `.jks`) needs the same look even when nothing matched. No output means the pattern found nothing, not that there is nothing. Stop only for a real secret value: push nothing, report the file and line without the value, and tell the user it has to come out of the history and be replaced. If the project has its own secret scanner, run that over the same commits too.
-6. **House rules.** Use the repository's PR template when it has one, and match the title style of its recent merged PRs.
+6. **Review guide.** When the repository has a root `REVIEW.md`, read its risk levels, in the base's version if this branch changes the file. A change it puts at its critical level is never small in Step 2.
+7. **House rules.** Use the repository's PR template when it has one, and match the title style of its recent merged PRs.
 
 ## Step 2 — Does it need the evidence package?
 
 | The change | What to do |
 |---|---|
 | **Small:** docs, comments, formatting, a rename, tests only, or a fix of about 30 lines or fewer inside one module. Easy to undo, and nobody has to decide anything | Write the short body below. Don't load `prove-and-explain` |
-| **Everything else,** and always: auth, payments, data or schema, security, a public contract, CI or deploy settings, anything hard to undo, or an open decision | Invoke the agent-skills:prove-and-explain skill. It picks `focused` or `full` and writes the body |
+| **Everything else,** and always: auth, payments, data or schema, security, a public contract, CI or deploy settings, anything root `REVIEW.md` puts at its critical level, anything hard to undo, or an open decision | Invoke the agent-skills:prove-and-explain skill. It picks `focused` or `full` and writes the body |
 | **`short` was given** | Write the short body. If the change would normally get the package, tell the user in one line what makes it risky, and keep the `Risk` line in the body so the reviewer knows too |
 
 When unsure, use the package. Tell the user in one line which way it went and why. If `/ship-check`, `/fix` or `/feature` already wrote a body for the current `HEAD`, publish that one instead of writing a second. The exception is a `short` or `full` the user typed: it wins. If the existing body is the other kind, write the kind they asked for and take the facts from the existing one.

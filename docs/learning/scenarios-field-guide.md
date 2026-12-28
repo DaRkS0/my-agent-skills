@@ -1347,7 +1347,7 @@ code-review-and-quality (reads REVIEW.md) ──► prove-and-explain (risk leve
 1. **Create root `REVIEW.md`** from the format in `references/knowledge-map.md` ("Review guide"): an owner and `Approved` date, the review passes, what counts as Important vs Nit, a nit cap, paths to skip, and what a human reviews at each risk level.
 2. **Keep it to how review is done.** It cites rule IDs from `CODING_STANDARDS.md` and rows from `CONSTRAINTS.md`; it never restates a rule or a number.
 3. **`/review` and `/ship-check` follow it,** and so does `/feature`, which ends with `/ship-check`. `/ship-check` gives it to all three reviewers, your own versions included, and applies it again when it merges their reports. They run its passes, skip its paths, keep to the nit cap (and say how many nits they dropped), and check the diff against the plan task in `.engineering/plans/<feature>.md`. Work beyond the task is a required finding. A ⚑ rule or a security finding is never skipped.
-4. **Agents only propose changes.** `/review` or `/retro` show the exact edit; it lands after a human yes. Without a `REVIEW.md`, review works as before. A branch that edits `REVIEW.md` is still reviewed by the version on the base branch.
+4. **Agents only propose changes.** `/review` or `/retro` show the exact edit; it lands after a human yes. `/pr` reads the risk levels: a change you call critical gets the full evidence however small it is, or a risk line with `/pr short`. Without a `REVIEW.md`, review works as before. A branch that edits `REVIEW.md` is still reviewed by the version on the base branch.
 
 **Copy-Paste Prompt:**
 ```text
