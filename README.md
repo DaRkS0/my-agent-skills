@@ -56,16 +56,16 @@ Skills also activate automatically based on what you're doing — designing an A
 **Fastest path — any agent, one command.** The open [skills CLI](https://github.com/vercel-labs/skills) installs into Claude Code, Codex, and other agents:
 
 ```bash
-npx skills add DaRkS0/agent-skills            # install all 30 skills
-npx skills add DaRkS0/agent-skills --list     # browse before installing
+npx skills add DaRkS0/my-agent-skills            # install all 30 skills
+npx skills add DaRkS0/my-agent-skills --list     # browse before installing
 ```
 
 Or grab individual skills:
 
 ```bash
-npx skills add DaRkS0/agent-skills --skill code-review-and-quality         # five-axis review before merge
-npx skills add DaRkS0/agent-skills --skill interview-me                    # requirements interrogation, one question at a time
-npx skills add DaRkS0/agent-skills --skill test-driven-development         # red-green-refactor, enforced
+npx skills add DaRkS0/my-agent-skills --skill code-review-and-quality         # five-axis review before merge
+npx skills add DaRkS0/my-agent-skills --skill interview-me                    # requirements interrogation, one question at a time
+npx skills add DaRkS0/my-agent-skills --skill test-driven-development         # red-green-refactor, enforced
 npx skills add DaRkS0/my-agent-skills --skill prove-and-explain       # evidence-backed PRs with a Merge Danger rating
 ```
 
@@ -77,13 +77,15 @@ Prefer a native integration? This pack supports Claude Code, Antigravity, and Co
 **Marketplace install:**
 
 ```
-/plugin marketplace add addyosmani/agent-skills
+/plugin marketplace add DaRkS0/my-agent-skills
 /plugin install agent-skills@addy-agent-skills
 ```
 
+> **Installed from `addyosmani/agent-skills` before?** That is the original project, and its marketplace has the same name. Until 2026-12-28 this repository's marketplace installed the original too. To switch, run `/plugin uninstall agent-skills@addy-agent-skills` and `/plugin marketplace remove addy-agent-skills`, then the two commands above.
+
 > **SSH errors?** The marketplace clones repos via SSH. If you don't have SSH keys set up on GitHub, either [add your SSH key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account) or use the full HTTPS URL to force HTTPS cloning during the marketplace-add step:
 > ```bash
-> /plugin marketplace add https://github.com/addyosmani/agent-skills.git
+> /plugin marketplace add https://github.com/DaRkS0/my-agent-skills.git
 > /plugin install agent-skills@addy-agent-skills
 > ```
 >
@@ -95,8 +97,8 @@ Prefer a native integration? This pack supports Claude Code, Antigravity, and Co
 **Local / development:**
 
 ```bash
-git clone https://github.com/addyosmani/agent-skills.git
-claude --plugin-dir /path/to/agent-skills
+git clone https://github.com/DaRkS0/my-agent-skills.git
+claude --plugin-dir /path/to/my-agent-skills
 ```
 
 </details>
@@ -109,14 +111,14 @@ Install as a native plugin for skills, user-invoked slash-command skills (`/spec
 **Install from the repo:**
 
 ```bash
-agy plugin install https://github.com/addyosmani/agent-skills.git
+agy plugin install https://github.com/DaRkS0/my-agent-skills.git
 ```
 
 **Install from a local clone:**
 
 ```bash
-git clone https://github.com/addyosmani/agent-skills.git
-agy plugin install ./agent-skills
+git clone https://github.com/DaRkS0/my-agent-skills.git
+agy plugin install ./my-agent-skills
 ```
 
 </details>
@@ -127,7 +129,7 @@ agy plugin install ./agent-skills
 Install as a native Codex plugin (Codex CLI v0.122+):
 
 ```bash
-codex plugin marketplace add addyosmani/agent-skills
+codex plugin marketplace add DaRkS0/my-agent-skills
 codex plugin add agent-skills@agent-skills
 ```
 

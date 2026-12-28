@@ -30,8 +30,8 @@ Command skills live alongside workflow skills in `skills/` with `disable-model-i
 ## 2. Local setup
 
 ```bash
-git clone https://github.com/addyosmani/agent-skills.git
-cd agent-skills
+git clone https://github.com/DaRkS0/my-agent-skills.git
+cd my-agent-skills
 ```
 
 There's no build step and no `package.json`; validators are plain Node scripts. You need:
@@ -44,7 +44,7 @@ There's no build step and no `package.json`; validators are plain Node scripts. 
 To try the pack live against a local checkout:
 
 ```bash
-claude --plugin-dir /path/to/agent-skills
+claude --plugin-dir /path/to/my-agent-skills
 ```
 
 ## 3. The verification loop

@@ -134,7 +134,7 @@ What are you facing?
 5. **Get the repo map.** One row per area: where to start, how to test it, its conventions and pitfalls. `/onboard` always shows it and offers to save it to `.engineering/ARCHITECTURE.md`, with one pointer line in `AGENTS.md` or `CLAUDE.md`. Correct it before you merge it: an unread map is a guess.
 6. **Read the onboarding report:** stack, commands, repo map, auth map, gaps, and numbered proposals. Reply with the numbers you want.
 
-**Onboarded earlier and got no map?** Run `/onboard map`: it writes or refreshes only the map. After that `/planner`, `/fix`, `/feature` and PR packaging read the part for the area they touch.
+**Onboarded earlier and got no map?** Run `/onboard map`: it writes or refreshes only the map. After that `/planner`, `/fix`, `/feature` and PR packaging read the part for the area they touch, and `/pr` updates it when a change adds, moves or removes an area.
 
 **Copy-Paste Prompt:**
 ```text

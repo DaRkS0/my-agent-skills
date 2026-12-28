@@ -46,7 +46,7 @@ repo-root/
 | Idea one-pager | `.engineering/ideas/<idea>.md` | `idea-refine` |
 | Intent | `.engineering/intent/<topic>.md` | `interview-me` |
 | Decision (ADR) | `.engineering/decisions/DEC-NNN-<slug>.md` | `documentation-and-adrs` |
-| Repo map | `.engineering/ARCHITECTURE.md` | `/onboard` drafts it, the owner corrects it; `prove-and-explain` updates it when structure changes (see [Repo map](#repo-map)) |
+| Repo map | `.engineering/ARCHITECTURE.md` | `/onboard` drafts it, the owner corrects it; `prove-and-explain` and `/pr` update it when structure changes (see [Repo map](#repo-map)) |
 | Invariants | `.engineering/invariants/registry.md` | `prove-and-explain` (`onboarding`) |
 | Change record | `.engineering/changes/CHG-YYYYMMDD-<slug>.md` | `prove-and-explain` |
 | Evidence | `.engineering/artifacts/<pr-or-issue>/` | `prove-and-explain`, `browser-testing-with-devtools`, `mutation-testing` (copies of `reports/mutation/`) |
@@ -77,6 +77,7 @@ repo-root/
 | `planning-and-task-breakdown` | yes: before slicing the work | no |
 | `debugging-and-error-recovery` | yes: when narrowing down where a bug is | no |
 | `prove-and-explain` | yes | yes: when the change moved an area, its entry point or its commands |
+| `/pr` | yes: compares it with the diff | yes: the parts the change made untrue; with `short` or `text` it only says so |
 
 1. **Read only the parts for the areas you touch,** and only when the file exists.
 2. **The code wins.** The map says where to look, not what is true: open the files it names. When it is wrong, tell the user and suggest `/onboard map`.

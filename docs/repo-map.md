@@ -248,7 +248,7 @@ These are not part of this repo. Skills write them into the project you're worki
 | `.engineering/decisions/DEC-NNN-<slug>.md` | `documentation-and-adrs`, `prove-and-explain`; `interview-me` writes them as `Proposed` when you pick them from its menu |
 | `stryker.config.mjs`, `scripts/mutation-gate.mjs`, `check:mutation` / `check:mutation:files` / `check:mutation:full` npm scripts | `/mutate setup`, `mutation-testing` |
 | `reports/mutation/` (`gate.html`, `mutation.html`, `mutation.json`, `summary.md`; gitignored) | `/mutate`, `check:mutation`: the kill-rate gate's reports, written even when the gate fails |
-| `.engineering/ARCHITECTURE.md` (the repo map), plus one pointer line in `AGENTS.md` or `CLAUDE.md` | `/onboard` after a yes, or `/onboard map`; `prove-and-explain` keeps it current. `/planner`, `/fix`, `/feature` and PR packaging read it |
+| `.engineering/ARCHITECTURE.md` (the repo map), plus one pointer line in `AGENTS.md` or `CLAUDE.md` | `/onboard` after a yes, or `/onboard map`; `prove-and-explain` and `/pr` keep it current (`/pr short` only reminds you). `/planner`, `/fix`, `/feature` and PR packaging read it |
 | Other `.engineering/` vault foundations (`INDEX.md`, `OWNERSHIP.md`, `invariants/registry.md`, `changes/CHG-*`) | `prove-and-explain` (or `/onboard`), only when the repo opts in through `onboarding` |
 | `.engineering/artifacts/<pr-or-issue>/` (gitignored; published on the `engineering-artifacts` branch) | `prove-and-explain`: staged screenshots and evidence notes for a PR or an issue |
 | `REVIEW.md` (project root) | Humans approve (the tech lead owns it); `/onboard` proposes a first draft; `code-review-and-quality` and `/retro` propose changes |
