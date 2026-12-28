@@ -172,6 +172,7 @@ Root `REVIEW.md` says how review is done in this repository. It cites rule IDs f
 | Skill | Reads | Proposes changes |
 |---|---|---|
 | `code-review-and-quality` | yes: before every review | yes: a pass, skip path or cap change when the review shows one is wrong |
+| `/ship-check` (and `/feature`, which runs it) | yes: gives it to all three reviewers and applies it again when merging their reports | no |
 | `prove-and-explain` | yes: its risk levels set what a human reviews | no |
 | `/retro` | yes | yes: tuning from how past review findings were acted on |
 | `/onboard` | yes | yes: a first draft, only when the file is missing |

@@ -10,6 +10,12 @@ Invoke the agent-skills:shipping-and-launch skill.
 
 `/ship-check` is a **fan-out orchestrator**. It runs three specialist personas in parallel against the current change, then merges their reports into a single go/no-go decision with a rollback plan. The personas operate independently — no shared state, no ordering — which is what makes parallel execution safe and useful here.
 
+## Before Phase A — Read the review guide
+
+When the repository has a root `REVIEW.md`, read it once here, because the personas may not: only `code-reviewer` looks for it, and a user's own version of a persona may not. If the branch changes `REVIEW.md`, use the base's version (`git show origin/<base>:REVIEW.md`) and list the change as something a human must approve: a branch can't relax its own review.
+
+Copy its passes, severity mapping, nit cap, skip list and risk levels, word for word, into the prompt of **every** persona, with this line: "Follow this review guide. It never hides a security finding or a broken ⚑ rule: report those even in a skipped path." Without the file, change nothing.
+
 ## Phase A — Parallel fan-out
 
 Spawn three subagents concurrently using the subagent/Agent tool. **Issue all three subagent tool calls in a single assistant turn so they execute in parallel** — sequential calls defeat the purpose of this command.
@@ -31,7 +37,10 @@ Constraints (from the subagent model):
 
 ## Phase B — Merge in main context
 
-Once all three reports are back, the main agent (not a sub-persona) synthesizes them:
+Once all three reports are back, the main agent (not a sub-persona) synthesizes them.
+
+**Apply `REVIEW.md` again, when there is one,** in case a persona didn't follow it: drop findings in skipped paths, map severities its way, and keep at most its nit cap across the three reports together. Say how many findings were dropped and why. Security findings and broken ⚑ rules always stay, at the severity they had. Run any pass it lists that no persona covered.
+
 
 1. **Code Quality** — Aggregate Critical/Required findings from `code-reviewer` and any failing tests, lint, or build output. Resolve duplicates between reviewers.
 2. **Security** — Promote any Critical/High `security-auditor` findings to launch blockers. Cross-reference with `code-reviewer`'s security axis.
@@ -91,5 +100,5 @@ Summarise the specialist reports in the PR body; don't paste them in. Append the
 2. Personas do not call each other. The main agent merges in Phase B.
 3. The rollback plan is mandatory before any GO decision.
 4. If any persona returns a Critical finding, the default verdict is NO-GO unless the user explicitly accepts the risk.
-5. **Skip the fan-out only if all of the following are true:** the change touches 2 files or fewer, the diff is under 50 lines, the blast radius stays inside the changed module, and it does not touch auth, payments, data access, or config/env. Otherwise, default to fan-out. `/ship-check` is designed for production-bound changes — when the blast radius is non-trivial, run the parallel review even if the diff looks small.
+5. **Skip the fan-out only if all of the following are true:** the change touches 2 files or fewer, the diff is under 50 lines, the blast radius stays inside the changed module, and it does not touch auth, payments, data access, config/env, or anything `REVIEW.md` puts at its critical level. Otherwise, default to fan-out. `/ship-check` is designed for production-bound changes — when the blast radius is non-trivial, run the parallel review even if the diff looks small.
 6. On GO, the PR body comes from the prove-and-explain skill (Phase D), built from this run's evidence. `/ship-check` never merges.
