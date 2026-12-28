@@ -1,13 +1,13 @@
 # Egyptian Arabic Part
 
-An optional section for an issue or PR body: the same facts, in everyday Egyptian Arabic, for a reader who decides faster in Arabic. The English body stays complete and stays the source of truth.
+An optional section for an issue or PR body, or for the message that asks someone to approve a spec or plan: the same facts, in everyday Egyptian Arabic, for a reader who decides faster in Arabic. The English stays complete and stays the source of truth.
 
 ## When to add it
 
 - The user typed `ar` in the command, or asked for Arabic in words.
-- Or the user's standing instructions, or the project's `CLAUDE.md` / `AGENTS.md`, ask for it in issues or PRs. `/onboard ar` adds that instruction to a repository.
+- Or the user's standing instructions, or the project's `CLAUDE.md` / `AGENTS.md`, ask for it in that kind of text. `/onboard ar` adds that instruction to a repository.
 
-Otherwise leave it out. A typed `en` turns it off for one run. In a repository the user does not own, add it only when they ask for it in this conversation: a standing instruction is not enough.
+Otherwise leave it out. A typed `en` turns it off for one run. In a repository the user does not own, add it only when they ask for it in this conversation: a standing instruction is not enough. That limit is for text others will read, not for a spec or plan summary in your own reply.
 
 ## Rules
 
@@ -27,6 +27,8 @@ Otherwise leave it out. A typed `en` turns it off for one run. In a repository t
 ## Where it goes
 
 At the top of the body, inside `<div dir="rtl">`, then the English body unchanged. When an issue form or PR template fixes the layout, put it at the end of the first free-text field. `Closes #42` and checklists stay in the English part only.
+
+For a spec or plan it goes in your reply, never in the file: see [Spec or plan](#spec-or-plan).
 
 ## Issue
 
@@ -65,9 +67,40 @@ Keep the `محتاج ردك`, option and `الأنسب` lines only when there is
 
 Write `المخاطرة` only when the English states the risk. When the PR has open decisions, start with `محتاج ردك` and list them as in the issue example. When it has none, add no line about it: "review it, nothing to decide" is a claim the English does not make.
 
+## Spec or plan
+
+The file stays English only: agents read it again for every task, and its checkboxes must have one wording. The Arabic goes at the top of the reply that asks for approval, without the `<div>`, because a terminal shows the tag as text. The English summary follows it. Write it again only when a revised spec or plan needs a new approval.
+
+The first line is always `محتاج ردك:`, because the reader has to approve. When there are open questions, ask them there with their letters and your recommendation, as in the issue example, and use the same letters in the English summary. Say what is left out of this version: that is what a reader most often misses.
+
+Spec:
+
+### بالعربي
+
+**محتاج ردك:** موافق على المواصفات دي، ولا تحب تغيّر حاجة؟
+
+**هنعمل إيه وليه:** المعلم الذكي (Tutor) هيدّي الطالب (Student) تلميحات بس في أي اختبار (Quiz) لسه ماتسلّمش، علشان الدرجات تبقى حقيقية.
+
+**مش هنعمله دلوقتي:** تنبيه المدرس لما طالب يحاول ينسخ سؤال.
+
+**تخلص لما:** الطالب يسأل عن سؤال من اختبار مفتوح وياخد تلميح من غير الحل.
+
+Plan:
+
+### بالعربي
+
+**محتاج ردك:** موافق نبدأ بالترتيب ده؟
+
+**الشغل:** 5 مهام على مرحلتين. الأول المعلم الذكي (Tutor) يعرف إن الاختبار (Quiz) لسه مفتوح، وبعدها يدّي تلميحات بس.
+
+**هنقف تراجع:** بعد المهمة 2، وبعد المهمة 5.
+
+**المخاطرة:** ممكن طالب بيذاكر عادي ياخد تلميح بدل الشرح.
+
 ## Check before publishing
 
 - [ ] Every fact, number, option and invented example in the Arabic is in the English, and anything not tested is still said
 - [ ] Every term in brackets matches `GLOSSARY.md` letter for letter, or is a screen or code name, and its Arabic word matches the `_Arabic_` line
 - [ ] It is 4 lines or fewer without the decision, and an open decision is the first line
+- [ ] For a spec or plan, the saved file has no Arabic part
 - [ ] After publishing, the section reads right to left and the brackets sit next to their word

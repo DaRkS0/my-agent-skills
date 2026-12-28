@@ -1,6 +1,6 @@
 ---
 name: onboard
-description: Onboard onto an existing repository read-only — verified stack and command baseline, a module and auth map, documentation gaps, and proposed foundations for approval. Use "ar" to only turn on the Egyptian Arabic part of issues and PRs for this repository, "ar words" to agree on the Arabic word of each glossary term, "ar off" to remove it
+description: Onboard onto an existing repository read-only — verified stack and command baseline, a module and auth map, documentation gaps, and proposed foundations for approval. Use "ar" to only turn on the Egyptian Arabic part of issues, PRs and spec or plan approvals for this repository, "ar words" to agree on the Arabic word of each glossary term, "ar off" to remove it
 disable-model-invocation: true
 ---
 
@@ -13,16 +13,16 @@ disable-model-invocation: true
 When `$ARGUMENTS` is exactly `ar`, `ar off`, `ar words` or `ar words all`, do only this and skip every step below. For `ar` and `ar off`, typing it is the go-ahead for this one edit; `ar words` is [below](#arabic-words-ar-words).
 
 1. **Pick the file.** Root `AGENTS.md` when it exists, else root `CLAUDE.md`; with neither, create `CLAUDE.md`. When both exist and `CLAUDE.md` neither imports (`@AGENTS.md`) nor links to `AGENTS.md`, edit both, because an agent may read only one.
-2. **`ar`:** copy the block below to the end of the file, word for word. If the `Arabic in issues and PRs` heading is already there, change nothing and say so.
+2. **`ar`:** copy the block below to the end of the file, word for word. If the `Arabic in issues and PRs` heading is already there with the same text, change nothing and say so. With an older text, replace that section with the block and say what is new.
 3. **`ar off`:** remove that heading and its text, and nothing else.
 4. **Show the diff** and stop. Don't commit: offer `/pr`. Say that it works for others, and in new sessions, once it is merged into the default branch, and that each repository needs it once. After `ar`, say how many `GLOSSARY.md` terms have no `_Arabic_` line and offer `/onboard ar words`.
 
-In a repository the user does not own, don't edit: suggest typing `ar` with `/issue` or `/pr` instead.
+In a repository the user does not own, don't edit: suggest typing `ar` with `/issue`, `/pr`, `/spec` or `/planner` instead.
 
 ```markdown
 ## Arabic in issues and PRs
 
-Start every issue and PR body with a short part in everyday Egyptian Arabic inside `<div dir="rtl">`, then the full English body. At the first mention of a domain term, write the Arabic word, then the exact `GLOSSARY.md` term in brackets: `المدرس (Teacher)`. Use the word on the term's `_Arabic_` line when it has one, and propose that line with every new term. At most 4 short lines, plus the options of a decision; an open decision comes first. The Arabic adds nothing the English lacks. Full rules: `references/shared/egyptian-arabic-part.md` in the `issue` skill, when it is installed.
+Start every issue and PR body with a short part in everyday Egyptian Arabic inside `<div dir="rtl">`, then the full English body. At the first mention of a domain term, write the Arabic word, then the exact `GLOSSARY.md` term in brackets: `المدرس (Teacher)`. Use the word on the term's `_Arabic_` line when it has one, and propose that line with every new term. At most 4 short lines, plus the options of a decision; an open decision comes first. When you ask for approval of a spec or plan, start that reply with the same kind of part, without the `<div>`; the spec and plan files stay English only. The Arabic adds nothing the English lacks. Full rules: `references/shared/egyptian-arabic-part.md` in the `issue` skill, when it is installed.
 ```
 
 ### Arabic words: `ar words`

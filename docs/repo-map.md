@@ -121,8 +121,8 @@ These set `disable-model-invocation: true`, so they run only when you type them.
 
 | Command | Runs |
 |---|---|
-| `/spec` | `spec-driven-development` → `docs/specs/<feature>.md` (or a delta spec `docs/specs/<feature>-<change>.md`) |
-| `/planner` | `planning-and-task-breakdown` → `.engineering/plans/<feature>.md` (plan plus task checklist, with a `Skills` line on every task). Named to avoid agy's built-in `/plan` |
+| `/spec` | `spec-driven-development` → `docs/specs/<feature>.md` (or a delta spec `docs/specs/<feature>-<change>.md`). `ar` adds an Egyptian Arabic summary to the approval message, not to the file |
+| `/planner` | `planning-and-task-breakdown` → `.engineering/plans/<feature>.md` (plan plus task checklist, with a `Skills` line on every task). Named to avoid agy's built-in `/plan`. `ar` as in `/spec` |
 | `/build` | `incremental-implementation` + `test-driven-development`, one task at a time; `/build auto` runs the whole plan after one approval. Loads the skills on each task's `Skills` line first; an older plan without one gets its skills picked from `using-agent-skills`. Ends each task by ticking its boxes and passing the checklist gate before the commit; a box it can't check stays open with a reason. Runs a checkpoint when it is next in the plan |
 | `/test` | TDD loop, or Prove-It for bugs, plus the coverage rule when there is a `CONSTRAINTS.md` |
 | `/review` | `code-review-and-quality` five-axis review, plus the quality bar when there is a `CONSTRAINTS.md` |
@@ -135,7 +135,7 @@ These set `disable-model-invocation: true`, so they run only when you type them.
 | `/webperf` | `web-performance-auditor` persona |
 | `/mutate` | `mutation-testing`: kill-rate gate on changed lines; `files` for whole changed files, `full` for the whole project, `setup` to add Stryker |
 | `/onboard` | Read-only first session in an unfamiliar repo: `context-engineering` inventory → trace one request end to end → baseline the test/type-check/lint/build commands (`PASS` / `FAIL` / `NOT RUN`) → `prove-and-explain` `onboarding` proposals; writes nothing without approval |
-| `/onboard ar` | Setup only: adds a block to `AGENTS.md` or `CLAUDE.md` so every issue and PR in that repository gets the Egyptian Arabic part; `ar off` removes it. `ar words` is a session that agrees on one Arabic word per `GLOSSARY.md` term and writes it as an `_Arabic_` line |
+| `/onboard ar` | Setup only: adds a block to `AGENTS.md` or `CLAUDE.md` so every issue, PR and spec or plan approval in that repository gets the Egyptian Arabic part; run it again to update an older block; `ar off` removes it. `ar words` is a session that agrees on one Arabic word per `GLOSSARY.md` term and writes it as an `_Arabic_` line |
 | `/fix` | `debugging-and-error-recovery` root cause → failing regression test (`test-driven-development`) → minimal fix → Merge Danger → `prove-and-explain` PR body, or a short one with `/fix short`. Stops and points to `/feature` when the fix needs a redesign |
 | `/feature` | `/spec` (with `interview-me` / `idea-refine` when vague) → **approve** → `CONSTRAINTS.md` → `/planner` → **approve** → `/build` → `/ship-check` → `prove-and-explain` PR body (`full` by default). Reads the four command files, because the agent can't invoke user-only commands |
 | `/retro` | Read-only look back over a window: reverts, fix commits, hotspots, merged PR review comments, issues, incident notes → `prove-and-explain` review mining → one target and ladder rung per recurring finding (`CODING_STANDARDS.md`, `REVIEW.md`, `CONSTRAINTS.md`, invariant, regression test or eval, `DEC-*`, rules-file line) plus a rating of past AI review findings; writes only approved proposals |
@@ -159,7 +159,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | File | Used for |
 |---|---|
 | `definition-of-done.md` | The standing bar every change clears (vs. per-task acceptance criteria) |
-| `egyptian-arabic-part.md` | Optional Egyptian Arabic section for issue and PR bodies, with the glossary term in brackets |
+| `egyptian-arabic-part.md` | Optional Egyptian Arabic section for issue and PR bodies and for spec and plan approvals, with the glossary term in brackets |
 | `testing-patterns.md` | Test structure and patterns |
 | `security-checklist.md` | Security review checklist, staged-secret scans |
 | `performance-checklist.md` | Performance review checklist |

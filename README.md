@@ -237,7 +237,7 @@ Quick-reference material that skills pull in when needed:
 | Reference | Covers |
 |-----------|--------|
 | [definition-of-done.md](references/definition-of-done.md) | Project-wide standing bar every change clears, contrasted with per-task acceptance criteria |
-| [egyptian-arabic-part.md](references/egyptian-arabic-part.md) | Optional Egyptian Arabic section for issue and PR bodies (`/issue ar`, `/pr ar`, or `/onboard ar` once to turn it on for a repository), with the glossary term in brackets |
+| [egyptian-arabic-part.md](references/egyptian-arabic-part.md) | Optional Egyptian Arabic section for issue and PR bodies and for spec and plan approvals (`/issue ar`, `/pr ar`, `/spec ar`, `/planner ar`, or `/onboard ar` once to turn it on for a repository), with the glossary term in brackets |
 | [testing-patterns.md](references/testing-patterns.md) | Test structure, naming, mocking, React/API/E2E examples, anti-patterns (JavaScript/TypeScript) |
 | [security-checklist.md](references/security-checklist.md) | Pre-commit checks, auth, input validation, headers, CORS, OWASP Top 10 |
 | [performance-checklist.md](references/performance-checklist.md) | Core Web Vitals targets, frontend/backend checklists, measurement commands |
