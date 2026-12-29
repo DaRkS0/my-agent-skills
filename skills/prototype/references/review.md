@@ -33,6 +33,7 @@ Until the user presses **Open on phone**, only their own computer can open the p
 - **Tap** picks a part, as a click does on the computer. **Box** picks any area by dragging a box around it, for a gap or several parts together.
 - The phone goes along when the computer moves to another prototype or screen, but waits while a rating, a box or the list is open. **Follow the computer**, under **List** on the phone, switches that off. The phone can still be used by itself in between, and never moves the computer.
 - A reload keeps the prototype and the screen, on the phone and on the computer.
+- The X on the phone's panel closes it and keeps what was rated. **Cancel** closes it and undoes the change.
 - The phone and the computer share one list, so the user can rate on the phone and copy the list on the computer. The ratings carry the size Phone, or Small phone below 375px.
 - If the phone can't open the link, a firewall on the computer is the likely reason. With `ufw`, `sudo ufw allow from <network> to any port 8790 proto tcp` opens the port to the local network only, for example `192.168.1.0/24`. That changes the user's system, so let them run it. Guest and office Wi-Fi often keep devices apart, and a VPN on the computer can put its own address in the link.
 - Never share the page through a public tunnel unless the user asks for one.

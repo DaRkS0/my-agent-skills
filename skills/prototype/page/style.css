@@ -254,7 +254,7 @@ h2 { display: flex; align-items: center; gap: 0.75rem; }
 
 .drawn { background: rgb(107 47 217 / 0.12); }
 body.boxing .marks { pointer-events: auto; touch-action: none; cursor: crosshair; }
-#float { display: none; }
+#float, #shut { display: none; }
 
 /* A phone: the prototype fills the screen, and a floating button opens the tools. The condition is also in app.js. */
 @media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
@@ -273,6 +273,9 @@ body.boxing .marks { pointer-events: auto; touch-action: none; cursor: crosshair
 	body.listing #side, body.rating #side { display: flex; max-block-size: 58dvh; border-radius: 1.25rem 1.25rem 0 0; }
 	body.rating section { display: none; }
 	#side footer { padding: 0.5rem 1rem; }
+	#side { position: relative; }
+	#shut { position: absolute; z-index: 1; inset-block-start: 0.5rem; inset-inline-end: 0.5rem; display: grid; place-content: center; inline-size: 2.75rem; padding: 0; border-radius: 50%; }
+	#part, #hint { padding-inline-end: 2.5rem; }
 
 	/* The rating form: short, so the part being rated stays in view. */
 	form, #more { gap: 0.75rem; }

@@ -819,6 +819,13 @@ function closeList() {
 	$('openlist').focus();
 	track();
 }
+/** The X on the phone's panel. A rating is saved as it is made, so closing keeps it. Cancel undoes it. */
+$('shut').onclick = () => {
+	if (!picked) return closeList();
+	const rated = !!picked.key;
+	drop();
+	if (rated) saySaved();
+};
 $('follow').onchange = (e) => {
 	store.follow = e.target.checked;
 	followed = -1; // switched on: go to where the computer is now, once the list is closed
@@ -908,6 +915,7 @@ function showText() {
 	document.title = t('title');
 	for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
 	form.elements.note.placeholder = t('noteHint');
+	$('shut').setAttribute('aria-label', t('closeBox'));
 	$('reasons').replaceChildren(
 		...Object.keys(REASONS).map((key) =>
 			make('label', {}, make('input', { type: 'checkbox', name: 'reason', value: key }), reason(key))
