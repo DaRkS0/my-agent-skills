@@ -85,6 +85,67 @@ export function selectorOf(el) {
 	return path;
 }
 
+// ---------- A box drawn over any area ----------
+/** What a box is measured against: all of a part's content, so the box stays with it when it scrolls. */
+function contentOf(el) {
+	const { left, top, width, height } = el.getBoundingClientRect();
+	if (el === el.ownerDocument.body || !el.scrollWidth) return { left, top, width, height };
+	return {
+		left: left - el.scrollLeft,
+		top: top - el.scrollTop,
+		width: Math.max(width, el.scrollWidth),
+		height: Math.max(height, el.scrollHeight)
+	};
+}
+const percent = (part, whole) => Math.round((part / (whole || 1)) * 1000) / 10;
+
+/** A box on the screen as percentages of a part, and back. */
+export function areaOf(el, box) {
+	const all = contentOf(el);
+	return {
+		x: percent(box.left - all.left, all.width),
+		y: percent(box.top - all.top, all.height),
+		width: percent(box.width, all.width),
+		height: percent(box.height, all.height)
+	};
+}
+export function boxOf(el, area) {
+	const all = contentOf(el);
+	if (!area) return el.getBoundingClientRect();
+	return {
+		left: all.left + (area.x / 100) * all.width,
+		top: all.top + (area.y / 100) * all.height,
+		width: (area.width / 100) * all.width,
+		height: (area.height / 100) * all.height
+	};
+}
+
+/** The smallest part that the whole box fits in. */
+export function holderOf(doc, box) {
+	let el = doc.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+	el = el?.closest('svg') ?? el;
+	for (; el && el !== doc.body && el !== doc.documentElement; el = el.parentElement) {
+		const r = el.getBoundingClientRect();
+		const fits = r.left <= box.left + 1 && r.top <= box.top + 1 && r.right >= box.left + box.width - 1 && r.bottom >= box.top + box.height - 1;
+		if (fits) return el;
+	}
+	return doc.body;
+}
+
+/** The parts that are mostly inside the box, without the smaller parts they hold. */
+export function partsIn(el, box) {
+	const found = [];
+	for (const part of el.querySelectorAll('*')) {
+		if (found.length === 8) break;
+		if (found.some((outer) => outer.contains(part)) || !(part.matches(PARTS) || isText(part))) continue;
+		const r = part.getBoundingClientRect();
+		const width = Math.min(r.right, box.left + box.width) - Math.max(r.left, box.left);
+		const height = Math.min(r.bottom, box.top + box.height) - Math.max(r.top, box.top);
+		if (width > 0 && height > 0 && width * height > 0.6 * r.width * r.height && part.checkVisibility?.() !== false) found.push(part);
+	}
+	return found;
+}
+
 export function find(doc, selector) {
 	try {
 		return doc.querySelector(selector);

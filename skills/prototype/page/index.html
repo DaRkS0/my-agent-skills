@@ -18,6 +18,9 @@
 			<symbol id="i-keep" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.5A4.2 4.2 0 0 1 12 7.5 4.2 4.2 0 0 1 20 9.5C20 15 12 20 12 20z"/></symbol>
 			<symbol id="i-change" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></symbol>
 			<symbol id="i-drop" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+			<symbol id="i-share" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h2.5v2.5M20.5 14v6.5H18M14 20.5h.5"/></symbol>
+			<symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/></symbol>
+			<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
 		</svg>
 		<header>
 			<label class="which" id="which"><span data-t="proto" id="protoname"></span><select id="proto" aria-labelledby="protoname"></select></label>
@@ -34,6 +37,7 @@
 				<label><input type="radio" name="mode" value="browse"><svg aria-hidden="true"><use href="#i-browse"/></svg><span data-t="browse"></span></label>
 			</fieldset>
 			<div class="end">
+				<button type="button" id="share" hidden><svg aria-hidden="true"><use href="#i-share"/></svg><span></span></button>
 				<button type="button" id="panel" aria-expanded="true" aria-controls="side"></button>
 				<button type="button" id="lang" data-t="other"></button>
 			</div>
@@ -50,15 +54,18 @@
 					<div class="marks" aria-hidden="true">
 						<div class="hover" hidden></div>
 						<div class="picked" hidden></div>
+						<div class="drawn" hidden></div>
 					</div>
 				</div>
 			</div>
 		</template>
 		<aside id="side">
+			<button type="button" id="shut"><svg aria-hidden="true"><use href="#i-drop"/></svg></button>
 			<div id="scroll">
 				<div id="idle">
 					<p id="hint"></p>
 					<button type="button" id="whole" data-t="page"></button>
+					<label class="check" id="followbox" hidden><input type="checkbox" role="switch" id="follow"><span data-t="follow"></span></label>
 				</div>
 				<form id="form" hidden>
 					<h1 id="part" tabindex="-1"></h1>
@@ -103,6 +110,34 @@
 				</div>
 			</footer>
 		</aside>
+		<!-- Only on a phone, where the prototype fills the screen. It can be dragged out of the way. -->
+		<div id="float">
+			<div id="tools" hidden>
+				<fieldset id="tool">
+					<legend class="sr" data-t="tool"></legend>
+					<label><input type="radio" name="tool" value="tap" checked><svg aria-hidden="true"><use href="#i-rate"/></svg><span data-t="tap"></span></label>
+					<label><input type="radio" name="tool" value="box"><svg aria-hidden="true"><use href="#i-box"/></svg><span data-t="box"></span></label>
+				</fieldset>
+				<button type="button" id="openlist"><svg aria-hidden="true"><use href="#i-list"/></svg><span data-t="list"></span></button>
+			</div>
+			<button type="button" id="review"><svg aria-hidden="true"><use href="#i-change"/></svg><span data-t="closeTool" hidden></span></button>
+		</div>
+		<dialog id="sharebox" aria-labelledby="sharename" closedby="any">
+			<h2 id="sharename" data-t="share"></h2>
+			<p id="sharestate" role="status"></p>
+			<div id="shared" hidden>
+				<svg id="qr" role="img"></svg>
+				<p><span data-t="opens"></span> <b><bdi id="opens"></bdi></b> <bdi id="opensat" class="fine"></bdi></p>
+				<p id="url" dir="ltr"></p>
+				<div class="row">
+					<button type="button" id="copylink" class="primary" data-t="copyLink"></button>
+					<button type="button" id="stop" class="danger" data-t="stop"></button>
+				</div>
+				<p class="fine" data-t="sameNet"></p>
+				<p class="fine"><span data-t="firewall"></span> <bdi id="port"></bdi></p>
+			</div>
+			<form method="dialog"><button data-t="closeBox"></button></form>
+		</dialog>
 		<script type="module" src="app.js"></script>
 	</body>
 </html>
