@@ -14,7 +14,7 @@ export const REASONS = {
 
 /** One rating per part, per page and per screen size. A part shared by every page has one for all of them. */
 export const keyOf = (r) =>
-	[r.proto, r.everywhere ? '*' : r.route, r.size, r.selector].join(' | ');
+	[r.proto, r.everywhere ? '*' : r.route, r.size, r.selector, ...(r.area ? [Object.values(r.area).join()] : [])].join(' | ');
 
 /** Adds a rating, or replaces the one it came from or the one already on that part. */
 export function put(list, rating, oldKey) {
@@ -26,6 +26,12 @@ export function put(list, rating, oldKey) {
 }
 
 export const remove = (list, key) => list.filter((r) => keyOf(r) !== key);
+
+/** Adds the ratings that another list has and this one lacks. */
+export const merge = (list, other) => {
+	const known = new Set(list.map(keyOf));
+	return [...list, ...other.filter((r) => !known.has(keyOf(r)))];
+};
 
 /** The number shown on the page and in the list: the oldest rating of a prototype is 1. */
 export function numberOf(list, rating) {
@@ -41,12 +47,20 @@ const oneLine = (text) => text.replace(/\s+/g, ' ').trim();
 
 function entry(r) {
 	const lines = [`- **${r.kind}**${r.label ? ` "${oneLine(r.label)}"` : ''}`];
+	if (r.area) {
+		const parts = r.parts.map((p) => `${p.kind}${p.label ? ` "${oneLine(p.label)}"` : ''} (\`${p.selector}\`)`);
+		lines.push(`  - Covers: ${parts.join(', ') || 'no part, only empty space'}`);
+	}
 	if (r.note) lines.push(`  - Note: ${oneLine(r.note)}`);
 	if (r.reasons.length) lines.push(`  - Why: ${r.reasons.map((x) => REASONS[x]).join(', ')}`);
 	if (r.mix) lines.push('  - Take this into the mix');
 	const seen = [r.size, r.lang, r.theme].filter(Boolean).join(', ');
 	lines.push(`  - Where: \`${r.route}\`${r.everywhere ? ', on every page' : ''} (${seen})`);
-	lines.push(`  - Selector: \`${r.selector}\``);
+	lines.push(`  - Selector: \`${r.selector}\`${r.area ? ', the part the box was drawn in' : ''}`);
+	if (r.area) {
+		const { x, y, width, height } = r.area;
+		lines.push(`  - Box, in % of that part: ${x} from its left, ${y} from its top, ${width} wide, ${height} high`);
+	}
 	return lines.join('\n');
 }
 

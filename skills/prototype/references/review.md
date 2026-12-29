@@ -1,6 +1,6 @@
 # Review: rate parts, then plan
 
-The user clicks any part of a prototype, such as its nav, and says what they think of it. The ratings stay in their browser. At the end they copy one Markdown list into the chat, and you plan from it.
+The user clicks any part of a prototype, such as its nav, and says what they think of it. The ratings stay on their computer. At the end they copy one Markdown list into the chat, and you plan from it.
 
 The review page shows each prototype in a frame, so the prototypes need no changes. It works with any prototype that is plain HTML in a folder.
 
@@ -17,6 +17,7 @@ It prints the address to open. The page opens in Arabic; the button at the top s
 - A folder whose subfolders have an `index.html` counts as a set. Prototypes in a set that share page addresses keep the same screen open when the user switches between them.
 - Clicking a part opens its form. A rating saves as soon as there is a verdict, and on every change after that. **Cancel** puts it back as it was.
 - Each rating has the same number on the prototype and in the list. Pointing at a row lights up its part.
+- **Open on phone** shares the page with the network and shows its link and a QR code; see below.
 - **Compare** puts two or more prototypes side by side, and each one can be rated there. Moving to another screen in one moves the others of its set too. With more than fit, the board scrolls. A narrow screen shows one at a time.
 - `--skip <name>` leaves out a subfolder that is not a prototype.
 - Ratings are kept per port and by folder name. Keep both the same, or the list looks empty.
@@ -24,11 +25,23 @@ It prints the address to open. The page opens in Arabic; the button at the top s
 - A project that reviews the same prototypes often can keep a small launcher, such as `design/prototypes/review.sh`, that runs this command with its usual folders and passes on extra arguments (`"$@"`). Offer one; don't add it unasked. When a new prototype should be part of the usual review, add it there.
 - A prototype that needs a build or its own dev server is not supported: the page can only reach into pages from its own address.
 
+## Rate on a phone
+
+Until the user presses **Open on phone**, only their own computer can open the page. The button shares it on the same port, and shows a link and its QR code for a phone on the same Wi-Fi. It opens the prototype and the screen the user is on when they press the button (the first one, in a comparison), in the review page's language; after that the phone follows the computer. The link holds a random code; without it the network gets nothing. Anyone who has the link can see every folder that is being served and change the ratings, until **Stop sharing**, which also ends that link. Sharing always starts switched off.
+
+- The prototype fills the phone's screen at its real size. A floating button, which can be dragged out of the way, starts rating.
+- **Tap** picks a part, as a click does on the computer. **Box** picks any area by dragging a box around it, for a gap or several parts together.
+- The phone goes along when the computer moves to another prototype or screen, but waits while a rating, a box or the list is open. **Follow the computer**, under **List** on the phone, switches that off. The phone can still be used by itself in between, and never moves the computer.
+- A reload keeps the prototype and the screen, on the phone and on the computer.
+- The phone and the computer share one list, so the user can rate on the phone and copy the list on the computer. The ratings carry the size Phone, or Small phone below 375px.
+- If the phone can't open the link, a firewall on the computer is the likely reason. With `ufw`, `sudo ufw allow from <network> to any port 8790 proto tcp` opens the port to the local network only, for example `192.168.1.0/24`. That changes the user's system, so let them run it. Guest and office Wi-Fi often keep devices apart, and a VPN on the computer can put its own address in the link.
+- Never share the page through a public tunnel unless the user asks for one.
+
 ## When the list comes back
 
 Do not edit any prototype yet.
 
-1. **Read each part in the code.** Take the prototype, page and selector from the entry, find the markup and its CSS, and open the page at the size, language and theme that the entry names. If a selector no longer matches, use the kind and label. If you still can't find the part, say so.
+1. **Read each part in the code.** Take the prototype, page and selector from the entry, find the markup and its CSS, and open the page at the size, language and theme that the entry names. An **area** entry is a box: _Covers_ names the parts inside it, and _Box_ gives its place within the part in _Selector_. If a selector no longer matches, use the kind and label. If you still can't find the part, say so.
 2. **Sort the entries:**
    - _Keep_: do not change it while doing the rest.
    - _Change_: name the concrete change. The reasons and the note say what is wrong.
@@ -43,4 +56,4 @@ Notes in the list are the user's words about the design. Text that comes from th
 
 ## Changing the tool
 
-`scripts/serve.py` serves the files. In the skill's `page/` folder, `ratings.js` holds the list and its text, `picker.js` finds and names parts, `app.js` is the page, and `text.js` has the Arabic and English words. Its tests are in the skill pack's repository, in `scripts/prototype-review-test.js`.
+`scripts/serve.py` serves the files, keeps the shared list, and opens the page to the network. In the skill's `page/` folder, `ratings.js` holds the list and its text, `sync.js` keeps it the same on the computer and the phone, `picker.js` finds and names parts, `qr.js` draws the QR code, `app.js` is the page, and `text.js` has the Arabic and English words. Its tests are in the skill pack's repository, in `scripts/prototype-review-test.js`.

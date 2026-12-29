@@ -1,4 +1,6 @@
-import { chainOf, find, isShared, kindOf, labelOf, partIn, selectorOf } from './picker.js';
+import { areaOf, boxOf, chainOf, find, holderOf, isShared, kindOf, labelOf, partIn, partsIn, selectorOf } from './picker.js';
+import { LONGEST, qr } from './qr.js';
+import { connect } from './sync.js';
 import { asMarkdown, keyOf, numberOf, onPage, put, REASONS, remove, VERDICTS } from './ratings.js';
 import { kind, lang, reason, setLang, t } from './text.js';
 
@@ -18,12 +20,20 @@ const icon = (name) => {
 };
 const form = $('form');
 const SIZES = { desktop: [1440], phone: [390, 844], small: [360, 780] };
-const narrow = matchMedia('(max-width: 800px)'); // the same width as in style.css
+// A phone, held either way: the prototype fills the screen. The same condition is in style.css.
+const narrow = matchMedia('(max-width: 800px), (pointer: coarse) and (max-height: 500px)');
+/** On a phone the size is the phone's own, so its ratings show up at that size on the computer. */
+const sizeNow = () => {
+	if (!narrow.matches) return store.size;
+	return Math.min(screen.width, screen.height) < 375 ? 'small' : 'phone';
+};
 
 // ---------- What is remembered ----------
 const KEY = 'prototype-review';
 // `shown` holds the ids on the board, in order. More than one is a comparison.
-let store = { list: [], lang: 'ar', size: narrow.matches ? 'phone' : 'desktop', shown: [] };
+// `session` is the run of the server that last had this list, and `float` where the phone's button was left.
+// `follow` makes a phone show what the computer shows.
+let store = { follow: true, list: [], session: null, lang: 'ar', size: 'desktop', shown: [], float: { left: false, y: 0.8 } };
 function load() {
 	try {
 		const { proto, ...saved } = JSON.parse(localStorage.getItem(KEY)) ?? {};
@@ -44,8 +54,106 @@ function save() {
 		return false;
 	}
 }
-function say(text) {
+let quiet; // on a phone the message lies over the prototype, so it goes away
+function say(text, stays = false) {
+	clearTimeout(quiet);
 	if ($('status').textContent !== text) $('status').textContent = text;
+	if (text && narrow.matches && !stays) quiet = setTimeout(() => say(''), 4000);
+}
+
+// ---------- The list, shared with the phone ----------
+let remote = false; // this is the phone, not the computer that runs the server
+let link = 'ok'; // whether the server answers
+let board = null;
+function edit(change) {
+	store.list = board.change(change);
+	showList();
+	return save();
+}
+/** On the phone a rating is safe once the computer has it. */
+function saySaved() {
+	if (!remote) say(t('saved'));
+	else if (link === 'ok') say(t('sent'));
+	else say(t(link), true);
+}
+function join() {
+	board = connect({
+		list: store.list,
+		session: store.session,
+		onTake(state) {
+			remote = state.remote;
+			$('share').hidden = remote;
+			$('followbox').hidden = !remote;
+			theirs = state.view;
+			followed ??= theirs.n; // a phone starts where its link or its last visit put it
+			track();
+			const same = JSON.stringify(state.list) === JSON.stringify(store.list);
+			if (same && store.session === state.session) return;
+			store.list = state.list;
+			store.session = state.session;
+			if (!same) showList();
+			save();
+		},
+		onState(now) {
+			const before = link;
+			link = now;
+			// The computer keeps its own copy, so only the phone has something to lose.
+			if (!remote || now === before) return;
+			if (now === 'ok') say('');
+			else say(t(now), true);
+		}
+	});
+	board.run();
+	const tick = () => {
+		if (document.hidden) return;
+		board.run();
+		note();
+		track();
+	};
+	setInterval(tick, 1000);
+	document.addEventListener('visibilitychange', tick);
+}
+
+// ---------- Where each screen is ----------
+const PLACE = 'prototype-review-place';
+let noted = ''; // the last place that was written down
+let theirs = null; // what the computer shows
+let followed = null; // the last move of the computer that this phone has seen
+/** Remembers this tab's place for a reload, and lets the phones know where the computer is. */
+function note() {
+	const [pane] = panes;
+	if (!pane?.frame.contentWindow?.location.pathname.startsWith(pane.proto.base)) return; // still loading
+	const place = JSON.stringify({ proto: pane.proto.id, route: route(pane) });
+	if (place === noted) return;
+	noted = place;
+	try {
+		sessionStorage.setItem(PLACE, place);
+	} catch (error) {
+		console.warn('A reload will not keep this place.', error);
+	}
+	if (remote || !board) return;
+	fetch('view', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: place }).catch(() => (noted = '')); // try again on the next tick
+}
+function lastPlace() {
+	try {
+		return JSON.parse(sessionStorage.getItem(PLACE));
+	} catch {
+		return null;
+	}
+}
+/** Moves this phone to where the computer went, but never while something is being rated or looked up. */
+function track() {
+	const { classList } = document.body;
+	if (!remote || !store.follow || !panes.length || theirs.n === followed) return;
+	if (picked || classList.contains('listing') || classList.contains('boxing')) return;
+	followed = theirs.n;
+	const proto = byId(theirs.proto);
+	if (!proto) return;
+	const [now] = panes;
+	if (now.proto === proto && route(now) === theirs.route) return;
+	if (now.proto !== proto) show([proto.id]);
+	open(panes[0], proto, theirs.route);
+	say(`${t('moved')} ${proto.title}`);
 }
 
 // ---------- The prototypes on the board ----------
@@ -70,6 +178,7 @@ function makePane() {
 		marks: part('.marks'),
 		hover: part('.hover'),
 		picked: part('.picked'),
+		drawn: part('.drawn'),
 		pool: [],
 		scale: 1,
 		proto: null
@@ -80,10 +189,13 @@ function makePane() {
 		show(panes.filter((x) => x !== pane).map((x) => x.proto.id));
 		$('compare').focus();
 	};
+	watchBox(pane);
 	pane.frame.addEventListener('load', () => {
 		hovered = null;
 		watch(pane);
+		note();
 		pane.frame.contentWindow.addEventListener('hashchange', () => {
+			note();
 			if (picked?.pane === pane) drop();
 			follow(pane);
 		});
@@ -95,7 +207,7 @@ function route(pane) {
 	const { pathname, hash } = pane.frame.contentWindow.location;
 	return pathname.replace(pane.proto.base, '').replace(/^index\.html$/, '') + hash || '/';
 }
-const here = (pane) => ({ proto: pane.proto.id, route: route(pane), size: store.size });
+const here = (pane) => ({ proto: pane.proto.id, route: route(pane), size: sizeNow() });
 const hashOf = (pane) => pane.frame.contentWindow?.location.hash ?? '';
 
 function open(pane, proto, at) {
@@ -151,9 +263,7 @@ function choose(place, id) {
 }
 
 function fit() {
-	const [width, full] = SIZES[store.size];
-	// On a narrow screen, fill the width and let the prototype scroll, so its text stays readable.
-	const height = narrow.matches ? undefined : full;
+	const [width, full] = narrow.matches ? [$('canvas').clientWidth] : SIZES[store.size];
 	const css = getComputedStyle($('canvas'));
 	const gaps = parseFloat(css.columnGap) * (panes.length - 1);
 	const room = ($('canvas').clientWidth - parseFloat(css.paddingLeft) * 2 - gaps) / panes.length;
@@ -162,10 +272,10 @@ function fit() {
 	for (const pane of panes) {
 		const roomX = crowded ? SMALLEST : room;
 		const roomY = $('canvas').clientHeight - parseFloat(css.paddingTop) * 2 - pane.stage.offsetTop;
-		const scale = Math.min(1, roomX / width, height ? roomY / height : 1);
-		const tall = height ?? roomY / scale;
+		const scale = Math.min(1, roomX / width, full ? roomY / full : 1);
+		const tall = full ?? roomY / scale;
 		pane.scale = scale;
-		pane.stage.classList.toggle('phone', !!full && !narrow.matches);
+		pane.stage.classList.toggle('phone', !!full);
 		const { style } = pane.stage;
 		style.width = `${width}px`;
 		style.height = `${tall}px`;
@@ -193,7 +303,7 @@ function watch(pane) {
 	win.addEventListener(
 		'pointermove',
 		(e) => {
-			hovered = rating() && isEl(e.target) ? { el: partIn(chainOf(e.target)), pane } : null;
+			hovered = rating() && e.pointerType !== 'touch' && isEl(e.target) ? { el: partIn(chainOf(e.target)), pane } : null;
 		},
 		true
 	);
@@ -223,6 +333,61 @@ function watch(pane) {
 	win.addEventListener('keydown', onKey);
 }
 
+/** Drawing a box. The outlines' layer takes the pointer meanwhile, so the prototype can't scroll away. */
+function watchBox(pane) {
+	const { marks, drawn } = pane;
+	let from = null;
+	const at = (e) => {
+		const r = marks.getBoundingClientRect();
+		const within = (n, most) => Math.min(Math.max(n, 0), most) / pane.scale;
+		return { x: within(e.clientX - r.left, r.width), y: within(e.clientY - r.top, r.height) };
+	};
+	const boxTo = (to) => ({
+		left: Math.min(from.x, to.x),
+		top: Math.min(from.y, to.y),
+		width: Math.abs(from.x - to.x),
+		height: Math.abs(from.y - to.y)
+	});
+	marks.addEventListener('pointerdown', (e) => {
+		if (!e.isPrimary || e.button !== 0) return;
+		from = at(e);
+		marks.setPointerCapture(e.pointerId);
+	});
+	marks.addEventListener('pointermove', (e) => from && e.isPrimary && lay(pane, drawn, boxTo(at(e))));
+	marks.addEventListener('pointerup', (e) => {
+		if (!from || !e.isPrimary) return;
+		const box = boxTo(at(e));
+		from = null;
+		lay(pane, drawn, null);
+		if (box.width < 12 || box.height < 12) return say(t('hintBox')); // a tap, not a box
+		pickArea(pane, box);
+	});
+	marks.addEventListener('pointercancel', () => {
+		from = null;
+		lay(pane, drawn, null);
+	});
+}
+
+function pickArea(pane, box) {
+	const el = holderOf(doc(pane), box);
+	const parts = partsIn(el, box).map((x) => ({ kind: kindOf(x), label: labelOf(x), selector: selectorOf(x) }));
+	const label = parts.map((p) => p.label).filter(Boolean).join(', ');
+	const rating = {
+		...describe(pane, el),
+		kind: 'area',
+		label: label.length > 60 ? `${label.slice(0, 59)}…` : label,
+		area: areaOf(el, box),
+		parts,
+		reasons: [],
+		note: '',
+		mix: false,
+		everywhere: isShared(el)
+	};
+	picked = { pane, el, chain: [], rating };
+	setTool('tap'); // one box at a time, so the page can be scrolled again
+	showForm();
+}
+
 function describe(pane, el) {
 	const root = doc(pane).documentElement;
 	return {
@@ -248,7 +413,7 @@ function typed() {
 
 function pick(pane, el, chain = chainOf(el), carry = {}) {
 	const found = describe(pane, el);
-	const old = onPage(store.list, found).find((r) => r.selector === found.selector);
+	const old = onPage(store.list, found).find((r) => !r.area && r.selector === found.selector);
 	const blank = { ...found, reasons: [], note: '', mix: false, ...carry, everywhere: isShared(el) };
 	picked = { pane, el, chain, rating: old ?? blank, before: old, key: old && keyOf(old) };
 	showForm();
@@ -256,8 +421,10 @@ function pick(pane, el, chain = chainOf(el), carry = {}) {
 }
 
 function drop() {
+	const had = picked;
 	picked = null;
 	showForm();
+	if (had && narrow.matches) $('review').focus();
 }
 
 function showForm() {
@@ -268,7 +435,7 @@ function showForm() {
 	document.body.classList.toggle('rating', !!picked);
 	if (!picked) return;
 	const { rating, before } = picked;
-	document.body.classList.remove('wide');
+	document.body.classList.remove('wide', 'listing');
 	panelLabel();
 	$('part').textContent = [kind(rating.kind), rating.label].filter(Boolean).join(': ');
 	showChain();
@@ -319,18 +486,15 @@ function keep() {
 	const now = typed();
 	if (!now.verdict) return;
 	const rating = { ...picked.rating, ...now, everywhere: form.elements.everywhere.checked };
-	store.list = put(store.list, rating, picked.key);
+	const { key } = picked;
 	picked.key = keyOf(rating);
-	showList();
-	if (save()) say(t('saved'));
+	if (edit((list) => put(list, rating, key))) saySaved();
 }
 /** Puts the list back to how it was when the part was picked. */
 function undo() {
 	const { before, key } = picked;
 	if (!key) return;
-	store.list = before ? put(store.list, before, key) : remove(store.list, key);
-	showList();
-	save();
+	edit((list) => (before ? put(list, before, key) : remove(list, key)));
 }
 form.addEventListener('input', () => {
 	showMore();
@@ -339,7 +503,7 @@ form.addEventListener('input', () => {
 form.addEventListener('submit', (e) => {
 	e.preventDefault();
 	drop();
-	say(t('saved'));
+	saySaved();
 });
 function cancel() {
 	undo();
@@ -347,21 +511,23 @@ function cancel() {
 }
 $('cancel').onclick = cancel;
 $('delete').onclick = () => {
-	store.list = remove(store.list, picked.key);
+	const { key } = picked;
 	drop();
-	showList();
-	if (save()) say(t('removed'));
+	if (edit((list) => remove(list, key))) say(t('removed'));
 };
 $('whole').onclick = () => pick(panes[0], doc(panes[0]).body);
 
 function onKey(e) {
-	if (e.key === 'Escape' && picked) cancel();
+	if (e.key !== 'Escape' || $('sharebox').open) return;
+	if (picked) cancel();
+	else if (document.body.classList.contains('listing')) closeList();
+	else setTool('tap');
 }
 addEventListener('keydown', onKey);
 
 // ---------- Outlines over the prototype ----------
-function place(pane, box, el) {
-	const r = el?.isConnected ? el.getBoundingClientRect() : null;
+const place = (pane, box, el, area) => lay(pane, box, el?.isConnected ? boxOf(el, area) : null);
+function lay(pane, box, r) {
 	box.hidden = !r || (!r.width && !r.height);
 	if (box.hidden) return;
 	box.style.transform = `translate(${r.left}px, ${r.top}px)`;
@@ -370,6 +536,18 @@ function place(pane, box, el) {
 	// Its number sits beside the corner, but never outside the frame. In pixels of this page.
 	box.style.setProperty('--x', `${Math.max(-r.left * pane.scale, -27)}px`);
 	box.style.setProperty('--y', `${Math.max(-r.top * pane.scale, -8)}px`);
+}
+/** The parts around this one that could be picked instead. A drawn box has none. */
+const chainFor = (el, rating) => (el && !rating.area ? chainOf(el) : []);
+/** Scrolls the picked part, or what a box covers, to the middle. */
+function center() {
+	const { pane, el, rating } = picked;
+	if (!el) return;
+	const first = rating.area && rating.parts[0] && find(doc(pane), rating.parts[0].selector);
+	if (first || !rating.area) return (first || el).scrollIntoView({ block: 'center' });
+	const { top, height } = boxOf(el, rating.area);
+	const win = pane.frame.contentWindow;
+	win.scrollBy(0, top + height / 2 - win.innerHeight / 2);
 }
 /** Every frame, because prototypes redraw, scroll and animate without telling this page. */
 function outline() {
@@ -383,12 +561,12 @@ function outlineIn(pane) {
 	if (holds && !picked.el?.isConnected) {
 		const before = picked.el;
 		picked.el = find(doc(pane), picked.rating.selector);
-		picked.chain = picked.el ? chainOf(picked.el) : [];
+		picked.chain = chainFor(picked.el, picked.rating);
 		if (picked.el !== before) showChain();
 	}
 	const over = rating && hovered?.pane === pane ? hovered.el : null;
 	place(pane, pane.hover, over !== picked?.el ? over : null);
-	place(pane, pane.picked, holds ? picked.el : null);
+	place(pane, pane.picked, holds ? picked.el : null, picked?.rating.area);
 	const mine = rating ? onPage(store.list, here(pane)) : [];
 	while (pane.pool.length < mine.length) {
 		const box = make('div');
@@ -401,7 +579,7 @@ function outlineIn(pane) {
 			box.dataset.n = numberOf(store.list, mine[i]);
 			box.classList.toggle('lit', keyOf(mine[i]) === pointed);
 		}
-		place(pane, box, mine[i] && find(doc(pane), mine[i].selector));
+		place(pane, box, mine[i] && find(doc(pane), mine[i].selector), mine[i]?.area);
 	});
 }
 
@@ -421,6 +599,7 @@ function showList() {
 			)
 		)
 	);
+	$('openlist').lastElementChild.textContent = list.length ? `${t('list')} (${list.length})` : t('list');
 	for (const id of ['copy', 'download', 'clear']) $(id).disabled = !list.length;
 	$('list').replaceChildren(
 		...Object.entries(titles()).flatMap(([id, title]) => {
@@ -465,8 +644,8 @@ async function revisit(r) {
 		if (!panes.includes(pane) || pane.proto.id !== r.proto) return; // taken off the board meanwhile
 		if (doc(pane)?.body && (stays || route(pane) === r.route)) el = find(doc(pane), r.selector);
 	}
-	el?.scrollIntoView({ block: 'center' });
-	picked = { pane, el, chain: el ? chainOf(el) : [], rating: r, before: r, key: keyOf(r) };
+	picked = { pane, el, chain: chainFor(el, r), rating: r, before: r, key: keyOf(r) };
+	center();
 	showForm();
 	$('part').focus();
 }
@@ -481,15 +660,23 @@ const titles = () => ({
 const today = () => new Date().toLocaleDateString('en-CA');
 const text = () => asMarkdown(store.list, titles(), today());
 
-$('copy').onclick = async () => {
+/** Browsers offer the clipboard only on https and localhost, so a phone needs the old way. */
+async function copy(words) {
 	try {
-		await navigator.clipboard.writeText(text());
-		say(t('copied'));
-	} catch (error) {
-		console.warn('Copy failed.', error);
-		say(t('noCopy'));
+		await navigator.clipboard.writeText(words);
+		return true;
+	} catch {
+		const focused = document.activeElement;
+		const area = make('textarea', { value: words, readOnly: true, className: 'sr' });
+		(document.querySelector('dialog[open]') ?? document.body).append(area);
+		area.select();
+		const done = document.execCommand('copy');
+		area.remove();
+		focused?.focus();
+		return done;
 	}
-};
+}
+$('copy').onclick = async () => say(t((await copy(text())) ? 'copied' : 'noCopy'));
 $('download').onclick = () => {
 	const href = URL.createObjectURL(new Blob([text()], { type: 'text/markdown' }));
 	make('a', { href, download: `prototype-review-${today()}.md` }).click();
@@ -497,15 +684,201 @@ $('download').onclick = () => {
 };
 $('clear').onclick = () => {
 	if (!confirm(t('sure'))) return;
-	store.list = [];
 	drop();
-	showList();
+	edit(() => []);
+};
+
+// ---------- Open on the phone ----------
+/** Asks the server whether the network may open this page, or tells it with `on`. */
+async function share(on) {
+	const asked = on === undefined ? undefined : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ on }) };
+	let state;
+	try {
+		const answer = await fetch('share', asked);
+		if (!answer.ok) throw new Error(`The server said ${answer.status}`);
+		state = await answer.json();
+	} catch (error) {
+		console.warn('Sharing failed.', error);
+		state = { url: null, error: 'noShare' };
+	}
+	showShare(state);
+}
+/**
+ * The link opens what is on the board now: this page's language, the first prototype and its screen.
+ * That part comes after a #, so it stays in the browser and the server's own address is unchanged.
+ */
+function linkTo(url) {
+	const [pane] = panes;
+	if (!pane) return url;
+	const start = `${url}#${lang}.${protos.indexOf(pane.proto)}`;
+	const full = `${start}.${encodeURI(route(pane)).replaceAll('#', '%23')}`;
+	return full.length <= LONGEST ? full : start; // without the screen, when its address is too long for the code
+}
+/** What such a link asked for, once: after a reload the phone stays with what it was showing. */
+function arrival() {
+	const asked = /^#(ar|en)\.(\d+)(?:\.(.*))?$/.exec(location.hash);
+	if (!asked) return null;
+	history.replaceState(null, '', location.pathname);
+	const [, language, place, at = ''] = asked;
+	try {
+		return { language, place: Number(place), at: decodeURIComponent(at) };
+	} catch {
+		return { language, place: Number(place), at: '' }; // a link that was cut or changed on the way
+	}
+}
+function showShare({ url: address, error }) {
+	const url = address && linkTo(address);
+	$('share').classList.toggle('on', !!url);
+	$('share').lastElementChild.dataset.t = url ? 'sharing' : 'share';
+	$('share').lastElementChild.textContent = t(url ? 'sharing' : 'share');
+	$('shared').hidden = !url;
+	$('sharestate').textContent = t(url ? 'scan' : (error ?? 'opening'));
+	if (!url) return;
+	$('url').textContent = url;
+	$('opens').textContent = panes[0]?.proto.title ?? '';
+	$('opensat').textContent = panes[0] ? route(panes[0]) : '';
+	$('port').textContent = new URL(url).port || '80';
+	const rows = qr(url);
+	const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+	path.setAttribute('d', rows.flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : ''))).join(''));
+	// A code needs an empty edge of four squares to be found.
+	$('qr').setAttribute('viewBox', `-4 -4 ${rows.length + 8} ${rows.length + 8}`);
+	$('qr').setAttribute('aria-label', `QR: ${url}`);
+	$('qr').replaceChildren(path);
+}
+$('share').onclick = () => {
+	$('sharebox').showModal();
+	// Asking again also gives a new address after the computer moved to another network.
+	share(true);
+};
+$('stop').onclick = async () => {
+	await share(false);
+	$('sharebox').close();
+};
+$('copylink').onclick = async () => {
+	$('sharestate').textContent = t((await copy($('url').textContent)) ? 'linkCopied' : 'noLink');
+};
+// For browsers without `closedby`: a click on the dialog itself is a click outside its content.
+$('sharebox').onclick = (e) => {
+	const r = $('sharebox').getBoundingClientRect();
+	const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+	if (e.target === $('sharebox') && !inside) $('sharebox').close();
+};
+
+// ---------- The phone's floating button ----------
+function setMode(next) {
+	document.querySelector(`[name=mode][value=${next}]`).checked = true;
+	hovered = null;
+	setTool('tap');
+	showFloat();
+	showControls();
+}
+function setTool(next) {
+	document.querySelector(`[name=tool][value=${next}]`).checked = true;
+	document.body.classList.toggle('boxing', next === 'box');
+}
+function showFloat() {
+	const rating = mode() === 'rate';
+	const [mark, word] = $('review').children;
+	$('tools').hidden = !rating;
+	word.hidden = !rating;
+	mark.firstElementChild.setAttribute('href', rating ? '#i-drop' : '#i-change');
+	$('review').setAttribute('aria-label', t(rating ? 'finish' : 'start'));
+	$('float').classList.toggle('left', store.float.left);
+	$('float').style.setProperty('--y', store.float.y);
+}
+$('review').onclick = () => {
+	const next = mode() === 'rate' ? 'browse' : 'rate';
+	setMode(next);
+	say(next === 'rate' ? t('hintTap') : '');
+};
+// The arrow keys move it too, for anyone who can't drag.
+$('review').onkeydown = (e) => {
+	const { left, y } = store.float;
+	const to = { ArrowLeft: { left: true, y }, ArrowRight: { left: false, y }, ArrowUp: { left, y: Math.max(y - 0.05, 0) }, ArrowDown: { left, y: Math.min(y + 0.05, 0.95) } }[e.key];
+	if (!to) return;
+	e.preventDefault();
+	store.float = to;
+	showFloat();
 	save();
 };
+$('tool').onchange = (e) => {
+	setTool(e.target.value);
+	say(t(e.target.value === 'box' ? 'hintBox' : 'hintTap'));
+};
+$('openlist').onclick = () => {
+	setTool('tap');
+	if (link === 'ok') say(''); // it would lie over the menu
+	document.body.classList.add('listing');
+	panelLabel();
+	$('panel').focus();
+};
+function closeList() {
+	document.body.classList.remove('listing');
+	panelLabel();
+	$('openlist').focus();
+	track();
+}
+$('follow').onchange = (e) => {
+	store.follow = e.target.checked;
+	followed = -1; // switched on: go to where the computer is now, once the list is closed
+	save();
+};
+{
+	const float = $('float');
+	let from = null; // where the finger went down
+	let moved = false;
+	float.addEventListener('pointerdown', (e) => {
+		if (!e.isPrimary) return;
+		from = { x: e.clientX, y: e.clientY };
+		moved = false;
+	});
+	float.addEventListener('pointermove', (e) => {
+		if (!from || !e.isPrimary) return;
+		const [x, y] = [e.clientX - from.x, e.clientY - from.y];
+		if (!moved && Math.hypot(x, y) < 8) return; // still a tap
+		if (!moved) float.setPointerCapture(e.pointerId);
+		moved = true;
+		float.style.translate = `${x}px ${y}px`;
+	});
+	const end = (e) => {
+		if (!from || !e.isPrimary) return;
+		from = null;
+		if (!moved) return;
+		const r = float.getBoundingClientRect();
+		float.style.translate = '';
+		store.float = { left: r.left + r.width / 2 < innerWidth / 2, y: Math.min(Math.max(r.top / innerHeight, 0), 1) };
+		showFloat();
+		save();
+	};
+	float.addEventListener('pointerup', end);
+	float.addEventListener('pointercancel', end);
+	// Letting go after a drag is not a tap on what is under the finger.
+	float.addEventListener(
+		'click',
+		(e) => {
+			if (!moved) return;
+			moved = false;
+			e.preventDefault();
+			e.stopPropagation();
+		},
+		true
+	);
+}
+/** A phone starts by looking around, and its messages lie over the prototype instead of in the panel. */
+function adapt() {
+	document.body.classList.remove('listing');
+	if (narrow.matches) document.body.append($('status'));
+	else document.querySelector('#side footer').prepend($('status'));
+	document.querySelector(`[name=mode][value=${narrow.matches ? 'browse' : 'rate'}]`).checked = true;
+	setTool('tap');
+	showFloat();
+	panelLabel();
+}
 
 // ---------- Controls ----------
 function panelLabel() {
-	const wide = document.body.classList.contains('wide');
+	const wide = !narrow.matches && document.body.classList.contains('wide');
 	$('panel').textContent = t(wide ? 'show' : 'hide');
 	$('panel').setAttribute('aria-expanded', !wide);
 }
@@ -541,6 +914,8 @@ function showText() {
 		)
 	);
 	panelLabel();
+	showFloat();
+	$('share').lastElementChild.textContent = t($('share').classList.contains('on') ? 'sharing' : 'share');
 }
 
 $('proto').onchange = (e) => choose(0, e.target.value);
@@ -550,18 +925,19 @@ $('compare').onclick = () => {
 	show([...store.shown, next.id]);
 	panes.at(-1).el.scrollIntoView({ inline: 'nearest' });
 };
-narrow.addEventListener('change', () => protos.length && show(store.shown));
+narrow.addEventListener('change', () => {
+	adapt();
+	if (protos.length) show(store.shown);
+});
 $('size').onchange = (e) => {
 	store.size = e.target.value;
 	save();
 	drop();
 	fit();
 };
-$('mode').onchange = () => {
-	hovered = null;
-	showControls();
-};
+$('mode').onchange = () => setMode(mode());
 $('panel').onclick = () => {
+	if (narrow.matches) return closeList();
 	document.body.classList.toggle('wide');
 	panelLabel();
 };
@@ -577,16 +953,15 @@ $('lang').onclick = () => {
 new ResizeObserver(() => {
 	fit();
 	// The sheet just took some of the room, so bring the part being rated back into view.
-	if (narrow.matches) picked?.el?.scrollIntoView({ block: 'center' });
+	if (narrow.matches && picked) center();
 }).observe($('canvas'));
-// Rated in another tab: take its list, so saving here does not wipe it.
-addEventListener('storage', (e) => {
-	if (e.key !== KEY) return;
-	store.list = JSON.parse(e.newValue)?.list ?? [];
-	showList();
-});
 load();
+const asked = arrival();
+if (asked) store.lang = asked.language;
+$('follow').checked = store.follow;
 showText();
+adapt();
+join();
 try {
 	protos = await (await fetch('prototypes.json')).json();
 } catch (error) {
@@ -595,7 +970,12 @@ try {
 }
 if (protos.length) {
 	$('proto').append(...options());
-	show(store.shown);
+	const wanted = protos[asked?.place];
+	show(wanted ? [wanted.id] : store.shown);
+	const last = asked ? null : lastPlace();
+	if (wanted && asked.at) open(panes[0], wanted, asked.at);
+	else if (last?.proto === panes[0].proto.id) open(panes[0], panes[0].proto, last.route);
 	showList();
 	outline();
 }
+if (!narrow.matches) share(); // still open to the network after a reload?
