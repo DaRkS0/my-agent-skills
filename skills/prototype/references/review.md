@@ -29,12 +29,12 @@ It prints the address to open. The page opens in Arabic; the button at the top s
 
 Until the user presses **Open on phone**, only their own computer can open the page. The button shares it on the same port, and shows a link and its QR code for a phone on the same Wi-Fi. It opens the prototype and the screen the user is on when they press the button (the first one, in a comparison), in the review page's language; after that the phone follows the computer. The link holds a random code; without it the network gets nothing. Anyone who has the link can see every folder that is being served and change the ratings, until **Stop sharing**, which also ends that link. Sharing always starts switched off.
 
-- The prototype fills the phone's screen at its real size. A floating button, which can be dragged out of the way, starts rating.
+- The prototype fills the phone's screen at its real size. A floating button, which can be dragged out of the way, starts rating. With more than one prototype, **Design** beside it switches between them and keeps the screen within a set; the computer stays where it is.
 - **Tap** picks a part, as a click does on the computer. **Box** picks any area by dragging a box around it, for a gap or several parts together.
 - The phone goes along when the computer moves to another prototype or screen, but waits while a rating, a box or the list is open. **Follow the computer**, under **List** on the phone, switches that off. The phone can still be used by itself in between, and never moves the computer.
 - A reload keeps the prototype and the screen, on the phone and on the computer.
 - The X on the phone's panel closes it and keeps what was rated. **Cancel** closes it and undoes the change.
-- The phone and the computer share one list, so the user can rate on the phone and copy the list on the computer. The ratings carry the size Phone, or Small phone below 375px.
+- The phone and the computer share one list, so the user can rate on the phone and copy the list on the computer. The ratings carry the size Phone, or Small phone below 375px, and the phone's real screen in CSS pixels, such as 430 × 932. Opening one from the list on the computer shows the prototype at that screen; pressing the size button goes back to the usual one.
 - If the phone can't open the link, a firewall on the computer is the likely reason. With `ufw`, `sudo ufw allow from <network> to any port 8790 proto tcp` opens the port to the local network only, for example `192.168.1.0/24`. That changes the user's system, so let them run it. Guest and office Wi-Fi often keep devices apart, and a VPN on the computer can put its own address in the link.
 - Never share the page through a public tunnel unless the user asks for one.
 
@@ -42,7 +42,7 @@ Until the user presses **Open on phone**, only their own computer can open the p
 
 Do not edit any prototype yet.
 
-1. **Read each part in the code.** Take the prototype, page and selector from the entry, find the markup and its CSS, and open the page at the size, language and theme that the entry names. An **area** entry is a box: _Covers_ names the parts inside it, and _Box_ gives its place within the part in _Selector_. If a selector no longer matches, use the kind and label. If you still can't find the part, say so.
+1. **Read each part in the code.** Take the prototype, page and selector from the entry, find the markup and its CSS, and open the page at the size, language and theme that the entry names. A phone's entry gives its real screen, such as `phone 430 × 932`: use that. Without one, phone is 390 × 844, small is 360 × 780 and desktop is 1440 wide. An **area** entry is a box: _Covers_ names the parts inside it, and _Box_ gives its place within the part in _Selector_. If a selector no longer matches, use the kind and label. If you still can't find the part, say so.
 2. **Sort the entries:**
    - _Keep_: do not change it while doing the rest.
    - _Change_: name the concrete change. The reasons and the note say what is wrong.

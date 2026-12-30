@@ -22,18 +22,31 @@ const form = $('form');
 const SIZES = { desktop: [1440], phone: [390, 844], small: [360, 780] };
 // A phone, held either way: the prototype fills the screen. The same condition is in style.css.
 const narrow = matchMedia('(max-width: 800px), (pointer: coarse) and (max-height: 500px)');
+const sideways = matchMedia('(orientation: landscape)');
+const touch = matchMedia('(pointer: coarse)');
+/** The real screen that is being looked at. On the computer that is the one of a rating it went back to, if any. */
+const screenNow = () => {
+	if (!narrow.matches) return store.screen ?? undefined;
+	if (!touch.matches) return { width: innerWidth, height: innerHeight }; // a narrow window on a computer
+	// iPhones give the same width and height either way round.
+	const [short, long] = [screen.width, screen.height].sort((a, b) => a - b);
+	return sideways.matches ? { width: long, height: short } : { width: short, height: long };
+};
 /** On a phone the size is the phone's own, so its ratings show up at that size on the computer. */
 const sizeNow = () => {
 	if (!narrow.matches) return store.size;
-	return Math.min(screen.width, screen.height) < 375 ? 'small' : 'phone';
+	const { width, height } = screenNow();
+	return Math.min(width, height) < 375 ? 'small' : 'phone';
 };
+/** A size by name, with the real screen if it is known. The marks around it keep the width first in Arabic. */
+const sizeText = (size, real) => (real ? `${t(size)} \u{2066}${real.width} × ${real.height}\u{2069}` : t(size));
 
 // ---------- What is remembered ----------
 const KEY = 'prototype-review';
 // `shown` holds the ids on the board, in order. More than one is a comparison.
 // `session` is the run of the server that last had this list, and `float` where the phone's button was left.
-// `follow` makes a phone show what the computer shows.
-let store = { follow: true, list: [], session: null, lang: 'ar', size: 'desktop', shown: [], float: { left: false, y: 0.8 } };
+// `follow` makes a phone show what the computer shows. `screen` is a phone's real screen, shown instead of the usual `size`.
+let store = { follow: true, list: [], session: null, lang: 'ar', size: 'desktop', screen: null, shown: [], float: { left: false, y: 0.8 } };
 function load() {
 	try {
 		const { proto, ...saved } = JSON.parse(localStorage.getItem(KEY)) ?? {};
@@ -263,7 +276,8 @@ function choose(place, id) {
 }
 
 function fit() {
-	const [width, full] = narrow.matches ? [$('canvas').clientWidth] : SIZES[store.size];
+	const usual = store.screen ? [store.screen.width, store.screen.height] : SIZES[store.size];
+	const [width, full] = narrow.matches ? [$('canvas').clientWidth] : usual;
 	const css = getComputedStyle($('canvas'));
 	const gaps = parseFloat(css.columnGap) * (panes.length - 1);
 	const room = ($('canvas').clientWidth - parseFloat(css.paddingLeft) * 2 - gaps) / panes.length;
@@ -392,6 +406,7 @@ function describe(pane, el) {
 	const root = doc(pane).documentElement;
 	return {
 		...here(pane),
+		screen: screenNow(),
 		selector: selectorOf(el),
 		kind: kindOf(el),
 		label: labelOf(el),
@@ -486,6 +501,8 @@ function keep() {
 	const now = typed();
 	if (!now.verdict) return;
 	const rating = { ...picked.rating, ...now, everywhere: form.elements.everywhere.checked };
+	// Rated again on another phone, or with the phone turned: this is the screen it was seen on.
+	if (narrow.matches && rating.size === sizeNow()) rating.screen = screenNow();
 	const { key } = picked;
 	picked.key = keyOf(rating);
 	if (edit((list) => put(list, rating, key))) saySaved();
@@ -611,7 +628,7 @@ function showList() {
 
 function row(r) {
 	const b = make('button', { type: 'button', className: r.verdict });
-	const where = [t(r.size), r.everywhere ? t('all') : r.route, r.mix && t('inMix')].filter(Boolean).join(' · ');
+	const where = [sizeText(r.size, r.screen), r.everywhere ? t('all') : r.route, r.mix && t('inMix')].filter(Boolean).join(' · ');
 	const what = make('span', { className: 'what' });
 	what.append(make('b', { textContent: t(r.verdict) }), ` ${kind(r.kind)} `, make('bdi', { textContent: r.label }));
 	if (r.note) what.append(make('span', { className: 'said', textContent: r.note, dir: 'auto' }));
@@ -628,6 +645,7 @@ function row(r) {
 async function revisit(r) {
 	drop();
 	store.size = r.size;
+	store.screen = r.screen ?? null;
 	// Use the place that already shows this prototype, else bring it into the first one.
 	const moved = !panes.some((x) => x.proto.id === r.proto);
 	if (moved) choose(0, r.proto);
@@ -806,6 +824,10 @@ $('tool').onchange = (e) => {
 	setTool(e.target.value);
 	say(t(e.target.value === 'box' ? 'hintBox' : 'hintTap'));
 };
+$('design').onchange = (e) => {
+	choose(0, e.target.value);
+	say(panes[0].proto.title); // nothing else on a phone names the prototype
+};
 $('openlist').onclick = () => {
 	setTool('tap');
 	if (link === 'ok') say(''); // it would lie over the menu
@@ -893,7 +915,8 @@ function showControls() {
 	const several = panes.length > 1;
 	document.body.classList.toggle('several', several);
 	$('which').hidden = several; // each one has its own menu then
-	$('proto').value = panes[0].proto.id;
+	$('proto').value = $('design').value = panes[0].proto.id;
+	$('switch').hidden = protos.length < 2;
 	for (const pane of panes) {
 		pane.select.value = pane.proto.id;
 		pane.select.setAttribute('aria-label', t('proto'));
@@ -904,7 +927,10 @@ function showControls() {
 	$('compare').disabled = panes.length === protos.length;
 	$('compare').lastElementChild.textContent = t(several ? 'add' : 'compare');
 	$('whole').hidden = several; // it would not say which page
-	document.querySelector(`[name=size][value=${store.size}]`).checked = true;
+	for (const input of document.querySelectorAll('[name=size]')) {
+		input.checked = input.value === store.size;
+		input.parentElement.lastElementChild.textContent = sizeText(input.value, input.checked && store.screen);
+	}
 	$('hint').textContent = t(mode() === 'rate' ? 'hintRate' : 'hintBrowse');
 	fit();
 }
@@ -937,11 +963,14 @@ narrow.addEventListener('change', () => {
 	adapt();
 	if (protos.length) show(store.shown);
 });
-$('size').onchange = (e) => {
-	store.size = e.target.value;
+// A click too, because pressing the size that is already chosen leaves a rating's real screen for the usual one.
+$('size').onchange = $('size').onclick = ({ target }) => {
+	if (target.name !== 'size' || (target.value === store.size && !store.screen)) return;
+	store.size = target.value;
+	store.screen = null;
 	save();
 	drop();
-	fit();
+	showControls();
 };
 $('mode').onchange = () => setMode(mode());
 $('panel').onclick = () => {
@@ -978,6 +1007,7 @@ try {
 }
 if (protos.length) {
 	$('proto').append(...options());
+	$('design').append(...options());
 	const wanted = protos[asked?.place];
 	show(wanted ? [wanted.id] : store.shown);
 	const last = asked ? null : lastPlace();

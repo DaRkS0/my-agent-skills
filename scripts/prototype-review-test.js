@@ -102,6 +102,13 @@ test('the copied list holds what is needed to find and act on each part', () => 
   assert.match(text, /Selector: `\.card`/);
 });
 
+test('a rating keeps the real screen of the phone, and stays one rating per size', () => {
+  const big = { ...nav, screen: { width: 430, height: 932 } };
+  assert.match(asMarkdown([big], { 'shop/g': 'Desk' }, '2026-12-26'), /\(phone 430 × 932, ar, light\)/);
+  assert.deepEqual(put([nav], big), [big]);
+  assert.deepEqual(onPage([big], nav), [big]);
+});
+
 const box = {
   ...card,
   kind: 'area',
