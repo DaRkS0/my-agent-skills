@@ -17,7 +17,7 @@ const words = {
 		firewall: 'مش بيفتح؟ ممكن الـ firewall على الكمبيوتر قافل البورت ده:', opens: 'هيفتح على:', follow: 'امشي مع الكمبيوتر', moved: 'الكمبيوتر فتح:', copyLink: 'نسخ اللينك', linkCopied: 'اللينك اتنسخ', noLink: 'النسخ ماشتغلش. حدّد اللينك وانسخه.',
 		stop: 'وقّف المشاركة', closeBox: 'إغلاق', 'no-network': 'الكمبيوتر مش متوصل بشبكة. اتصل بالواي فاي وجرّب تاني.',
 		'port-in-use': 'البورت مستخدم على الشبكة من برنامج تاني. شغّل المراجعة على بورت تاني بـ --port.', noShare: 'المشاركة ماشتغلتش. اتأكد إن السيرفر شغال.',
-		start: 'ابدأ التقييم', finish: 'وقّف التقييم', tool: 'طريقة الاختيار', tap: 'جزء', box: 'مربع', closeTool: 'إغلاق',
+		design: 'التصميم', start: 'ابدأ التقييم', finish: 'وقّف التقييم', tool: 'طريقة الاختيار', tap: 'جزء', box: 'مربع', closeTool: 'إغلاق',
 		hintTap: 'اضغط على أي جزء عشان تقيّمه.', hintBox: 'اسحب صباعك وارسم مربع حوالين المكان.',
 		sent: 'اتحفظ، وظهر على الكمبيوتر كمان', offline: 'مش واصلين للكمبيوتر. سيب الصفحة مفتوحة وهنجرّب تاني. لو المشاركة وقفت، صوّر الكود من تاني.', expired: 'المشاركة وقفت. صوّر الكود من الكمبيوتر تاني.'
 	},
@@ -38,7 +38,7 @@ const words = {
 		firewall: 'Does it not open? This computer\'s firewall may be blocking port', opens: 'Opens:', follow: 'Follow the computer', moved: 'The computer opened:', copyLink: 'Copy link', linkCopied: 'Link copied', noLink: 'Copying failed. Select the link and copy it.',
 		stop: 'Stop sharing', closeBox: 'Close', 'no-network': 'This computer is not on a network. Connect to Wi-Fi and try again.',
 		'port-in-use': 'Another program uses this port on the network. Start the review with another --port.', noShare: 'Sharing failed. Check that the server is running.',
-		start: 'Start rating', finish: 'Stop rating', tool: 'How to pick', tap: 'Tap', box: 'Box', closeTool: 'Close',
+		design: 'Design', start: 'Start rating', finish: 'Stop rating', tool: 'How to pick', tap: 'Tap', box: 'Box', closeTool: 'Close',
 		hintTap: 'Tap any part to rate it.', hintBox: 'Drag a box around the area.',
 		sent: 'Saved, and on the computer too', offline: 'The computer can\'t be reached. Keep this page open, it will try again. If sharing was stopped, scan the code again.', expired: 'Sharing was stopped. Scan the code on the computer again.'
 	}

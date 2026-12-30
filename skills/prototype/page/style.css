@@ -321,11 +321,12 @@ body.boxing .marks { pointer-events: auto; touch-action: none; cursor: crosshair
 		font-weight: 600;
 		line-height: 1.25;
 	}
-	#float input { position: absolute; inset: 0; opacity: 0; margin: 0; }
-	#float label:has(:checked) { background: var(--sunk); color: var(--pick); }
+	#float :is(input, select) { position: absolute; inset: 0; opacity: 0; margin: 0; }
+	#float select { inline-size: 100%; block-size: 100%; padding: 0; font-size: 1rem; } /* over the button, so a tap opens the phone's own menu */
+	#float label:has(input:checked) { background: var(--sunk); color: var(--pick); }
 	#float :is(label:has(:focus-visible), button:focus-visible) { outline: 2px solid var(--pick); outline-offset: -2px; }
-	#tools[hidden] + #review { background: var(--pick); color: var(--on); }
-	#tools[hidden] + #review svg { inline-size: 1.5rem; block-size: 1.5rem; }
+	#tools[hidden] ~ #review { background: var(--pick); color: var(--on); }
+	#tools[hidden] ~ #review svg { inline-size: 1.5rem; block-size: 1.5rem; }
 
 	#status { position: fixed; z-index: 2; inset-block-start: 0.75rem; inset-inline: 1rem; inline-size: fit-content; margin: 0 auto !important; padding: 0.5rem 1rem; border-radius: 1.25rem; background: var(--ink); color: var(--paper); text-align: center; pointer-events: none; }
 	#status:empty, body.rating #status { display: none; }

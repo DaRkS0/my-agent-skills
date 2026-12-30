@@ -29,7 +29,7 @@ It prints the address to open. The page opens in Arabic; the button at the top s
 
 Until the user presses **Open on phone**, only their own computer can open the page. The button shares it on the same port, and shows a link and its QR code for a phone on the same Wi-Fi. It opens the prototype and the screen the user is on when they press the button (the first one, in a comparison), in the review page's language; after that the phone follows the computer. The link holds a random code; without it the network gets nothing. Anyone who has the link can see every folder that is being served and change the ratings, until **Stop sharing**, which also ends that link. Sharing always starts switched off.
 
-- The prototype fills the phone's screen at its real size. A floating button, which can be dragged out of the way, starts rating.
+- The prototype fills the phone's screen at its real size. A floating button, which can be dragged out of the way, starts rating. With more than one prototype, **Design** beside it switches between them and keeps the screen within a set; the computer stays where it is.
 - **Tap** picks a part, as a click does on the computer. **Box** picks any area by dragging a box around it, for a gap or several parts together.
 - The phone goes along when the computer moves to another prototype or screen, but waits while a rating, a box or the list is open. **Follow the computer**, under **List** on the phone, switches that off. The phone can still be used by itself in between, and never moves the computer.
 - A reload keeps the prototype and the screen, on the phone and on the computer.

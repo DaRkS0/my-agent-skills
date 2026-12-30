@@ -824,6 +824,10 @@ $('tool').onchange = (e) => {
 	setTool(e.target.value);
 	say(t(e.target.value === 'box' ? 'hintBox' : 'hintTap'));
 };
+$('design').onchange = (e) => {
+	choose(0, e.target.value);
+	say(panes[0].proto.title); // nothing else on a phone names the prototype
+};
 $('openlist').onclick = () => {
 	setTool('tap');
 	if (link === 'ok') say(''); // it would lie over the menu
@@ -911,7 +915,8 @@ function showControls() {
 	const several = panes.length > 1;
 	document.body.classList.toggle('several', several);
 	$('which').hidden = several; // each one has its own menu then
-	$('proto').value = panes[0].proto.id;
+	$('proto').value = $('design').value = panes[0].proto.id;
+	$('switch').hidden = protos.length < 2;
 	for (const pane of panes) {
 		pane.select.value = pane.proto.id;
 		pane.select.setAttribute('aria-label', t('proto'));
@@ -1002,6 +1007,7 @@ try {
 }
 if (protos.length) {
 	$('proto').append(...options());
+	$('design').append(...options());
 	const wanted = protos[asked?.place];
 	show(wanted ? [wanted.id] : store.shown);
 	const last = asked ? null : lastPlace();
