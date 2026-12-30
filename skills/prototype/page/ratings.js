@@ -54,7 +54,8 @@ function entry(r) {
 	if (r.note) lines.push(`  - Note: ${oneLine(r.note)}`);
 	if (r.reasons.length) lines.push(`  - Why: ${r.reasons.map((x) => REASONS[x]).join(', ')}`);
 	if (r.mix) lines.push('  - Take this into the mix');
-	const seen = [r.size, r.lang, r.theme].filter(Boolean).join(', ');
+	const size = r.screen ? `${r.size} ${r.screen.width} × ${r.screen.height}` : r.size;
+	const seen = [size, r.lang, r.theme].filter(Boolean).join(', ');
 	lines.push(`  - Where: \`${r.route}\`${r.everywhere ? ', on every page' : ''} (${seen})`);
 	lines.push(`  - Selector: \`${r.selector}\`${r.area ? ', the part the box was drawn in' : ''}`);
 	if (r.area) {
