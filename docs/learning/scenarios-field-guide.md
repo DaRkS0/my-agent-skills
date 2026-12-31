@@ -352,6 +352,7 @@ planning-and-task-breakdown (+ api-and-interface-design for the contract issue)
 4. **Make each Issue self-contained:** the relevant `AC-*`, verification commands, and a **`Skills` line** naming the specialist skills it needs.
 5. **Read the `Skills` lines before you approve.** `/build` loads what each task names, so this is where you catch a missing one: a screen needs `frontend-ui-engineering`, an endpoint `api-and-interface-design`, anything with sign-in or user data `security-and-hardening`. A task with nothing special says "None".
 6. **Read the checkboxes too.** Each task has its own box plus sub-boxes for its acceptance criteria and checks, and the spec has one per success criterion. Agents tick them as each check passes, so a vague box here becomes a meaningless tick later.
+7. **Look for risky orderings.** Work that changes locks, expiry, retries or queues, or lets concurrent requests spend the same balance or quota, should have a parallel test in the plan. With too many orderings to test by hand, it should also start with a `quint` task that the build tasks wait for (Scenario 56).
 
 **Copy-Paste Prompt:**
 ```text
@@ -2125,7 +2126,7 @@ quint (model the rule) ──► check every order ──► break it on purpose
 ```
 
 **Steps:**
-1. **Setup is optional.** `/onboard` is not needed. Ask in plain words and name Quint, or run `/model-check <rule>`. Run `/model-check setup` once per repository so reviews suggest a check on risky changes; `/model-check off` removes it.
+1. **Setup is optional.** `/onboard` is not needed. `/planner` and `/feature` add a `quint` task by themselves when a plan has too many risky orderings to test by hand (Scenario 7). At any other time, ask in plain words and name Quint, or run `/model-check <rule>`. Run `/model-check setup` once per repository so reviews suggest a check on risky changes; `/model-check off` removes it.
 2. **Say the rule in one sentence**, for example "a seat is never sold to two people".
 3. **Approve downloads first.** Quint is a small npm package. The full check also needs Java and Apalache (about 190 MB); the agent asks before fetching either.
 4. **Know which check ran.** `quint run` tries random orders. `quint verify` is complete, but only within the model's limits.
