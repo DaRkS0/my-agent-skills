@@ -56,6 +56,8 @@ Recommended: **<letter>**, because <one short reason>. Reply `A` or `B`.
 
 Short sentences, no unexplained terms, and no section left empty.
 
+**Risky orderings.** When the change or problem touches locks, expiry, timeouts, retries, queues, webhooks that can repeat or arrive out of order, money, quotas or other limits, add one line, in a short body too: the ordering of events that could break it, and a suggested check (a parallel test, or `/model-check` when there are too many orderings to write by hand). Suggest it; don't require it.
+
 **Arabic part.** With `ar`, or when the user's or the project's instructions ask for Arabic, follow the [Egyptian Arabic part](references/shared/egyptian-arabic-part.md) for a short or a full body. Otherwise don't load it.
 
 ## Step 4 — Publish and look at the result

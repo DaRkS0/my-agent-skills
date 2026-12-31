@@ -10,7 +10,7 @@ This is the agent-skills project — a collection of production-grade engineerin
 skills/       → Core skills (SKILL.md per directory)
 agents/       → Reusable agent personas (code-reviewer, test-engineer, security-auditor, web-performance-auditor, accessibility-auditor)
 hooks/        → Session lifecycle hooks
-skills/<cmd>/     → User-invoked command skills (`disable-model-invocation: true`: /spec, /planner, /build, /test, /review, /code-simplify, /ship-check, /constraints, /webperf, /a11y, /mutate, /onboard, /fix, /feature, /retro, /pr, /issue)
+skills/<cmd>/     → User-invoked command skills (`disable-model-invocation: true`: /spec, /planner, /build, /test, /review, /code-simplify, /ship-check, /constraints, /webperf, /a11y, /mutate, /model-check, /onboard, /fix, /feature, /retro, /pr, /issue)
 references/   → Supplementary checklists (testing, performance, security, accessibility, observability)
 evals/        → Skill eval cases + framework (see evals/README.md)
 docs/         → Setup guides for different tools
@@ -21,7 +21,7 @@ docs/         → Setup guides for different tools
 **Define:** interview-me, idea-refine, prototype, spec-driven-development, constraint-driven-development
 **Plan:** planning-and-task-breakdown
 **Build:** incremental-implementation, test-driven-development, context-engineering, source-driven-development, doubt-driven-development, frontend-ui-engineering, capacitor-mobile, api-and-interface-design
-**Verify:** browser-testing-with-devtools, debugging-and-error-recovery, mutation-testing
+**Verify:** browser-testing-with-devtools, debugging-and-error-recovery, mutation-testing, quint
 **Review:** code-review-and-quality, code-simplification, security-and-hardening, performance-optimization, accessibility-engineering
 **Ship:** git-workflow-and-versioning, prove-and-explain, ci-cd-and-automation, deprecation-and-migration, documentation-and-adrs, observability-and-instrumentation, shipping-and-launch
 

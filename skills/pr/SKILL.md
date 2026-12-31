@@ -69,6 +69,8 @@ When the branch implements a plan or spec, also run the gate from "Keep the Boxe
 Closes #<issue>
 ```
 
+**Risky orderings.** When the change or problem touches locks, expiry, timeouts, retries, queues, webhooks that can repeat or arrive out of order, money, quotas or other limits, add one line, in a short body too: the ordering of events that could break it, and a suggested check (a parallel test, or `/model-check` when there are too many orderings to write by hand). Suggest it; don't require it.
+
 Write for someone who has not seen the code: short sentences, no unexplained terms. If a question for the reviewer comes up while writing, the change is no longer small: go back to Step 2, which gives the question ups, downs and a recommendation. With `short`, stay here and add the question as a `Decision` block, in the format of the `/issue` command's short body: one line per option with its up and down, then the recommendation.
 
 **Arabic part.** With `ar`, or when the user's or the project's instructions ask for Arabic, follow the [Egyptian Arabic part](references/shared/egyptian-arabic-part.md) for a short or an evidence body, including one another command already wrote. Otherwise don't load it.

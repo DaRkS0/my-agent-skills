@@ -1,6 +1,6 @@
-# 55 Scenarios: Field Guide
+# 56 Scenarios: Field Guide
 
-> **Scope:** A condensed, copy-paste companion to [The Complete Engineering Playbook: 20 Practical Scenarios](engineering-playbook-20-scenarios.md), plus 35 everyday operations (scenarios 21–55, Part G) that the full playbook doesn't cover. Each scenario is mapped to the **30 workflow skills**, the **17 command skills**, the **5 personas**, and the `prove-and-explain` modes (`full` / `focused` / `onboarding` / `audit` / `issue`). Where this guide and a skill disagree, the skill wins.
+> **Scope:** A condensed, copy-paste companion to [The Complete Engineering Playbook: 20 Practical Scenarios](engineering-playbook-20-scenarios.md), plus 36 everyday operations (scenarios 21–56, Part G) that the full playbook doesn't cover. Each scenario is mapped to the **31 workflow skills**, the **18 command skills**, the **5 personas**, and the `prove-and-explain` modes (`full` / `focused` / `onboarding` / `audit` / `issue`). Where this guide and a skill disagree, the skill wins.
 > **Designed for:** Quick lookup: pick your scenario, copy the prompt, follow the chain. For the reasoning behind each step, read the full playbook.
 > **Example stack:** SvelteKit 5 · TypeScript · Tailwind v4 · Node.js · Supabase Postgres · external AI · Capacitor (an LMS with scanned PDF textbooks, an AI student assistant, and subscriptions).
 
@@ -78,7 +78,8 @@ What are you facing?
     ├── "Adopt the skills on a legacy repo"    → S52 Brownfield rollout  (read-only → by Merge Danger)
     ├── "Write an issue / need a decision"     → S53 Issue + decisions   (short / issue)
     ├── "Let me see it before we build it"     → S54 Prototype and rate  (Define, no product code)
-    └── "I decide faster in Arabic"            → S55 Arabic approvals    (setup, once per repo)
+    ├── "I decide faster in Arabic"            → S55 Arabic approvals    (setup, once per repo)
+    └── "Could two requests break this rule?"  → S56 Model check (Quint) (design check)
 ```
 
 ---
@@ -853,7 +854,7 @@ and assign disjoint file ownership per track.
 
 # PART G — EVERYDAY OPERATIONS
 
-Scenarios 21–55 are the routine moves between the big scenarios above. They aren't in the full playbook; each one points to the skill that owns the rule.
+Scenarios 21–56 are the routine moves between the big scenarios above. They aren't in the full playbook; each one points to the skill that owns the rule.
 
 ## Scenario 21: Opening a Pull Request
 
@@ -2113,6 +2114,47 @@ then, once `GLOSSARY.md` exists (Scenario 43):
 
 ---
 
+## Scenario 56: Checking a Rule That Many Requests Can Break (Quint)
+
+**Situation:** A limit, lock or expiring hold must hold up when requests run at the same time. Tests pass, but they only try the orders someone thought of.
+
+**Skill Chain:**
+```text
+quint (model the rule) ──► check every order ──► break it on purpose
+──► reproduce on a local database ──► /issue ──► /fix
+```
+
+**Steps:**
+1. **Setup is optional.** `/onboard` is not needed. Ask in plain words and name Quint, or run `/model-check <rule>`. Run `/model-check setup` once per repository so reviews suggest a check on risky changes; `/model-check off` removes it.
+2. **Say the rule in one sentence**, for example "a seat is never sold to two people".
+3. **Approve downloads first.** Quint is a small npm package. The full check also needs Java and Apalache (about 190 MB); the agent asks before fetching either.
+4. **Know which check ran.** `quint run` tries random orders. `quint verify` is complete, but only within the model's limits.
+5. **Make it fail on purpose.** Remove the lock or the guard in the model. If it still passes, the model is wrong.
+6. **Reproduce before calling it a bug.** A model checks a description of the code, not the code.
+7. **Arabic:** type `ar` to get the failing story and the decision in Egyptian Arabic.
+
+**Copy-Paste Prompts:**
+```text
+Use Quint to check our seat holds: a seat must never be sold to two people, even when a hold
+expires while its payment is still running. Ask before downloading anything. Don't change the code.
+```
+```text
+Explain this quint counterexample as a short story with two users. ar
+```
+
+**Illustrative example:** a seat is held for 5 minutes. Ali is still paying when the hold expires, so Sara is let in, and both buy the same seat. The model shows that order of events; a parallel test against a real database then confirms or rules it out.
+
+**When not to use it:** screens, forms, plain CRUD, access rules. An ordinary test is cheaper.
+
+**Personas:** none. **Mode:** design check; no product code.
+
+**Done Looks Like:**
+- The command, limits and result of each check are written down
+- One deliberately broken variant failed
+- Any bug claim is reproduced, or marked as not reproduced
+
+---
+
 ## Quick Index: Scenario → Skills → Command → Personas → Mode
 
 | # | Scenario | Key Skills | Command | Personas | Mode |
@@ -2172,6 +2214,7 @@ then, once `GLOSSARY.md` exists (Scenario 43):
 | 53 | Write an issue that needs a decision | `prove-and-explain` (`issue` mode, when someone has to choose), `debugging-and-error-recovery` | `/issue` | — | short / `issue` |
 | 54 | See and rate a design before building it | `prototype`, then `spec-driven-development`, `frontend-ui-engineering` | — | — | Define |
 | 55 | Approve in Arabic | `interview-me`, `prove-and-explain` | `/onboard ar`, `/onboard ar words` | — | setup |
+| 56 | Check a rule under concurrency | `quint`, `prove-and-explain` | `/model-check` (`setup`) | — | design check |
 
 ### Golden Rules
 - **Assessment never edits code.** Fixes come later, each in its own mode.

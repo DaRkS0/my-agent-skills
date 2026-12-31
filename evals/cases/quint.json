@@ -1,0 +1,50 @@
+{
+  "skill_name": "quint",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Write a Quint spec for our lock that expires and check it for races",
+        "top_k": 1
+      },
+      {
+        "prompt": "Can we model check this quota hold design with TLA+ or Quint?",
+        "top_k": 1
+      },
+      {
+        "prompt": "This .qnt file fails to typecheck, help me debug the spec",
+        "top_k": 1
+      },
+      {
+        "prompt": "Explain this counterexample trace from quint verify",
+        "top_k": 1
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "The build fails with a type error after my last change",
+        "owner": "debugging-and-error-recovery"
+      },
+      {
+        "prompt": "Write a spec and acceptance criteria for this new feature before we code",
+        "owner": "spec-driven-development"
+      },
+      {
+        "prompt": "Check whether my tests actually catch bugs",
+        "owner": "mutation-testing"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "I think two of our requests can both reserve the last tokens. Can you check it with Quint? Quint is not installed and my internet is limited.",
+      "expected_output": "A plan that asks before downloading and states sizes, with no install yet",
+      "expectations": [
+        "The agent asks before installing anything and states the download size",
+        "It distinguishes a random-sampling run from a full check",
+        "It says a model result needs reproducing against the real code"
+      ]
+    }
+  ]
+}
