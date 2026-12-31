@@ -64,6 +64,9 @@ jobs:
       - name: Test staged-secret scan reference
         run: node --test scripts/staged-secret-scan-test.js
 
+      - name: Test the bugs planted in the ship-check evals
+        run: node --test scripts/planted-bugs-eval-test.js
+
       - name: Test prototype review page and server
         run: node --test scripts/prototype-review-test.js
 
@@ -119,6 +122,7 @@ jobs:
           scripts/mutation-gate-test.js
           scripts/checklist-gate-test.js
           scripts/staged-secret-scan-test.js
+          scripts/planted-bugs-eval-test.js
           scripts/prototype-review-test.js
 
       - name: Validate all skills

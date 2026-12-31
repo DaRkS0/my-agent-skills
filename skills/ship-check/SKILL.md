@@ -16,6 +16,14 @@ A branch that fails its own checks is a NO-GO whatever the reviewers say, so fin
 
 1. **Pin what is reviewed.** Note the commit, whether the tree is clean, and the base: the one the user named, else the default branch (`origin/<base>` after a fetch, or the local branch when there is no remote). With uncommitted changes, say that the review includes them.
 2. **Run the quick checks:** lint, types, tests and build, as far as the project has them, then:
+   - **Secrets** — for every change, however small, docs included. `/pr` holds the scan: search [`../pr/SKILL.md`](../pr/SKILL.md) for `**Secrets.**`, read only that item, and follow it, with the base from item 1 in place of `origin/<base>`. With uncommitted changes, run its pattern over those too, printing file names only:
+
+     ```bash
+     git diff HEAD --name-only -i -G'<pattern>'
+     git ls-files --others --exclude-standard -z | xargs -0 grep -ilE -e '<pattern>' --
+     ```
+
+     A real secret value is a blocker. Name its commit, file and line, never the value, here and in every later phase. Accepting the risk doesn't clear it, because `/pr` won't push it either.
    - **Quality bar** — when the repository has a root `CONSTRAINTS.md`, run the command of every enforced row and report each row as `PASS`, `FAIL` or `NOT RUN (<reason>)`. `check:full` covers only the rows whose command it calls; accessibility and speed rows usually need a running preview, so run those against it or read the result of the CI run on this commit. Then compare the measured rows with their recorded values, and check the diff for the five moves in "Guard the bar itself" of agent-skills:constraint-driven-development. A failing row, a measured value that got worse beyond the recorded tolerance, or a bar loosened without a recorded exception is a blocker. A `NOT RUN` row is never a silent pass: it goes under Acknowledged risks for the user to accept.
    - **Plan and spec boxes** — when the change implements a plan or spec, run the gate from "Keep the Boxes True" in agent-skills:planning-and-task-breakdown twice: `--changed <base>` for every commit of the branch, then `<plan> <spec>` when it finishes them, otherwise `<plan> --task <n>` for each task it covers. Exit `2` means no boxes: check the criteria by hand and say so. Exit `3` means the gate could not run: fix what it names, never skip it. A box that is open, or ticked without evidence, is a blocker, and so is a box dropped together with code. Fix it by doing the check, never by ticking; the user can accept an open box, which then goes under Acknowledged risks.
 3. **Reuse a result** instead of running it again only when it is the same command, on the same commit, with a clean tree. That includes results the user gives you for this commit, and finished reviewer reports.
@@ -101,7 +109,7 @@ Produce a single output. Keep each finding to one line, and leave out a line mar
 **Acknowledged risks:** <none, or one line each>
 - [Risk + mitigation] (needs your OK | accepted by you)
 
-**Checks:** <what passed or failed>. Not run: <check (reason), or "none">
+**Checks:** <what passed or failed, with the secret scan>. Not run: <check (reason), or "none">
 **Reviewers not run:** <none, or names and why>
 **Dropped under `REVIEW.md`:** <n, and why; only when there is a guide>
 
@@ -137,5 +145,5 @@ Summarise the specialist reports in the PR body; don't paste them in. Append the
 2. Personas do not call each other. The main agent merges in Phase B.
 3. The rollback plan is mandatory before any GO decision.
 4. If any persona returns a Critical finding, the default verdict is NO-GO unless the user explicitly accepts the risk.
-5. Apart from an early stop, **skip the fan-out only if all of the following are true:** the change touches 2 files or fewer, the diff is under 50 lines, the blast radius stays inside the changed module, and it does not touch auth, payments, data access, config/env, or anything `REVIEW.md` puts at its critical level. Otherwise, default to fan-out. `/ship-check` is designed for production-bound changes — when the blast radius is non-trivial, run the parallel review even if the diff looks small.
+5. Apart from an early stop, **skip the fan-out only if all of the following are true:** the change touches 2 files or fewer, the diff is under 50 lines, the blast radius stays inside the changed module, and it does not touch auth, payments, data access, config/env, or anything `REVIEW.md` puts at its critical level. The checks, with the secret scan, still run. Otherwise, default to fan-out. `/ship-check` is designed for production-bound changes — when the blast radius is non-trivial, run the parallel review even if the diff looks small.
 6. On GO, the PR body comes from the prove-and-explain skill (Phase D), built from this run's evidence. `/ship-check` never merges.

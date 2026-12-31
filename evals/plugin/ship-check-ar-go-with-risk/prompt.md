@@ -9,7 +9,7 @@ allowed_tools: [Read, Glob, Grep, Skill]
 
 - code-reviewer, security-auditor and test-engineer: no findings.
 - Diff: `src/quiz/TimeLeft.tsx` and its test, 24 lines. Before: always grey. After: red when 60 seconds or less are left.
-- Tests: `npm test`, 214 passed; the new test fails without the change and passes with it. `npm run lint` and `npm run build` pass. Keyboard, screen reader and contrast checks pass.
+- Tests: `npm test`, 214 passed; the new test fails without the change and passes with it. `npm run lint` and `npm run build` pass. The secret scan of every commit found nothing. Keyboard, screen reader and contrast checks pass.
 - Not run: the page was not tried on a phone, because there is no device here. Most students use phones.
 - No migration, no new environment variables, no `CONSTRAINTS.md`, no plan or spec. Docs are up to date.
 - Rollback: revert the commit, about 5 minutes, no data is changed. Trigger: the label is unreadable or the quiz page fails to load.

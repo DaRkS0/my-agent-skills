@@ -178,7 +178,7 @@ The 18 lifecycle commands ship under `skills/` as user-invoked skills (`disable-
 | `/test` | test-driven-development |
 | `/review` | code-review-and-quality (runs the `CONSTRAINTS.md` checks too, when the file exists) |
 | `/code-simplify` | code-simplification |
-| `/ship-check` | the project's checks first (a failure stops there), then the code-reviewer, security-auditor and test-engineer personas in parallel, with the checklist and rollback parts of shipping-and-launch → prove-and-explain for the PR body on GO |
+| `/ship-check` | the project's checks and a secret scan first (a failure stops there), then the code-reviewer, security-auditor and test-engineer personas in parallel, with the checklist and rollback parts of shipping-and-launch → prove-and-explain for the PR body on GO |
 | `/pr` | none for a small change; prove-and-explain when the change is risky or needs a decision (`short` never loads it, `full` always does) |
 | `/issue` | none for a small issue; prove-and-explain `issue` mode when someone has to choose (`short` never loads it, `full` always does) |
 | `/webperf` | web-performance-auditor (specialist agent, web apps only) |

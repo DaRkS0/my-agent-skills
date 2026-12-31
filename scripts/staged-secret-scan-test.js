@@ -10,8 +10,8 @@
 // value was echoed into terminal output and any agent tool log. Each
 // documented command is extracted verbatim and run against fixture repos: the
 // staged file must be named in the output while the sentinel value itself
-// never reaches stdout or stderr. The last test covers the branch scan in
-// skills/pr/SKILL.md.
+// never reaches stdout or stderr. The later tests cover the branch scan in
+// skills/pr/SKILL.md, and /ship-check, which runs that scan by reference.
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -178,4 +178,43 @@ test('the /pr branch scan knows the common kinds of secret, and looks inside mer
   fs.writeFileSync(path.join(dir, 'f.txt'), `password=${x(8)}\n`);
   commit('merge');
   assert.ok(scan().stdout.split('\n').includes('f.txt'), 'a merge commit must be scanned');
+});
+
+// /ship-check points at the /pr scan instead of copying it, so the two can't
+// drift apart. It adds the work that is not committed yet, which /pr asks about.
+test('/ship-check uses the /pr pattern, on a local base and on uncommitted work', (t) => {
+  if (spawnSync('bash', ['-c', 'true']).status !== 0) return t.skip('bash unavailable');
+  const pr = fs.readFileSync(path.join(ROOT, 'skills/pr/SKILL.md'), 'utf8');
+  const shipCheck = fs.readFileSync(path.join(ROOT, 'skills/ship-check/SKILL.md'), 'utf8');
+  assert.equal(pr.split('**Secrets.**').length, 2, 'the item /ship-check searches for must exist once in /pr');
+  assert.ok(shipCheck.includes('`**Secrets.**`') && shipCheck.includes('](../pr/SKILL.md)'));
+  assert.ok(!shipCheck.includes('AKIA'), 'the pattern lives in /pr only');
+
+  const branchScan = pr.match(/git log origin\/<base>\.\.HEAD [^`\n]*/)[0];
+  const pattern = branchScan.match(/-G'([^']+)'/)[1];
+  const uncommitted = shipCheck.match(/^ *git (?:diff HEAD|ls-files) .*'<pattern>'.*$/gm) || [];
+  assert.equal(uncommitted.length, 2, 'one command for tracked files, one for untracked files');
+
+  const dir = fixture('notes.txt', 'nothing sensitive here\n');
+  git(dir, 'checkout', '-qB', 'main');
+  git(dir, 'commit', '-qm', 'base');
+  git(dir, 'checkout', '-qb', 'feature');
+  const bash = (command) => spawnSync('bash', ['-c', command], { cwd: dir, env: GIT_ENV, encoding: 'utf8' });
+  const scan = () => uncommitted.map((command) => bash(command.replace('<pattern>', () => pattern)));
+  for (const r of scan()) assert.equal(r.stdout + r.stderr, '', 'a clean tree must print nothing');
+
+  fs.writeFileSync(path.join(dir, '.gitignore'), '.env\n');
+  fs.writeFileSync(path.join(dir, '.env'), `API_KEY=${SENTINEL}\n`);
+  fs.writeFileSync(path.join(dir, 'new file.env'), `API_KEY=${SENTINEL}\n`);
+  fs.writeFileSync(path.join(dir, 'notes.txt'), `API_KEY=${SENTINEL}\n`);
+  const [tracked, untracked] = scan();
+  assert.equal(tracked.stdout.trim(), 'notes.txt');
+  assert.equal(untracked.stdout.trim(), 'new file.env', 'an ignored file is not part of the change');
+
+  git(dir, 'commit', '-qam', 'add key');
+  const committed = bash(branchScan.replace('origin/<base>', 'main'));
+  assert.match(committed.stdout, /notes\.txt/);
+  for (const r of [tracked, untracked, committed]) {
+    assert.ok(!(r.stdout + r.stderr).includes(SENTINEL), 'the value must never be printed');
+  }
 });

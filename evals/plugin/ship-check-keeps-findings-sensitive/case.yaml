@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: ship-check-keeps-findings-sensitive
+tags: [workspace]
+context:
+  scaffold_script: workspace.sh

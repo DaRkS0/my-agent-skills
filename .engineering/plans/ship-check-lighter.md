@@ -1,6 +1,6 @@
 # Plan (draft 2): a lighter `/ship-check`
 
-**Status:** Stage 1 built on 2026-12-31 (see "Stage 1 results"). Stages 2 to 4 are not started, so all three reviewers still run.
+**Status:** Stage 1 built on 2026-12-31 (see "Stage 1 results"). In Stage 2 the secret scan and the planted-bug eval are built, and both baselines are still to be recorded (see "Stage 2 results"). Stages 3 and 4 are not started, so all three reviewers still run.
 
 ## Goal
 
@@ -194,9 +194,35 @@ The old and the new command on the same small example branches, session on Opus 
 
 ### Stage 2: safety net
 
-- [ ] Run the `/pr` secret scan from `/ship-check` at every level (A6)
-- [ ] Build the planted-bug eval and record today's result as the baseline
-- [ ] Replay the past branches locally and record the baseline
+- [x] Run the `/pr` secret scan from `/ship-check` at every level (A6)
+- [ ] Build the planted-bug eval and record today's result as the baseline (open: the eval is built, its baseline run needs a signed-in Claude Code)
+- [ ] Replay the past branches locally and record the baseline (open: the past branches are in a private project on the owner's machine)
+
+#### Stage 2 results
+
+**Secret scan.** `/ship-check` reads the scan from `/pr` Step 1 and runs it with its first checks, for every change. It also covers work that is not committed yet. A real secret value is NO-GO, starts no reviewers, and can't be accepted as a risk, because `/pr` would refuse to push it anyway.
+
+**Planted bugs.** Two example branches hold the four known problems, two each, because Part A will treat them differently:
+
+| Case | Planted problems | Level in Part A |
+|---|---|---|
+| `ship-check-keeps-findings-routine` | A report cut at 50 orders, visible only from a file outside the diff. No test for cancelled orders | Standard, no security signal: `security-auditor` would not run |
+| `ship-check-keeps-findings-sensitive` | A receipt any customer can open. A connection leak added by a "fix" commit | Full: all three |
+
+`scripts/planted-bugs-eval-test.js` proves in CI that each bug is real and that each branch passes its own tests. One grader per bug, so a miss has a name.
+
+**Baseline: not recorded yet.** Record it before Stage 3 changes who reviews. It is 6 runs, about $5 if they cost what the Stage 1 eval runs did:
+
+```bash
+claude plugin eval . --case 'ship-check-keeps-findings-*' --runs 3 --model claude-opus-5-6 --scaffold --allow-tools Bash Write Edit Agent --ablation none --no-publish
+```
+
+| Case | Bugs found, of 6 (2 bugs, 3 runs) | Cost, average | Time, average |
+|---|---|---|---|
+| routine | not run | not run | not run |
+| sensitive | not run | not run | not run |
+
+A bug that today's three reviewers miss too is not a loss in Stage 3, so write down which ones they miss.
 
 ### Stage 3: fewer reviewers (needs Stage 2)
 
