@@ -34,6 +34,7 @@ Skills encode the workflows, quality gates, and best practices that senior engin
 | Audit web performance | `/webperf` | Measure before you optimize |
 | Audit accessibility | `/a11y` | Automation is a smoke test; manual verification completes the audit |
 | Check the tests catch bugs | `/mutate` | A test that never fails proves nothing |
+| Check a rule that concurrent requests could break | `/model-check` | A test only tries the orders someone thought of |
 | Simplify the code | `/code-simplify` | Clarity over cleverness |
 | Check a branch is ready to ship | `/ship-check` | Faster is safer |
 | Report a problem or ask for a decision | `/issue` | Show the problem; explain every choice simply |
@@ -56,7 +57,7 @@ Skills also activate automatically based on what you're doing — designing an A
 **Fastest path — any agent, one command.** The open [skills CLI](https://github.com/vercel-labs/skills) installs into Claude Code, Codex, and other agents:
 
 ```bash
-npx skills add DaRkS0/my-agent-skills            # install all 30 skills
+npx skills add DaRkS0/my-agent-skills            # install all 31 skills
 npx skills add DaRkS0/my-agent-skills --list     # browse before installing
 ```
 
@@ -106,7 +107,7 @@ claude --plugin-dir /path/to/my-agent-skills
 <details>
 <summary><b>Antigravity CLI</b></summary>
 
-Install as a native plugin for skills, user-invoked slash-command skills (`/spec`, `/planner`, `/build`, `/test`, `/review`, `/code-simplify`, `/ship-check`, `/constraints`, `/a11y`, `/webperf`, `/mutate`, `/onboard`, `/fix`, `/feature`, `/retro`, `/pr`, `/issue`), and subagents. See [docs/antigravity-setup.md](docs/antigravity-setup.md).
+Install as a native plugin for skills, user-invoked slash-command skills (`/spec`, `/planner`, `/build`, `/test`, `/review`, `/code-simplify`, `/ship-check`, `/constraints`, `/a11y`, `/webperf`, `/mutate`, `/model-check`, `/onboard`, `/fix`, `/feature`, `/retro`, `/pr`, `/issue`), and subagents. See [docs/antigravity-setup.md](docs/antigravity-setup.md).
 
 **Install from the repo:**
 
@@ -145,9 +146,9 @@ Already installed? How you roll the pack out depends on your codebase. The **[Ad
 
 ---
 
-## All 30 Skills
+## All 31 Skills
 
-The commands above are entry points. The pack includes 30 skills total — 29 lifecycle skills plus the `using-agent-skills` meta-skill. Each skill is a structured workflow with steps, verification gates, and anti-rationalization tables. You can also reference any skill directly.
+The commands above are entry points. The pack includes 31 skills total — 30 lifecycle skills plus the `using-agent-skills` meta-skill. Each skill is a structured workflow with steps, verification gates, and anti-rationalization tables. You can also reference any skill directly.
 
 ### Meta - Discover which skill applies
 
@@ -191,6 +192,7 @@ The commands above are entry points. The pack includes 30 skills total — 29 li
 | [browser-testing-with-devtools](skills/browser-testing-with-devtools/SKILL.md) | Chrome DevTools MCP for live runtime data - DOM inspection, console logs, network traces, performance profiling | Building or debugging anything that runs in a browser |
 | [debugging-and-error-recovery](skills/debugging-and-error-recovery/SKILL.md) | Five-step triage: reproduce, localize, reduce, fix, guard. Stop-the-line rule, safe fallbacks | Tests fail, builds break, or behavior is unexpected |
 | [mutation-testing](skills/mutation-testing/SKILL.md) | StrykerJS on the changed lines (or whole changed files) with HTML + JSON reports and a kill-rate gate (fail below 85%, target 90%) that lists killed and surviving mutants | A task's tests are green and need proof they catch bugs, or wiring a mutation score into `npm run check` / CI |
+| [quint](skills/quint/SKILL.md) | Quint models checked against every ordering of events, with traces for what breaks and rules on what a check does not prove | Locks, expiring holds, retries, queues or money rules need checking, or a `.qnt` or TLA+ model needs work |
 
 ### Review - Quality gates before merge
 
@@ -330,4 +332,4 @@ agent-skills is built and maintained by:
 
 ## License
 
-MIT - use these skills in your projects, teams, and tools.
+MIT - use these skills in your projects, teams, and tools. Exception: [skills/quint](skills/quint/notice.md) is copied from the Quint project under Apache-2.0.

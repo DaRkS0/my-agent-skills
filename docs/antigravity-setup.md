@@ -45,7 +45,7 @@ agy plugin list
 
 ## Lifecycle Slash Commands
 
-All 17 lifecycle commands ship directly inside `skills/` as user-invoked skills (`disable-model-invocation: true`), so `agy plugin install` registers them natively alongside the workflow skills — no separate installer script and no TOML conversion issues:
+All 18 lifecycle commands ship directly inside `skills/` as user-invoked skills (`disable-model-invocation: true`), so `agy plugin install` registers them natively alongside the workflow skills — no separate installer script and no TOML conversion issues:
 
 | Command skill | Antigravity invocation | Purpose |
 |---|---|---|
@@ -60,6 +60,7 @@ All 17 lifecycle commands ship directly inside `skills/` as user-invoked skills 
 | `a11y` | `/agent-skills:a11y` | Accessibility audit via `accessibility-auditor` |
 | `webperf` | `/agent-skills:webperf` | Web performance audit via `web-performance-auditor` |
 | `mutate` | `/agent-skills:mutate` | Mutation testing on the changed lines (add `files`, `full` or `setup`) |
+| `model-check` | `/agent-skills:model-check` | Check a rule concurrent requests could break (add `setup` or `off` for the review rule) |
 | `pr` | `/agent-skills:pr` | Open or update the branch's pull request: short body for a small change, the evidence package when it needs it (add `short` to skip it) |
 | `issue` | `/agent-skills:issue` | Write an issue that shows the problem: short for a small one, full decision briefs when someone has to choose (add `short` to skip them) |
 | `onboard` | `/agent-skills:onboard` | Read-only first session in an unfamiliar repo: stack and command baseline, repo map, auth map, proposed foundations |
@@ -67,7 +68,7 @@ All 17 lifecycle commands ship directly inside `skills/` as user-invoked skills 
 | `feature` | `/agent-skills:feature` | Build a feature end to end: spec → plan → build → `/ship-check` → evidence-backed PR body |
 | `retro` | `/agent-skills:retro` | Read-only look back at shipped work that proposes a rule, check or eval for each repeated mistake |
 
-Because each command skill sets `disable-model-invocation: true`, only you can invoke it explicitly; automatic intent routing continues to target the 30 workflow skills underneath.
+Because each command skill sets `disable-model-invocation: true`, only you can invoke it explicitly; automatic intent routing continues to target the 31 workflow skills underneath.
 
 ---
 

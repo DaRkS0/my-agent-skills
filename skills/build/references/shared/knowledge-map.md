@@ -13,6 +13,7 @@ repo-root/
 ├── CONSTRAINTS.md                     # quality bar (constraint-driven-development)
 ├── REVIEW.md                          # how review is done (root only)
 ├── reports/mutation/                  # gitignored mutation-testing output (path fixed by the Stryker config)
+├── .quint/specs/<system>/             # Quint models worth keeping; the rest of .quint/ is gitignored scratch
 ├── docs/
 │   ├── runbooks/<alert>.md            # on-call runbooks, one per alert (observability)
 │   └── specs/
@@ -53,6 +54,7 @@ repo-root/
 | Performance experiment log | PR body, measurements in `.engineering/artifacts/<pr-or-issue>/perf.md`; a rejected approach worth remembering becomes a `DEC-*` | `performance-optimization` |
 | Runbook | `docs/runbooks/<alert>.md` | `observability-and-instrumentation` |
 | Mutation reports | `reports/mutation/` (gitignored) | `mutation-testing`, `/mutate` |
+| Quint models | `.quint/specs/<system>/` (committed); everything else under `.quint/` is scratch (gitignored) | `quint`, `/model-check` |
 | Glossary | root `GLOSSARY.md` | humans approve; `interview-me`, `spec-driven-development`, `documentation-and-adrs` propose (see [Glossary](#glossary)) |
 | Coding standards | root `CODING_STANDARDS.md` | humans approve; `code-review-and-quality`, `documentation-and-adrs`, `/retro` propose (see [Coding standards](#coding-standards)) |
 | Quality bar | root `CONSTRAINTS.md` | `constraint-driven-development` |

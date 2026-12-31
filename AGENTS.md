@@ -29,6 +29,7 @@ The agent should automatically map user intent to skills:
 - Code review → `code-review-and-quality`
 - Engineering change accountability / PR evidence & verification / issues that show a problem or ask for a decision → `prove-and-explain`
 - Test quality / mutation score / surviving mutants → `mutation-testing`
+- Model check / Quint / TLA+ / an ordering that could break a rule → `quint`
 - Refactoring / simplification → `code-simplification`
 - API or interface design → `api-and-interface-design`
 - Prototype / mockup / design directions to rate before building → `prototype`

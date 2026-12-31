@@ -108,6 +108,8 @@ Each task follows this structure, whether it lands in the markdown task list or 
 
 **Fill the Skills line for every task.** Whoever builds the task loads exactly what it names, so a skill left off here is easily missed. Take each layer the task touches (UI, API, sign-in or user input, database, mobile) through the Skill Discovery tree in `using-agent-skills` and list every match; a vertical slice often needs several. Leave out `incremental-implementation` and `test-driven-development`, which every task uses.
 
+**Check risky orderings before building them.** When the work changes how locks, expiry, retries or queues work, or lets concurrent requests write the same record or spend the same balance or quota, plan a parallel test against the real code. When there are too many orderings to test by hand, also add a first task that checks the rule with `quint`, and make the tasks that build it depend on that one. Its acceptance criterion is the rule in one plain sentence, such as "two requests never spend the same last tokens". If the check finds a bad ordering, stop and change the plan with the user before building.
+
 ### Step 5: Order and Checkpoint
 
 Arrange tasks so that:

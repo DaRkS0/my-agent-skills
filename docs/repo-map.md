@@ -6,7 +6,7 @@ A file-by-file guide to what lives where in `agent-skills` and what each part do
 
 ```text
 You (or a command skill)          ← the WHEN: orchestration
-  │   /spec /planner /build /test /review /code-simplify /ship-check /constraints /a11y /webperf /mutate /pr /issue
+  │   /spec /planner /build /test /review /code-simplify /ship-check /constraints /a11y /webperf /mutate /model-check /pr /issue
   │   /onboard /fix /feature /retro  (end-to-end chains of the commands and skills above)
   ▼
 Workflow skills (skills/<name>/)  ← the HOW: steps, exit criteria, verification
@@ -91,7 +91,7 @@ Each directory holds a `SKILL.md` with `name` and `description` frontmatter. An 
 | | `prototype` | Clickable plain-HTML prototypes, rated part by part in a local review page that can show two or more side by side or open on a phone by QR code, then planned, changed or mixed after approval; no product code changes (`references/build.md`, `references/review.md`, `scripts/serve.py`, `page/`, `starter/`) |
 | | `spec-driven-development` | Writes a spec/PRD with objectives, structure, testing, and boundaries before code. Success criteria are checkboxes, ticked when proven |
 | | `constraint-driven-development` | Writes `CONSTRAINTS.md` (the project's quality bar with real numbers) and guards against agents weakening it (`references/floor-guard.md`, `scripts/quality-gate.mjs`); rules for writing hooks for rules with no exceptions |
-| Plan | `planning-and-task-breakdown` | Breaks a spec into ordered, verifiable tasks with acceptance criteria and dependencies, starting from the repo map when one is saved. Owns the rule for ticking plan and spec checkboxes and the gate that checks it, for one task, a checkpoint, a whole branch or CI (`scripts/checklist-gate.mjs`) |
+| Plan | `planning-and-task-breakdown` | Breaks a spec into ordered, verifiable tasks with acceptance criteria and dependencies, starting from the repo map when one is saved. For risky orderings (locks, expiry, retries, queues, shared quotas) it plans a parallel test, and a first `quint` task when there are too many to test by hand. Owns the rule for ticking plan and spec checkboxes and the gate that checks it, for one task, a checkpoint, a whole branch or CI (`scripts/checklist-gate.mjs`) |
 | Build | `incremental-implementation` | Thin, verified vertical slices, one commit per slice; ticks the plan and spec boxes each slice proved |
 | | `test-driven-development` | Red-green-refactor; Prove-It pattern for bugs (`references/writing-good-tests.md`), with the failing reproduction test committed before the fix |
 | | `context-engineering` | Sets up rules files (about one page, with a "Verifying your work" block) and progressive context loading for agents; escalation ladder for repeated mistakes (rules-file line → skill → hook or lint); says what a repo map holds |
@@ -103,6 +103,7 @@ Each directory holds a `SKILL.md` with `name` and `description` frontmatter. An 
 | Verify | `browser-testing-with-devtools` | Real-browser DOM, console, network, and screenshot evidence via Chrome DevTools MCP |
 | | `debugging-and-error-recovery` | Systematic root-cause debugging before fixing; reads the failing area's part of the repo map when one is saved |
 | | `mutation-testing` | StrykerJS kill-rate gate on changed lines (default) or whole changed files, HTML + JSON reports and `summary.md` that lead with survived and uncovered mutants, worst file first (`scripts/mutation-gate.mjs`) |
+| | `quint` | Models a design and checks every ordering of events; guides from the Quint project (Apache-2.0) under rules that ask before downloads and require reproducing any bug claim |
 | Review | `code-review-and-quality` | Five-axis review (correctness, readability, architecture, security, performance) with severity labels (`references/review-checklist.md`); follows root `REVIEW.md` and runs the `CONSTRAINTS.md` checks when present, and checks the diff and the ticked boxes against its plan task |
 | | `code-simplification` | Reduces complexity without changing behavior |
 | | `security-and-hardening` | Vulnerability hardening, auth, input handling, secrets (`references/hardening-patterns.md`) |
@@ -135,6 +136,7 @@ These set `disable-model-invocation: true`, so they run only when you type them.
 | `/a11y` | `accessibility-auditor` persona |
 | `/webperf` | `web-performance-auditor` persona |
 | `/mutate` | `mutation-testing`: kill-rate gate on changed lines; `files` for whole changed files, `full` for the whole project, `setup` to add Stryker |
+| `/model-check` | `quint` on a named rule; `setup` adds a review rule that suggests such checks, `off` removes it |
 | `/onboard` | Read-only first session in an unfamiliar repo: `context-engineering` inventory → trace one request end to end → baseline the test/type-check/lint/build commands (`PASS` / `FAIL` / `NOT RUN`) → repo map → `prove-and-explain` `onboarding` proposals, plus the agent setup that is missing (a "Verifying your work" block, `REVIEW.md`, a guard hook); writes nothing without approval |
 | `/onboard map` | Only writes or refreshes the repo map: `.engineering/ARCHITECTURE.md`, plus one pointer line in `AGENTS.md` or `CLAUDE.md` |
 | `/onboard ar` | Setup only: adds a block to `AGENTS.md` or `CLAUDE.md` so issues, PRs, approvals, ship decisions and interviews in that repository get Egyptian Arabic without typing `ar`; an older block that names only issues and PRs covers them too; `ar off` removes it. `ar words` is a session that agrees on one Arabic word per `GLOSSARY.md` term and writes it as an `_Arabic_` line |
@@ -228,7 +230,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | Path | What it is |
 |---|---|
 | `engineering-playbook-20-scenarios.md` / `.pdf` | Full playbook: 20 real-world scenarios applying skills, personas and the `prove-and-explain` skill (the PDF is an older edition with older names) |
-| `scenarios-field-guide.md` | Copy-paste field guide of 55 scenarios: the 20 playbook scenarios condensed, plus 35 everyday operations (approving in Arabic, opening a PR, seeing and rating a design before building it, writing an issue that needs a decision, review comments, issue maps, pruning `AGENTS.md`, mutation testing, `/retro`, guard hooks, `REVIEW.md`, picking a skill, browser UI bugs, slow pages, accessibility, incidents, leaked secrets, major upgrades, glossary and standards, adding tests, CI speed, mobile and versioned releases, capturing decisions, moving from the old skill layout, updating to a new skill version, unifying a codebase, brownfield rollout, …). Its decision tree and Quick Index map every scenario to skills, commands, personas and mode |
+| `scenarios-field-guide.md` | Copy-paste field guide of 56 scenarios: the 20 playbook scenarios condensed, plus 36 everyday operations (approving in Arabic, opening a PR, seeing and rating a design before building it, writing an issue that needs a decision, review comments, issue maps, pruning `AGENTS.md`, mutation testing, `/retro`, guard hooks, `REVIEW.md`, picking a skill, browser UI bugs, slow pages, accessibility, incidents, leaked secrets, major upgrades, glossary and standards, adding tests, CI speed, mobile and versioned releases, capturing decisions, moving from the old skill layout, updating to a new skill version, unifying a codebase, brownfield rollout, …). Its decision tree and Quick Index map every scenario to skills, commands, personas and mode |
 | `playbook/` | Interactive HTML course built from the playbook (`index.html`, `lessons/`, `reference/`, `assessment.html`) |
 | `agent-factory-design.md` | Proposed design for unattended issue-to-PR agents |
 
@@ -248,6 +250,7 @@ These are not part of this repo. Skills write them into the project you're worki
 | `.engineering/decisions/DEC-NNN-<slug>.md` | `documentation-and-adrs`, `prove-and-explain`; `interview-me` writes them as `Proposed` when you pick them from its menu |
 | `stryker.config.mjs`, `scripts/mutation-gate.mjs`, `check:mutation` / `check:mutation:files` / `check:mutation:full` npm scripts | `/mutate setup`, `mutation-testing` |
 | `reports/mutation/` (`gate.html`, `mutation.html`, `mutation.json`, `summary.md`; gitignored) | `/mutate`, `check:mutation`: the kill-rate gate's reports, written even when the gate fails |
+| `.quint/specs/<system>/` (models and reports worth keeping); the rest of `.quint/` is gitignored scratch | `quint`, `/model-check` |
 | `.engineering/ARCHITECTURE.md` (the repo map), plus one pointer line in `AGENTS.md` or `CLAUDE.md` | `/onboard` after a yes, or `/onboard map`; `prove-and-explain` and `/pr` keep it current (`/pr short` only reminds you). `/planner`, `/fix`, `/feature` and PR packaging read it |
 | Other `.engineering/` vault foundations (`INDEX.md`, `OWNERSHIP.md`, `invariants/registry.md`, `changes/CHG-*`) | `prove-and-explain` (or `/onboard`), only when the repo opts in through `onboarding` |
 | `.engineering/artifacts/<pr-or-issue>/` (gitignored; published on the `engineering-artifacts` branch) | `prove-and-explain`: staged screenshots and evidence notes for a PR or an issue |

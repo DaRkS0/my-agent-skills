@@ -125,6 +125,10 @@ See `references/workflow-protocols.md#6-debate--own--human-decisions--stewardshi
 5. **Read it as a newcomer.** Replace or explain every term someone outside this code would not know. Move file paths and code detail to the last section.
 6. **Publish only when asked.** Creating or editing an issue is visible to others: do it when the user asked for it, otherwise hand over the text.
 
+## Orderings That Could Break It
+
+When a PR or issue is about how locks, expiry, retries, queues or repeated or out-of-order webhooks work, or about concurrent requests that write the same record or spend the same balance or quota, name in the body the ordering of events that could break it, and suggest one check: a parallel test against the real code first, or a model with the `quint` skill when there are too many orderings to write by hand. It is a suggestion: don't require it, and don't download or install anything without asking.
+
 ## Arabic Part (on request)
 
 When the user typed `ar`, or their or the project's instructions ask for Arabic in issues or PRs, add the [Egyptian Arabic part](references/shared/egyptian-arabic-part.md) to the PR or issue body. Otherwise don't load it.

@@ -166,7 +166,7 @@ Load an agent definition when you need specialized review. For example, ask your
 
 ## Using Commands
 
-The 17 lifecycle commands ship under `skills/` as user-invoked skills (`disable-model-invocation: true`), so Claude Code, Antigravity CLI, and other skill-capable hosts discover them natively:
+The 18 lifecycle commands ship under `skills/` as user-invoked skills (`disable-model-invocation: true`), so Claude Code, Antigravity CLI, and other skill-capable hosts discover them natively:
 
 | Command | Skill Invoked |
 |---------|---------------|
@@ -184,6 +184,7 @@ The 17 lifecycle commands ship under `skills/` as user-invoked skills (`disable-
 | `/webperf` | web-performance-auditor (specialist agent, web apps only) |
 | `/a11y` | accessibility-engineering + accessibility-auditor (specialist audit, interfaces only) |
 | `/mutate` | mutation-testing (kill-rate gate with HTML + JSON reports; `files`, `full`, `setup`) |
+| `/model-check` | quint, on a named rule (`setup` adds a review rule that suggests model checks; `off` removes it) |
 | `/onboard ar` | none: adds the "Arabic in issues and PRs" block to `AGENTS.md` or `CLAUDE.md`, once per repository (`ar off` removes it). After that, issues, PRs, approvals, ship decisions and interviews use Arabic without typing `ar` |
 | `/onboard ar words` | none: a session to agree on the Arabic word of each `GLOSSARY.md` term, a section at a time |
 | `/onboard` | context-engineering → prove-and-explain `onboarding` mode (read-only first session in an unfamiliar repo; ends with a repo map you can save, and proposes a missing "Verifying your work" block, `REVIEW.md` or guard hook) |

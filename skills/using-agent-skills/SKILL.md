@@ -30,6 +30,7 @@ Task arrives
     │   ├── Changing a live DB schema? ─→ deprecation-and-migration
     │   ├── Need better context? ─────→ context-engineering
     │   ├── Need doc-verified code? ───→ source-driven-development
+    │   ├── Race, lock or expiry design? → quint
     │   └── Stakes high / unfamiliar code? ──→ doubt-driven-development
     ├── Writing/running tests? ────────→ test-driven-development
     │   ├── Browser-based? ───────────→ browser-testing-with-devtools
@@ -205,6 +206,7 @@ When the user wants a whole workflow rather than one skill, point them to the co
 | Verify | browser-testing-with-devtools | Chrome DevTools MCP for runtime verification |
 | Verify | debugging-and-error-recovery | Reproduce → localize → fix → guard |
 | Verify | mutation-testing | Kill-rate gate on changed code with HTML + JSON reports |
+| Verify | quint | Model a design and check every ordering of events |
 | Review | code-review-and-quality | Five-axis review with quality gates |
 | Review | code-simplification | Preserve behavior while reducing unnecessary complexity |
 | Review | security-and-hardening | OWASP prevention, input validation, least privilege |

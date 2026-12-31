@@ -21,7 +21,7 @@ Throughout this document, established rules are strictly separated from commenta
 
 This playbook reflects the verified baseline of the `agent-skills` repository:
 
-1. **`[Existing Rule]` 30-Skill Catalog (`skills/`):** All 30 workflow skills are present on this branch, including **`prove-and-explain`** (`full`, `focused`, and `onboarding` modes) and **`capacitor-mobile`** (SvelteKit `adapter-static`, safe areas, `isNativePlatform()` guards, WebView debugging, and mobile release checks).
+1. **`[Existing Rule]` 31-Skill Catalog (`skills/`):** All 31 workflow skills are present on this branch, including **`prove-and-explain`** (`full`, `focused`, and `onboarding` modes) and **`capacitor-mobile`** (SvelteKit `adapter-static`, safe areas, `isNativePlatform()` guards, WebView debugging, and mobile release checks).
 2. **`[Existing Rule]` 5 Specialist Personas (`agents/`):** `code-reviewer`, `security-auditor`, `test-engineer`, `web-performance-auditor`, and `accessibility-auditor` — registered across Claude Code and Google Antigravity (`docs/agents.md`, `docs/antigravity-setup.md`).
 3. **`[Existing Rule]` Three-Layer Orchestration (`docs/agents.md`):**
    - **Skills** (`skills/<name>/SKILL.md`) = the *how* (workflows with steps and exit criteria).
@@ -1590,7 +1590,7 @@ You are starting a brand-new SvelteKit 5 + TypeScript + Supabase + Tailwind v4 p
    - *Why it matters:* Keeps agent context lean and fast.
    - *Information needed:* Claude Code plugin / Antigravity `agy plugin install`.
    - *Output produced:* Verified tool setup for both environments.
-   - *If skipped:* Loading all 30 skills into every prompt burns context window and degrades accuracy.
+   - *If skipped:* Loading all 31 skills into every prompt burns context window and degrades accuracy.
 
 ### D. Skills and Personas
 - **`prove-and-explain`** *(Essential — `onboarding` mode)* — Scaffolds opt-in `.engineering/` foundations cleanly.
@@ -1777,7 +1777,7 @@ Use this table to route any incoming request to the right initial action, skills
 
 ## B. Skills and Personas Reference
 
-### Existing Skills (All 30 Preserved by Exact Name)
+### Existing Skills (All 31 Preserved by Exact Name)
 
 | # | Exact Skill Name | Purpose | When to Use | Workflow Stage | Related Scenarios |
 |---|---|---|---|---|---|
@@ -1810,6 +1810,7 @@ Use this table to route any incoming request to the right initial action, skills
 | 27 | `deprecation-and-migration` | Manages phased rollouts, deprecation windows, and safe removal | Removing legacy API fields, schemas, or old dependencies | Ship / Evolve | 10 |
 | 28 | `using-agent-skills` | Meta-router mapping task intents to skills (use only if host lacks auto-routing) | Harnesses without native skill frontmatter discovery | Meta | 1 |
 | 29 | `mutation-testing` | Kill-rate gate that shows whether the tests on changed code catch bugs | A task's tests are green and need proof they catch bugs | Verify | Field guide 26 |
+| 31 | `quint` | Models a design and checks every ordering of events | A lock, expiry, retry or limit rule could break under concurrency | Verify | Field guide 56 |
 | 30 | `prototype` | Clickable HTML prototypes, rated part by part in the browser before anything is built | The look is open, or designs need comparing or mixing | Define | Field guide 54 |
 
 ### Existing Personas (All 5 Preserved by Exact Name)
