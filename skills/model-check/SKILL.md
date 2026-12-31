@@ -33,7 +33,7 @@ Only in a repository the user owns. Otherwise change nothing and offer the one-o
 <!-- model-check:start -->
 ## Model checks for risky changes
 
-When a change touches locks, expiry, timeouts, retries, queues, webhooks that can repeat or arrive out of order, money, quotas or other limits, say which ordering of events could break it and suggest one check: a parallel test against the real code first, or a Quint model (`/model-check <rule>`) when there are too many orderings to write by hand. Suggest it: don't require it or block on it, and don't download or install anything without asking.
+When a change alters how locks, expiry, retries, queues or repeated or out-of-order webhooks work, or lets concurrent requests write the same record or spend the same balance or quota, say which ordering of events could break it and suggest one check: a parallel test against the real code first, or a Quint model (`/model-check <rule>`) when there are too many orderings to write by hand. Suggest it: don't require it or block on it, and don't download or install anything without asking.
 <!-- model-check:end -->
 ```
 

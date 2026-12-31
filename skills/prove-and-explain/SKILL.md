@@ -127,7 +127,7 @@ See `references/workflow-protocols.md#6-debate--own--human-decisions--stewardshi
 
 ## Orderings That Could Break It
 
-When a PR or issue touches locks, expiry, timeouts, retries, queues, webhooks that can repeat or arrive out of order, money, quotas or other limits, name in the body the ordering of events that could break it, and suggest one check: a parallel test against the real code first, or a model with the `quint` skill when there are too many orderings to write by hand. It is a suggestion: don't require it, and don't download or install anything without asking.
+When a PR or issue is about how locks, expiry, retries, queues or repeated or out-of-order webhooks work, or about concurrent requests that write the same record or spend the same balance or quota, name in the body the ordering of events that could break it, and suggest one check: a parallel test against the real code first, or a model with the `quint` skill when there are too many orderings to write by hand. It is a suggestion: don't require it, and don't download or install anything without asking.
 
 ## Arabic Part (on request)
 
