@@ -14,7 +14,7 @@ const env = {
   ...process.env,
   GIT_AUTHOR_NAME: 'Checklist Test', GIT_AUTHOR_EMAIL: 'checklist@example.invalid',
   GIT_COMMITTER_NAME: 'Checklist Test', GIT_COMMITTER_EMAIL: 'checklist@example.invalid',
-  GIT_CONFIG_GLOBAL: os.devNull,
+  GIT_CONFIG_GLOBAL: '/dev/null', // not os.devNull: Git for Windows can't open \\.\nul
 };
 const sandboxes = [];
 after(() => sandboxes.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
