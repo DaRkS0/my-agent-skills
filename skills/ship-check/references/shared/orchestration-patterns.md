@@ -163,7 +163,7 @@ Don't redefine these. Layer your specialist personas (code-reviewer, security-au
 
 Plugin subagents do **not** support the `hooks`, `mcpServers`, or `permissionMode` frontmatter fields — these are silently ignored. If a future persona needs any of those, the user must copy the file into `.claude/agents/` or `~/.claude/agents/` instead.
 
-The fields that DO work in plugin agents are: `name`, `description`, `tools`, `disallowedTools`, `model`, `maxTurns`, `skills`, `memory`, `background`, `effort`, `isolation`, `color`, `initialPrompt`. Use `model` per-persona if you want to optimize cost (e.g. Haiku for `test-engineer` coverage scans, Sonnet for `code-reviewer`, Opus for `security-auditor`).
+The fields that DO work in plugin agents are: `name`, `description`, `tools`, `disallowedTools`, `model`, `maxTurns`, `skills`, `memory`, `background`, `effort`, `isolation`, `color`, `initialPrompt`. To optimize cost, use `model` per-persona in your own copies (e.g. Sonnet for `code-reviewer`, Opus for `security-auditor`). Leave it out of the persona files in this repo: Antigravity loads the same files, accepts only `inherit`, `flash` or `pro` there, and skips an agent with any other value. `/ship-check` passes the model when it starts the personas instead.
 
 ### Spawning multiple subagents in parallel
 

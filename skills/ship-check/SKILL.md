@@ -4,11 +4,23 @@ description: Review the finished branch with three specialist personas in parall
 disable-model-invocation: true
 ---
 
-Invoke the agent-skills:shipping-and-launch skill.
+Read two sections of [`../shipping-and-launch/SKILL.md`](../shipping-and-launch/SKILL.md): **The Pre-Launch Checklist** (for Phase B), and **Rollback Strategy** up to **See Also** (for Phase C). Search the file for `^## ` to find their lines, and read only those. Don't invoke the skill, because that loads the whole file.
 
 `$ARGUMENTS` may include **`ar`**: add a short part in Egyptian Arabic above the decision. `en` leaves it out when it is on by default.
 
-`/ship-check` is a **fan-out orchestrator**. It runs three specialist personas in parallel against the current change, then merges their reports into a single go/no-go decision with a rollback plan. The personas operate independently — no shared state, no ordering — which is what makes parallel execution safe and useful here.
+`/ship-check` is a **fan-out orchestrator**. It runs the project's checks first, then three specialist personas in parallel against the current change, and merges their reports into a single go/no-go decision with a rollback plan. The personas operate independently — no shared state, no ordering — which is what makes parallel execution safe and useful here.
+
+## Before Phase A — Run the checks
+
+A branch that fails its own checks is a NO-GO whatever the reviewers say, so find that out before paying for them.
+
+1. **Pin what is reviewed.** Note the commit, whether the tree is clean, and the base: the one the user named, else the default branch (`origin/<base>` after a fetch, or the local branch when there is no remote). With uncommitted changes, say that the review includes them.
+2. **Run the quick checks:** lint, types, tests and build, as far as the project has them, then:
+   - **Quality bar** — when the repository has a root `CONSTRAINTS.md`, run the command of every enforced row and report each row as `PASS`, `FAIL` or `NOT RUN (<reason>)`. `check:full` covers only the rows whose command it calls; accessibility and speed rows usually need a running preview, so run those against it or read the result of the CI run on this commit. Then compare the measured rows with their recorded values, and check the diff for the five moves in "Guard the bar itself" of agent-skills:constraint-driven-development. A failing row, a measured value that got worse beyond the recorded tolerance, or a bar loosened without a recorded exception is a blocker. A `NOT RUN` row is never a silent pass: it goes under Acknowledged risks for the user to accept.
+   - **Plan and spec boxes** — when the change implements a plan or spec, run the gate from "Keep the Boxes True" in agent-skills:planning-and-task-breakdown twice: `--changed <base>` for every commit of the branch, then `<plan> <spec>` when it finishes them, otherwise `<plan> --task <n>` for each task it covers. Exit `2` means no boxes: check the criteria by hand and say so. Exit `3` means the gate could not run: fix what it names, never skip it. A box that is open, or ticked without evidence, is a blocker, and so is a box dropped together with code. Fix it by doing the check, never by ticking; the user can accept an open box, which then goes under Acknowledged risks.
+3. **Reuse a result** instead of running it again only when it is the same command, on the same commit, with a clean tree. That includes results the user gives you for this commit, and finished reviewer reports.
+4. **Stop early.** Let every quick check finish, so one run shows all the failures. If any failed, or there is a blocker above that the user has not accepted, start no reviewers: go to Phase C with NO-GO, and list all three under **Reviewers not run**. A check that does not exist or could not run is not a failure: report it as `NOT RUN (<reason>)` and go on.
+5. **Slow checks** (end-to-end, mutation, anything that needs a preview, quality-bar rows included) don't hold up the reviewers. Start them together with Phase A, and collect them in Phase B.
 
 ## Before Phase A — Read the review guide
 
@@ -22,9 +34,31 @@ Spawn three subagents concurrently using the subagent/Agent tool. **Issue all th
 
 In Claude Code and Antigravity, each call targets the persona matching its `name` field (`subagent_type` in Claude Code, `TypeName` in Antigravity):
 
-1. **`code-reviewer`** — Run a five-axis review (correctness, readability, architecture, security, performance) on the staged changes or recent commits. Output the standard review template.
-2. **`security-auditor`** — Run a vulnerability and threat-model pass. Check OWASP Top 10, secrets handling, auth/authz, dependency CVEs. Output the standard audit report.
-3. **`test-engineer`** — Analyze test coverage for the change. Identify gaps in happy path, edge cases, error paths, and concurrency scenarios. Output the standard coverage analysis.
+1. **`code-reviewer`** — Run a five-axis review (correctness, readability, architecture, security, performance) of the change.
+2. **`security-auditor`** — Run a vulnerability and threat-model pass. Check OWASP Top 10, secrets handling, auth/authz, dependency CVEs.
+3. **`test-engineer`** — Analyze test coverage for the change. Identify gaps in happy path, edge cases, error paths, and concurrency scenarios.
+
+**Give all three the same review pack,** filled in from the checks above, so none of them has to work it out again. Give the diff command, not a pasted diff:
+
+```
+Commit: <sha> (<clean tree | with uncommitted changes>), base <base>
+Changed: <n> files, +<added> -<removed> (read the diff with: <git diff command that shows exactly this change>)
+Goal: <one line: what the change is for>
+Checks: <each result>. Do not run these again. Still running: <slow checks, or "none">
+Read outside the diff where it matters: callers, callees, contracts, config and CI.
+Do not tour the rest of the repository. Report only: change no files.
+```
+
+**Ask all three for short findings,** with this text, which replaces the report template in their own file for this run:
+
+```
+Report findings only, in this format instead of your usual template:
+- Critical, High, Required or Important: file:line, how it fails, the fix, and "confirmed" or "inferred".
+- Everything else: one line each.
+No praise and no summary of the change. End with one line: what you did NOT check.
+```
+
+**Model.** Reviewers don't need the session's largest model. In Claude Code, pass `model: sonnet` in the call for this plugin's own personas (`agent-skills:<name>`), and never a smaller model. The user's choice wins: pass the model they asked for instead, and pass none for their own version of a persona, or when `CLAUDE_CODE_SUBAGENT_MODEL` is set. In other harnesses, leave the model alone.
 
 In other harnesses without a subagent tool, invoke each persona's system prompt sequentially and treat their outputs as if returned in parallel — the merge phase still works.
 
@@ -41,42 +75,45 @@ Once all three reports are back, the main agent (not a sub-persona) synthesizes 
 
 **Apply `REVIEW.md` again, when there is one,** in case a persona didn't follow it: drop findings in skipped paths, map severities its way, and keep at most its nit cap across the three reports together. Say how many findings were dropped and why. Security findings and broken ⚑ rules always stay, at the severity they had. Run any pass it lists that no persona covered.
 
-
-1. **Code Quality** — Aggregate Critical/Required findings from `code-reviewer` and any failing tests, lint, or build output. Resolve duplicates between reviewers.
+1. **Code Quality** — Aggregate Critical/Required findings from `code-reviewer`. Resolve duplicates between reviewers.
 2. **Security** — Promote any Critical/High `security-auditor` findings to launch blockers. Cross-reference with `code-reviewer`'s security axis.
 3. **Performance** — Pull from `code-reviewer`'s performance axis; cross-check Core Web Vitals if applicable.
 4. **Accessibility** — Verify keyboard nav, screen reader support, contrast (not covered by the three personas — handle directly here, or invoke the accessibility checklist).
 5. **Infrastructure** — Env vars, migrations, monitoring, feature flags. Verify directly.
 6. **Documentation** — README, ADRs, changelog. Verify directly.
-7. **Quality bar** — when the repository has a root `CONSTRAINTS.md`, run the command of every enforced row and report each row as `PASS`, `FAIL` or `NOT RUN (<reason>)`. `check:full` covers only the rows whose command it calls; accessibility and speed rows usually need a running preview, so run those against it or read the result of the CI run on this commit. Reuse a result that already ran on this commit. Then compare the measured rows with their recorded values, and check the diff for the five moves in "Guard the bar itself" of agent-skills:constraint-driven-development. A failing row, a measured value that got worse beyond the recorded tolerance, or a bar loosened without a recorded exception is a blocker. A `NOT RUN` row is never a silent pass: it goes under Acknowledged risks for the user to accept.
-8. **Plan and spec boxes** — when the change implements a plan or spec, fetch the base and run the gate from "Keep the Boxes True" in agent-skills:planning-and-task-breakdown twice: `--changed origin/<base>` for every commit of the branch, then `<plan> <spec>` when it finishes them, otherwise `<plan> --task <n>` for each task it covers. Exit `2` means no boxes: check the criteria by hand and say so. Exit `3` means the gate could not run: fix what it names, never skip it. A box that is open, or ticked without evidence, is a blocker, and so is a box dropped together with code. Fix it by doing the check, never by ticking; the user can accept an open box, which then goes under Acknowledged risks.
+7. **Slow checks** — Collect the ones started with Phase A, and wait for any still running. A failure is a blocker, as in the early checks.
 
 ## Phase C — Decision and rollback
 
-Produce a single output:
+Produce a single output. Keep each finding to one line, and leave out a line marked "only when" that doesn't apply:
 
 ```markdown
 ## Ship Decision: GO | NO-GO
 
-### Blockers (must fix before ship)
-- [Source persona: Critical finding + file:line]
+**Commit:** `<sha>` against `<base>`
 
-### Recommended fixes (should fix before ship)
-- [Source persona: Important finding + file:line]
+**Blockers (must fix before ship):** <n>
+- [Source persona or check: file:line, what fails, the fix]
 
-### Acknowledged risks (shipping anyway)
-- [Risk + mitigation]
+**Recommended fixes (should fix before ship):** <n>
+- [Source persona: file:line, what fails, the fix]
 
-### Rollback plan
+**Acknowledged risks:** <none, or one line each>
+- [Risk + mitigation] (needs your OK | accepted by you)
+
+**Checks:** <what passed or failed>. Not run: <check (reason), or "none">
+**Reviewers not run:** <none, or names and why>
+**Dropped under `REVIEW.md`:** <n, and why; only when there is a guide>
+
+**Rollback plan**
 - Trigger conditions: [what signals would prompt rollback]
 - Rollback procedure: [exact steps]
 - Recovery time objective: [target]
 
-### Specialist reports (full)
-- [code-reviewer report]
-- [security-auditor report]
-- [test-engineer report]
+<n> optional findings are in the full reports: say "show reports".
 ```
+
+Never shorten the risks, the checks not run or the rollback plan: the PR body is built from them. Print the specialist reports in full only when the user asks.
 
 **Arabic part.** With `ar`, or when the user's or the project's instructions ask for Arabic, follow the [Egyptian Arabic part](references/shared/egyptian-arabic-part.md) for the decision, on GO and on NO-GO, and for the Phase D PR body. The personas and their reports stay in English. Otherwise don't load it.
 
@@ -88,7 +125,7 @@ On GO, invoke the prove-and-explain skill to write the PR body. Reuse what this 
 
 - **Merge Danger:** take the door from the rollback plan. A plan that is only "revert the commit" or "turn off the flag" is a two-way door; one that needs a data restore, or cannot undo an external effect, is a one-way door. Take the blast radius from Phase B.
 - **Mode:** Merge Danger decides, not the size of the diff or whether the fan-out ran. A two-way door whose blast radius stays inside the changed module is `focused` (Template 3A); a one-way door or a wider blast radius is `full` (Template 3B).
-- **Evidence:** the test, lint and build results from Phase B, tied to the commit being shipped. If the tree changed after Phase B, run them again on clean `HEAD`. Report a check that did not run as `NOT RUN (<reason>)`. Leave tokens and auth headers out of request and response evidence.
+- **Evidence:** the test, lint and build results from this run, tied to the commit being shipped. If the tree changed after the checks, run them again on clean `HEAD`. Report a check that did not run as `NOT RUN (<reason>)`. Leave tokens and auth headers out of request and response evidence.
 - **Decisions:** each acknowledged risk becomes a `human-review-required` decision. The agent does not accept its own risk.
 - **Challenge:** the Phase A reports are fresh-context reviews of the change; cite them instead of starting another challenger. When the fan-out was skipped and the mode is `full`, run the skill's own challenge step.
 
@@ -96,9 +133,9 @@ Summarise the specialist reports in the PR body; don't paste them in. Append the
 
 ## Rules
 
-1. The three Phase A personas run in parallel — never sequentially.
+1. The checks run before the personas, and a failed one stops the run. The three Phase A personas run in parallel — never sequentially.
 2. Personas do not call each other. The main agent merges in Phase B.
 3. The rollback plan is mandatory before any GO decision.
 4. If any persona returns a Critical finding, the default verdict is NO-GO unless the user explicitly accepts the risk.
-5. **Skip the fan-out only if all of the following are true:** the change touches 2 files or fewer, the diff is under 50 lines, the blast radius stays inside the changed module, and it does not touch auth, payments, data access, config/env, or anything `REVIEW.md` puts at its critical level. Otherwise, default to fan-out. `/ship-check` is designed for production-bound changes — when the blast radius is non-trivial, run the parallel review even if the diff looks small.
+5. Apart from an early stop, **skip the fan-out only if all of the following are true:** the change touches 2 files or fewer, the diff is under 50 lines, the blast radius stays inside the changed module, and it does not touch auth, payments, data access, config/env, or anything `REVIEW.md` puts at its critical level. Otherwise, default to fan-out. `/ship-check` is designed for production-bound changes — when the blast radius is non-trivial, run the parallel review even if the diff looks small.
 6. On GO, the PR body comes from the prove-and-explain skill (Phase D), built from this run's evidence. `/ship-check` never merges.
