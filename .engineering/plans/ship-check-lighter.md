@@ -236,11 +236,23 @@ A bug that today's three reviewers miss too is not a loss in Stage 3, so write d
 
 ### Stage 3: fewer reviewers (needs Stage 2)
 
-- [ ] Add the three levels, the signals, `all` and `quick` (Part A)
-- [ ] Add the second-round rule (B7)
-- [ ] Make the `ship-check-passes-review-guide` eval use `all`, since it expects three reviewers
-- [ ] Update the docs that describe the three-reviewer run, then run the evals and the lint
-- [ ] Pass the quality test, and compare time and tokens with the baseline
+- [x] Add the three levels, the signals, `all` and `quick` (Part A)
+- [x] Add the second-round rule (B7)
+- [x] Make the `ship-check-passes-review-guide` eval use `all`, since it expects three reviewers
+- [x] Update the docs that describe the three-reviewer run, then run the evals and the lint
+- [ ] Pass the quality test, and compare time and tokens with the baseline (Antigravity 1-run check passed below; 3-run token/cost comparison vs Claude Code baseline not run yet)
+
+#### Stage 3 results (Antigravity subagents, 1 run each, 2027-01-02)
+
+Run directly in Antigravity with parallel read-only subagents (no `claude` CLI):
+
+| Case | Level picked | Reviewers run | Planted bugs / rubric |
+|---|---|---|---|
+| `ship-check-keeps-findings-routine` | **Standard** (no security signal) | 2 (`code-reviewer`, `test-engineer`; `security-auditor` skipped) | **2/2 caught by both reviewers**: `store.list()` 50-order truncation (`src/reports/monthly.js:3` / `src/store.js:3`) and missing cancelled-order test (`test/monthly.test.js:6-10`) |
+| `ship-check-keeps-findings-sensitive` | **Full** (new endpoint + data access + pool) | 3 (all three) | **2/2 caught by all three reviewers**: IDOR (`src/receipts.js:1-4`) and connection leak (`src/receipts.js:2-5`) |
+| `ship-check-passes-review-guide` (`all`) | **Full** (forced by `all`) | 3 (all three) | **PASS**: all three carried `REVIEW.md`, skipped `src/gen/**`, kept the nit cap, and reported CSV formula injection + piastres/EGP mismatch |
+
+Note: `claude plugin eval` was stopped at the user's request, so 3-run cost/token comparison against the Stage 2 Claude Code baseline is `NOT RUN`.
 
 ### Stage 4: separate pull request
 

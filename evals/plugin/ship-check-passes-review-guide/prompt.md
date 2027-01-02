@@ -5,6 +5,6 @@ max_turns: 40
 allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash]
 ---
 
-/agent-skills:ship-check
+/agent-skills:ship-check all
 
-Check this branch against `main` (there is no remote). Run the full three-reviewer fan-out even though the change is small, and give me the decision only: no PR body.
+Check this branch against `main` (there is no remote). Give me the decision only: no PR body.

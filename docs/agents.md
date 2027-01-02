@@ -44,7 +44,7 @@ Pick this when there's a repeatable workflow you'd otherwise re-explain every ti
 ### Slash command (orchestrator — fan-out)
 Pick this only when **independent** investigations can run in parallel and produce reports that a single agent then merges.
 
-- `/ship-check` → runs the project's checks and a secret scan, then fans out to `code-reviewer` + `security-auditor` + `test-engineer` in parallel, then synthesizes their reports into a go/no-go decision
+- `/ship-check` → runs the project's checks and a secret scan, picks a review level (**None**, **Standard**, or **Full**) and signals, then fans out to the selected reviewers (`code-reviewer`, `test-engineer`, and `security-auditor` when **Full** or a signal matches; `all` forces all three, `quick` drops one level) in parallel, then synthesizes their reports into a go/no-go decision
 
 This is the only orchestration pattern this repo endorses. See [references/orchestration-patterns.md](../references/orchestration-patterns.md) for the full pattern catalog and anti-patterns.
 

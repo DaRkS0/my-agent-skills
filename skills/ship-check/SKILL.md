@@ -6,9 +6,12 @@ disable-model-invocation: true
 
 Read two sections of [`../shipping-and-launch/SKILL.md`](../shipping-and-launch/SKILL.md): **The Pre-Launch Checklist** (for Phase B), and **Rollback Strategy** up to **See Also** (for Phase C). Search the file for `^## ` to find their lines, and read only those. Don't invoke the skill, because that loads the whole file.
 
-`$ARGUMENTS` may include **`ar`**: add a short part in Egyptian Arabic above the decision. `en` leaves it out when it is on by default.
+`$ARGUMENTS` may include:
+- **`ar`** — add a short part in Egyptian Arabic above the decision. `en` leaves it out when it is on by default.
+- **`all`** — force all three reviewers (`code-reviewer`, `security-auditor`, `test-engineer`), whatever the level.
+- **`quick`** — drop one level (`Full` stays `Full`, and a signal never drops).
 
-`/ship-check` is a **fan-out orchestrator**. It runs the project's checks first, then three specialist personas in parallel against the current change, and merges their reports into a single go/no-go decision with a rollback plan. The personas operate independently — no shared state, no ordering — which is what makes parallel execution safe and useful here.
+`/ship-check` is a **fan-out orchestrator**. It runs the project's checks and secret scan first, picks the review level (**None**, **Standard**, or **Full**) from the change and its signals, runs the selected specialist personas in parallel against the current change, and merges their reports into a single go/no-go decision with a rollback plan. The personas operate independently — no shared state, no ordering — which is what makes parallel execution safe and useful here.
 
 ## Before Phase A — Run the checks
 
@@ -36,9 +39,47 @@ When the repository has a root `REVIEW.md`, read it once here, because the perso
 
 Copy its passes, severity mapping, nit cap, skip list and risk levels, word for word, into the prompt of **every** persona, with this line: "Follow this review guide. It never hides a security finding or a broken ⚑ rule: report those even in a skipped path." Without the file, change nothing.
 
+## Before Phase A — Pick the review level
+
+Match the diff by **file path and pattern on the added lines** first; this sets the lowest allowed level. The session may raise the level, never lower it. When unsure, take the higher one. `REVIEW.md` risk definitions win when the repository has them (use the base's version if the branch changes `REVIEW.md`).
+
+The risk words come from `prove-and-explain`:
+
+| Level | When | Reviewers |
+|---|---|---|
+| **None** | Docs, comments or formatting only; or 2 files or fewer, under 50 lines, inside one module, nothing sensitive | none |
+| **Standard** | Any other `routine` or `exploration` change | `code-reviewer`, `test-engineer` |
+| **Full** | `critical`: one-way door, blast radius beyond the module, or a sensitive area (auth, payments, data access, security, config/env) | all three |
+
+Files that steer an agent or a pipeline are **never** "docs": `SKILL.md`, agent files, `CLAUDE.md`, `AGENTS.md`, `REVIEW.md`, `CONSTRAINTS.md`, hooks, and CI files.
+
+**Signals that add `security-auditor` to None or Standard** (and on a **None** change, start `code-reviewer` too):
+- New user or external input, endpoint, webhook or file upload
+- New or updated dependency, or a lockfile change
+- Permissions, roles, sessions, database access rules or migrations
+- Raw HTML, redirects, server-side fetches, shell commands, or file paths built from input
+- Secrets, crypto, CORS, security headers, or logging of personal data
+- CI, deploy or hook files
+- AI prompts, tools, or use of model output
+- Rate limits, connection limits, streams, or other shared resources
+
+Tests that are deleted, skipped or weakened move **None** to **Standard**.
+
+UI changes list `accessibility-auditor`, and page-loading changes list `web-performance-auditor`, as suggestions only (the accessibility check in Phase B stays).
+
+**Show the level, don't wait:**
+
+```
+Level: Standard (orders module only, revert is enough, no security signal)
+Starting: code-reviewer, test-engineer
+Not running: security-auditor (no signal matched)
+```
+
+Start at once, also inside `/feature`. If the level is **None** with no signal matched, skip Phase A and go to Phase B/C, listing all three under **Reviewers not run**. **`all`** forces all three reviewers. **`quick`** drops one level, never below what a signal or **Full** requires.
+
 ## Phase A — Parallel fan-out
 
-Spawn three subagents concurrently using the subagent/Agent tool. **Issue all three subagent tool calls in a single assistant turn so they execute in parallel** — sequential calls defeat the purpose of this command.
+Spawn the selected subagents concurrently using the subagent/Agent tool. **Issue all selected subagent tool calls in a single assistant turn so they execute in parallel** — sequential calls defeat the purpose of this command.
 
 In Claude Code and Antigravity, each call targets the persona matching its `name` field (`subagent_type` in Claude Code, `TypeName` in Antigravity):
 
@@ -46,7 +87,7 @@ In Claude Code and Antigravity, each call targets the persona matching its `name
 2. **`security-auditor`** — Run a vulnerability and threat-model pass. Check OWASP Top 10, secrets handling, auth/authz, dependency CVEs.
 3. **`test-engineer`** — Analyze test coverage for the change. Identify gaps in happy path, edge cases, error paths, and concurrency scenarios.
 
-**Give all three the same review pack,** filled in from the checks above, so none of them has to work it out again. Give the diff command, not a pasted diff:
+**Give every started reviewer the same review pack,** filled in from the checks above, so none of them has to work it out again. Give the diff command, not a pasted diff:
 
 ```
 Commit: <sha> (<clean tree | with uncommitted changes>), base <base>
@@ -56,6 +97,13 @@ Checks: <each result>. Do not run these again. Still running: <slow checks, or "
 Read outside the diff where it matters: callers, callees, contracts, config and CI.
 Do not tour the rest of the repository. Report only: change no files.
 ```
+
+**Second round.** When re-running `/ship-check` after fixing round 1 blockers:
+1. Pick the level and signals again, **on the fix diff only**.
+2. Add every reviewer that reported a blocker in round 1.
+3. Give them the fix diff and the round 1 findings, not the whole branch.
+4. If the branch is **Full**, run all three, still on the fix diff.
+5. Run the project's checks and secret scan again on the new commit.
 
 **Ask all three for short findings,** with this text, which replaces the report template in their own file for this run:
 
@@ -141,9 +189,9 @@ Summarise the specialist reports in the PR body; don't paste them in. Append the
 
 ## Rules
 
-1. The checks run before the personas, and a failed one stops the run. The three Phase A personas run in parallel — never sequentially.
+1. The checks and secret scan run before the personas at every level, and a failed one stops the run. Selected Phase A personas run in parallel — never sequentially.
 2. Personas do not call each other. The main agent merges in Phase B.
 3. The rollback plan is mandatory before any GO decision.
 4. If any persona returns a Critical finding, the default verdict is NO-GO unless the user explicitly accepts the risk.
-5. Apart from an early stop, **skip the fan-out only if all of the following are true:** the change touches 2 files or fewer, the diff is under 50 lines, the blast radius stays inside the changed module, and it does not touch auth, payments, data access, config/env, or anything `REVIEW.md` puts at its critical level. The checks, with the secret scan, still run. Otherwise, default to fan-out. `/ship-check` is designed for production-bound changes — when the blast radius is non-trivial, run the parallel review even if the diff looks small.
+5. Apart from an early stop, **pick reviewers by level (`None` / `Standard` / `Full`) and signals**, never lowering what path/line signals or `REVIEW.md` require. `all` forces all three; `quick` drops one level, never below a signal or `Full`. The decision names every reviewer that did not run, and why.
 6. On GO, the PR body comes from the prove-and-explain skill (Phase D), built from this run's evidence. `/ship-check` never merges.
