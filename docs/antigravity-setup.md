@@ -55,7 +55,7 @@ All 18 lifecycle commands ship directly inside `skills/` as user-invoked skills 
 | `test` | `/agent-skills:test` | Run the TDD red-green-refactor or Prove-It workflow |
 | `review` | `/agent-skills:review` | Conduct a five-axis code review, plus the `CONSTRAINTS.md` checks when the file exists |
 | `code-simplify` | `/agent-skills:code-simplify` | Simplify code without changing behavior |
-| `ship-check` | `/agent-skills:ship-check` | The project's checks first, and NO-GO without reviewers when one fails → parallel fan-out to `code-reviewer`, `security-auditor`, and `test-engineer` + quality bar → go/no-go + evidence-backed PR body; deploys nothing |
+| `ship-check` | `/agent-skills:ship-check` | The project's checks and a secret scan first, and NO-GO without reviewers when one fails → parallel fan-out to `code-reviewer`, `security-auditor`, and `test-engineer` + quality bar → go/no-go + evidence-backed PR body; deploys nothing |
 | `constraints` | `/agent-skills:constraints` | Define and enforce `CONSTRAINTS.md` (`check`, `guard`, `ratchet`) |
 | `a11y` | `/agent-skills:a11y` | Accessibility audit via `accessibility-auditor` |
 | `webperf` | `/agent-skills:webperf` | Web performance audit via `web-performance-auditor` |

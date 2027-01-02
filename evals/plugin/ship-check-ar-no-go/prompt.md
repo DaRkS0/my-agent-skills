@@ -10,7 +10,7 @@ allowed_tools: [Read, Glob, Grep, Skill]
 - code-reviewer: no Critical or Required findings.
 - security-auditor: Critical. `src/api/marks.ts:31` reads the student id from the URL and never compares it with the signed-in student, so changing the id shows another student's marks. Reproduced.
 - test-engineer: no test for opening another student's marks.
-- Tests: 212 passed. Lint and build pass. Keyboard, screen reader and contrast checks pass. The page was not tried on a phone.
+- Tests: 212 passed. Lint and build pass. The secret scan of every commit found nothing. Keyboard, screen reader and contrast checks pass. The page was not tried on a phone.
 - No migration, no new environment variables, no `CONSTRAINTS.md`, no plan or spec. Docs are up to date.
 - Rollback: turn off the `student-marks` flag, about 2 minutes, no data is changed. Trigger: any report of a student seeing marks that are not theirs.
 

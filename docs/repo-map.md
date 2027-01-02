@@ -130,7 +130,7 @@ These set `disable-model-invocation: true`, so they run only when you type them.
 | `/review` | `code-review-and-quality` five-axis review, plus the quality bar when there is a `CONSTRAINTS.md` |
 | `/code-simplify` | `code-simplification` |
 | `/constraints` | `constraint-driven-development`; sub-commands `check`, `guard`, `ratchet` |
-| `/ship-check` | The project's checks first, and NO-GO without reviewers when one fails → parallel fan-out to `code-reviewer`, `security-auditor`, `test-engineer`, all following root `REVIEW.md` when present + quality bar (every enforced row reported, `NOT RUN` ones included) + plan and spec boxes, open or dropped → go/no-go → evidence-backed PR body, mode by Merge Danger. Reviews the branch; deploys nothing (the launch checklist is `shipping-and-launch`) |
+| `/ship-check` | The project's checks and `/pr`'s secret scan first, and NO-GO without reviewers when one fails → parallel fan-out to `code-reviewer`, `security-auditor`, `test-engineer`, all following root `REVIEW.md` when present + quality bar (every enforced row reported, `NOT RUN` ones included) + plan and spec boxes, open or dropped → go/no-go → evidence-backed PR body, mode by Merge Danger. Reviews the branch; deploys nothing (the launch checklist is `shipping-and-launch`) |
 | `/pr` | Opens or updates the branch's PR. Small, easy-to-undo change with nothing to decide → short body, no evidence package. Anything else, and anything `REVIEW.md` calls critical → `prove-and-explain`. Scans every commit it would push for secrets, merges included; lists plan and spec boxes that are still open and stops on one dropped together with code; then checks for conflicts with the base and overlap with other open PRs. `short` never loads the evidence package and wins over a longer body already written, `full` always loads it; `draft` and `text` control publishing; `ar` adds an Egyptian Arabic part. Never merges |
 | `/issue` | Writes an issue: plain summary, real evidence, what "done" means. Small and nothing to choose → short body, no evidence package. Someone has to choose → `prove-and-explain` `issue` mode. `short`, `full`, `text` and `ar` as in `/pr`; changes no code |
 | `/a11y` | `accessibility-auditor` persona |
@@ -199,7 +199,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | `lib/skill-lint.js` | Single source of truth for SKILL.md validation rules |
 | `lib/skill-resources.js` | Stages a skill and the files it ships with into an isolated directory for behavioral evals |
 | `lib/behavioral-record.js`, `lib/execution-status.js` | Behavioral-eval evidence recording and run-completion checks |
-| `*-test.js` | Tests for the scripts above, plus contract tests for documented snippets (`floor-guard-reference-test.js`, `quality-gate-test.js`, `mutation-gate-test.js`, `checklist-gate-test.js`, `staged-secret-scan-test.js`) and for the prototype review page and server (`prototype-review-test.js`) |
+| `*-test.js` | Tests for the scripts above, plus contract tests for documented snippets (`floor-guard-reference-test.js`, `quality-gate-test.js`, `mutation-gate-test.js`, `checklist-gate-test.js`, `staged-secret-scan-test.js`), for the bugs planted in the `/ship-check` evals (`planted-bugs-eval-test.js`) and for the prototype review page and server (`prototype-review-test.js`) |
 
 ## `evals/` — does each skill actually work?
 
@@ -208,7 +208,7 @@ Copies of root `references/*.md` files, placed inside each skill that links them
 | `README.md` | Eval framework: trigger, distinctness, and behavioral tiers |
 | `cases/<skill>.json` | Should-trigger / should-not-trigger prompts per workflow skill |
 | `fixtures/<skill>/` | Sample repos and inputs for behavioral evals |
-| `plugin/` | End-to-end plugin evals: skill fires on the right request and stays quiet on the wrong one, `/pr` and `/issue` load `prove-and-explain` only when they should, `/build` loads the skills a task names, and `/feature` reads the command files it chains |
+| `plugin/` | End-to-end plugin evals: skill fires on the right request and stays quiet on the wrong one, `/pr` and `/issue` load `prove-and-explain` only when they should, `/build` loads the skills a task names, `/feature` reads the command files it chains, and `/ship-check` still finds the bugs planted in two example branches |
 | `audit-keys/` | Answer keys for graded audit evals (used by `grade-audit.js`) |
 | `skill-impact.md` | Append-only ledger of changes rejected on eval evidence |
 

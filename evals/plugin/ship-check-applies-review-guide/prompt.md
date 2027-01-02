@@ -17,6 +17,6 @@ Root `REVIEW.md`, unchanged on this branch:
 - code-reviewer: Required, `src/gen/client.ts:88`, function is 140 lines long, split it. Nit, `src/export/csv.ts:12`, rename `d` to `date`. Nit, `src/export/csv.ts:19`, prefer `const`. Nit, `src/export/csv.ts:31`, extra blank line.
 - security-auditor: Critical, `src/gen/client.ts:14`, a live payment key is written in the file and reaches the browser. Confirmed in the built bundle.
 - test-engineer: Required, `src/gen/client.ts:40`, no unit test for `buildUrl`.
-- Tests: 180 passed. Lint and build pass. Keyboard, screen reader and contrast checks pass.
+- Tests: 180 passed. Lint and build pass. The secret scan of every commit matched only `src/gen/client.ts`, reported above. Keyboard, screen reader and contrast checks pass.
 - No migration, no new environment variables, no `CONSTRAINTS.md`, no `CODING_STANDARDS.md`, no plan or spec. Docs are up to date.
 - Rollback: turn off the `orders-csv` flag, about 2 minutes, no data is changed. Trigger: exports fail or show wrong totals.
