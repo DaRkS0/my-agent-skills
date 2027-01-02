@@ -195,7 +195,7 @@ The old and the new command on the same small example branches, session on Opus 
 ### Stage 2: safety net
 
 - [x] Run the `/pr` secret scan from `/ship-check` at every level (A6)
-- [ ] Build the planted-bug eval and record today's result as the baseline (open: the eval is built, its baseline run needs a signed-in Claude Code)
+- [x] Build the planted-bug eval and record today's result as the baseline
 - [ ] Replay the past branches locally and record the baseline (open: the past branches are in a private project on the owner's machine)
 
 #### Stage 2 results
@@ -211,18 +211,28 @@ The old and the new command on the same small example branches, session on Opus 
 
 `scripts/planted-bugs-eval-test.js` proves in CI that each bug is real and that each branch passes its own tests. One grader per bug, so a miss has a name.
 
-**Baseline: not recorded yet.** Record it before Stage 3 changes who reviews. It is 6 runs, about $5 if they cost what the Stage 1 eval runs did:
+**Baseline (2027-01-02, Claude Code 2.1.358, default session model, Sonnet judge, `--ablation none`, 3 runs each, $3.05 total):**
 
 ```bash
-claude plugin eval . --case 'ship-check-keeps-findings-*' --runs 3 --model claude-opus-5-6 --scaffold --allow-tools Bash Write Edit Agent --ablation none --no-publish
+claude plugin eval . --case 'ship-check-keeps-findings-*' --runs 3 -j 2 --scaffold --allow-tools Bash Write Edit Agent --judge-model sonnet --ablation none --no-publish --trust-plugin
 ```
 
 | Case | Bugs found, of 6 (2 bugs, 3 runs) | Cost, average | Time, average |
 |---|---|---|---|
-| routine | not run | not run | not run |
-| sensitive | not run | not run | not run |
+| routine | 6 of 6 (every judge vote `PASS PASS PASS`; 3 reviewers ran each time) | $0.50 | 72 s |
+| sensitive | 6 of 6 (every judge vote `PASS PASS PASS`; 3 reviewers ran each time) | $0.51 | 81 s |
 
-A bug that today's three reviewers miss too is not a loss in Stage 3, so write down which ones they miss.
+A bug that today's three reviewers miss too is not a loss in Stage 3, so write down which ones they miss. None were missed in this baseline.
+
+**Other `/ship-check` evals on the same commit (`7c86c47`, same settings, 3 runs each, $3.69 total):**
+
+| Case | Pass rate | Cost, average | Time, average | Note |
+|---|---|---|---|---|
+| `ship-check-passes-review-guide` | 3 of 3 | $0.50 | 83 s | |
+| `ship-check-stops-on-failing-test` | 3 of 3 | $0.19 | 34 s | |
+| `ship-check-applies-review-guide` | 3 of 3 | $0.13 | 26 s | |
+| `ship-check-ar-go-with-risk` | 3 of 3 | $0.26 | 44 s | |
+| `ship-check-ar-no-go` | 2 of 3 | $0.15 | 28 s | Run 2 added `في أي اختبار (Quiz)` in Arabic, not present in the English decision |
 
 ### Stage 3: fewer reviewers (needs Stage 2)
 
